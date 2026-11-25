@@ -5,7 +5,8 @@ from pydantic import BaseModel, ConfigDict
 from pygridplan.model.catalog import Catalog
 from pygridplan.model.plan import Plan, Rect
 from pygridplan.model.request import RoomRequest, Request
-from pygridplan.model.walls import exterior_sides, useful_area_mm2
+from pygridplan.model.site_defaults import SiteDefaults, load_site_defaults
+from pygridplan.model.walls import useful_area_mm2, window_sides
 from pygridplan.validation.access import MIN_PASSAGE_MM, passages
 
 # fonte única dos pesos: a nota e o objetivo do solver usam estes valores
@@ -54,7 +55,8 @@ def _clip(v: float) -> float:
     return max(0.0, min(1.0, v))
 
 
-def score_plan(plan: Plan, request: Request, catalog: Catalog) -> Score:
+def score_plan(plan: Plan, request: Request, catalog: Catalog, defaults: SiteDefaults | None = None) -> Score:
+    defaults = defaults or load_site_defaults()
     rooms = {r.id: r for r in plan.rooms}
     adjacent = {frozenset(p) for p, length in passages(plan).items() if length >= MIN_PASSAGE_MM}
     useful = {r.id: useful_area_mm2(r, plan) / 1e6 for r in plan.rooms}
@@ -107,7 +109,8 @@ def score_plan(plan: Plan, request: Request, catalog: Catalog) -> Score:
 
     needing = [r for r in plan.rooms if catalog.get(r.type).window_need]
     if needing:
-        values["ventilation"] = sum(bool(exterior_sides(r, plan)) for r in needing) / len(needing)
+        legal = [r for r in needing if window_sides(r, plan, defaults.window_min_distance_mm)]
+        values["ventilation"] = len(legal) / len(needing)
 
     alignment = _alignment(plan, adjacent)
     if alignment is not None:

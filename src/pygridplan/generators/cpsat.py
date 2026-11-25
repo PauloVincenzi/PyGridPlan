@@ -89,11 +89,12 @@ def _social_bath_pairs(types: Sequence[RoomType]) -> list[tuple[int, int]]:
 
 
 def solve_layout(request: Request, catalog: Catalog, *, seed: int = 0, batches: int = DEFAULT_BATCHES,
-                 forbidden: Sequence[Pattern] = (), min_diff: int = 1) -> Plan | None:
-    return _solve(request, catalog, seed=seed, batches=batches, forbidden=forbidden, min_diff=min_diff)[0]
+                 forbidden: Sequence[Pattern] = (), min_diff: int = 1, defaults: SiteDefaults | None = None) -> Plan | None:
+    return _solve(request, catalog, defaults or load_site_defaults(), seed=seed, batches=batches, forbidden=forbidden,
+                  min_diff=min_diff)[0]
 
 
-def _solve(request: Request, catalog: Catalog, *, seed: int, batches: int,
+def _solve(request: Request, catalog: Catalog, defaults: SiteDefaults, *, seed: int, batches: int,
            forbidden: Sequence[Pattern] = (), min_diff: int = 1, first_shape: int = 0) -> tuple[Plan | None, str, int]:
     """(planta, situação, tentativa de forma em que a busca parou), a partir da tentativa `first_shape`.
 
@@ -101,17 +102,17 @@ def _solve(request: Request, catalog: Catalog, *, seed: int, batches: int,
     """
     status, attempt = "infeasible", first_shape
     for attempt, shape in enumerate(SHAPE_ATTEMPTS[first_shape:], first_shape):
-        plan, status, topology = _phase(request, catalog, seed, batches, forbidden, min_diff, None, shape)
+        plan, status, topology = _phase(request, catalog, defaults, seed, batches, forbidden, min_diff, None, shape)
         if plan is not None:
-            polished = _phase(request, catalog, seed, POLISH_BATCHES, forbidden, min_diff, topology, shape)[0]
+            polished = _phase(request, catalog, defaults, seed, POLISH_BATCHES, forbidden, min_diff, topology, shape)[0]
             return polished or plan, "ok", attempt
         if status != "infeasible":
             break
     return None, status, attempt
 
 
-def _phase(request: Request, catalog: Catalog, seed: int, batches: int, forbidden: Sequence[Pattern],
-           min_diff: int, topology: list[int] | None,
+def _phase(request: Request, catalog: Catalog, defaults: SiteDefaults, seed: int, batches: int,
+           forbidden: Sequence[Pattern], min_diff: int, topology: list[int] | None,
            shape: tuple[int, float] = SHAPE_ATTEMPTS[0]) -> tuple[Plan | None, str, list[int]]:
     """Uma fase do gerador; devolve (planta, situação, índices da malha).
 
@@ -305,8 +306,21 @@ def _phase(request: Request, catalog: Catalog, seed: int, batches: int, forbidde
     # "strict" torna toda janela obrigatória, "relaxed" torna toda janela preferida
     window_soft: list[cp_model.IntVar] = []
     needing = [i for i in range(n) if types[i].window_need]
+    # só conta o lado onde a lei permite janela (walls.window_sides): a rua, ou longe o bastante da divisa
+    legal: dict[str, cp_model.IntVar] = {}
+    for side, clearance in (("left", GRID * bx1 - e), ("right", site.width_mm - GRID * bx2 - e),
+                            ("back", site.depth_mm - GRID * by2 - e)):
+        legal[side] = m.new_bool_var(f"legal_{side}")
+        m.add(clearance >= defaults.window_min_distance_mm).only_enforce_if(legal[side])
+
+    def window_on(i: int, side: str) -> cp_model.IntVar:
+        v = m.new_bool_var("")
+        m.add_implication(v, on_side(i, side))
+        m.add_implication(v, legal[side])
+        return v
+
     for i in needing:
-        sides = [on_side(i, side) for side in ("front", "back", "left", "right")] + [touch(cells[i], c) for _, c in voids]
+        sides = [on_side(i, "front")] + [window_on(i, side) for side in legal] + [touch(cells[i], c) for _, c in voids]
         need, rule = types[i].window_need, request.window_rule
         if (need == "required" and rule != "relaxed") or rule == "strict":
             m.add_bool_or(sides)
@@ -490,13 +504,13 @@ ATTACH_SEQUENCE = (("left",), ("left", "right"), ("left", "right", "back"))  # d
 SIDE_PT = {"left": "esquerda", "right": "direita", "back": "do fundo"}
 
 
-def _attach_if_needed(request: Request, catalog: Catalog, seed: int, batches: int,
+def _attach_if_needed(request: Request, catalog: Catalog, defaults: SiteDefaults, seed: int, batches: int,
                       min_diff: int) -> tuple[Request, Plan | None, Issue | None, int]:
     """Primeira resolução; sem lados encostados no pedido e sem solução, tenta encostar nas divisas.
 
     O último item é a tentativa de forma que deu a planta: as anteriores foram provadas inviáveis.
     """
-    plan, status, shape = _solve(request, catalog, seed=seed, batches=batches, min_diff=min_diff)
+    plan, status, shape = _solve(request, catalog, defaults, seed=seed, batches=batches, min_diff=min_diff)
     out_of_budget = GenerationError("A busca esgotou o orçamento sem achar nenhuma planta: aumente --batches "
                                     "(isso não significa que o programa não cabe no terreno).")
     if status == "timeout":
@@ -506,7 +520,7 @@ def _attach_if_needed(request: Request, catalog: Catalog, seed: int, batches: in
     timed_out = False
     for sides in ATTACH_SEQUENCE:
         attached = request.model_copy(update={"site": request.site.model_copy(update={"attached_sides": frozenset(sides)})})
-        plan, status, shape = _solve(attached, catalog, seed=seed, batches=batches, min_diff=min_diff)
+        plan, status, shape = _solve(attached, catalog, defaults, seed=seed, batches=batches, min_diff=min_diff)
         if plan is not None:
             names = " e ".join(SIDE_PT[s] for s in sides)
             note = Issue(code="attached", message=f"casa encostada na divisa {names}: o programa, com as áreas "
@@ -541,7 +555,7 @@ def generate_alternatives(request: Request, catalog: Catalog, *, k: int = 4, see
     defaults = defaults or load_site_defaults()
     seen: list[Pattern] = []
     accepted: list[Alternative] = []
-    request, plan, attach_note, shape = _attach_if_needed(request, catalog, seed, batches, min_diff)
+    request, plan, attach_note, shape = _attach_if_needed(request, catalog, defaults, seed, batches, min_diff)
     if plan is None:
         raise GenerationError(_no_fit_message(request, catalog))
     stop = "attempts"
@@ -552,7 +566,7 @@ def generate_alternatives(request: Request, catalog: Catalog, *, k: int = 4, see
         if attempt > 0:
             forbidden = seen + [mirrored(s) for s in seen]
             # os padrões proibidos só acrescentam restrições: a forma já provada inviável continua inviável (DEC-0126)
-            plan, status, shape = _solve(request, catalog, seed=seed + attempt, batches=batches,
+            plan, status, shape = _solve(request, catalog, defaults, seed=seed + attempt, batches=batches,
                                          forbidden=forbidden, min_diff=min_diff, first_shape=shape)
             if plan is None:
                 stop = status
@@ -562,8 +576,8 @@ def generate_alternatives(request: Request, catalog: Catalog, *, k: int = 4, see
         if validate_geometry(plan) or check_access(plan, catalog):
             continue
         notes = ((attach_note,) if attach_note else ()) + tuple(check_recommendations(plan, catalog))
-        notes += tuple(check_ventilation(plan, catalog))
-        accepted.append(Alternative(plan=plan, score=score_plan(plan, request, catalog),
+        notes += tuple(check_ventilation(plan, catalog, defaults))
+        accepted.append(Alternative(plan=plan, score=score_plan(plan, request, catalog, defaults),
                                     warnings=notes + tuple(check_site(plan, defaults))))
     if not accepted:
         raise GenerationError(f"Nenhuma das {len(seen)} soluções encontradas gerou uma planta válida (acesso ou geometria): "
@@ -581,7 +595,9 @@ def _no_fit_message(request: Request, catalog: Catalog) -> str:
     for r in request.rooms:
         target = room_target_m2(r, catalog)
         needed += max(catalog.get(r.type).min_area_m2 or 0, MIN_TARGET_FACTOR * target if target else 0)
+    windows = "" if request.window_rule == "relaxed" else (" Janelas só contam a 1,50 m da divisa ou na rua: "
+                                                           "window_rule \"relaxed\" deixa de exigi-las.")
     return (f"Nenhuma planta coube no terreno: os mínimos e as áreas pedidas somam ≈ {needed:.1f} m² de área útil "
             f"(cada cômodo com pelo menos {MIN_TARGET_FACTOR:.0%} do alvo), a área edificável (terreno menos "
             f"recuos) é ≈ {buildable:.1f} m², e as larguras mínimas e passagens também precisam caber. "
-            "Tente menos cômodos, áreas menores, recuos menores ou mais lotes de busca (--batches).")
+            f"Tente menos cômodos, áreas menores, recuos menores ou mais lotes de busca (--batches).{windows}")

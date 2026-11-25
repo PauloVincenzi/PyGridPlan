@@ -1,5 +1,6 @@
 from pygridplan.model.catalog import load_catalog
 from pygridplan.model.plan import Plan, Rect, Room, Setbacks, Site
+from pygridplan.model.site_defaults import load_site_defaults
 from pygridplan.validation.checks import check_recommendations, validate_geometry
 
 LOT = Site(width_mm=10000, depth_mm=10000)
@@ -105,12 +106,12 @@ def test_interior_bathroom_gets_a_duct_or_skylight_suggestion_but_closet_does_no
     from pygridplan.validation.checks import check_ventilation
 
     site = Site(width_mm=20000, depth_mm=20000)
-    rooms = (Room(id="s", type="sala", rect=Rect(x=1000, y=1000, w=9000, h=3000)),
-             Room(id="q1", type="quarto", rect=Rect(x=1000, y=4000, w=3000, h=2000)),
-             Room(id="b", type="banheiro", rect=Rect(x=4000, y=4000, w=2000, h=2000)),
-             Room(id="cl", type="closet", rect=Rect(x=6000, y=4000, w=2000, h=2000)),
-             Room(id="q2", type="quarto", rect=Rect(x=8000, y=4000, w=2000, h=2000)),
-             Room(id="c", type="cozinha", rect=Rect(x=1000, y=6000, w=9000, h=3000)))
-    issues = check_ventilation(Plan(site=site, rooms=rooms), load_catalog())
+    rooms = (Room(id="s", type="sala", rect=Rect(x=2000, y=1000, w=9000, h=3000)),
+             Room(id="q1", type="quarto", rect=Rect(x=2000, y=4000, w=3000, h=2000)),
+             Room(id="b", type="banheiro", rect=Rect(x=5000, y=4000, w=2000, h=2000)),
+             Room(id="cl", type="closet", rect=Rect(x=7000, y=4000, w=2000, h=2000)),
+             Room(id="q2", type="quarto", rect=Rect(x=9000, y=4000, w=2000, h=2000)),
+             Room(id="c", type="cozinha", rect=Rect(x=2000, y=6000, w=9000, h=3000)))
+    issues = check_ventilation(Plan(site=site, rooms=rooms), load_catalog(), load_site_defaults())
     assert [i.room_ids for i in issues] == [("b",)]
     assert "claraboia" in issues[0].message

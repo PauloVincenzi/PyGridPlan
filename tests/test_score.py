@@ -137,11 +137,11 @@ def test_ventilation_criterion_counts_rooms_with_exterior_wall():
     from pygridplan.model.plan import Plan, Rect, Room, Site
 
     # banheiro no meio, cercado: sem parede externa; a sala e o quarto têm
-    rooms = (Room(id="s", type="sala", rect=Rect(x=1000, y=1000, w=9000, h=3000)),
-             Room(id="q1", type="quarto", rect=Rect(x=1000, y=4000, w=3000, h=2000)),
-             Room(id="b", type="banheiro", rect=Rect(x=4000, y=4000, w=2000, h=2000)),
-             Room(id="q2", type="quarto", rect=Rect(x=6000, y=4000, w=4000, h=2000)),
-             Room(id="c", type="cozinha", rect=Rect(x=1000, y=6000, w=9000, h=3000)))
+    rooms = (Room(id="s", type="sala", rect=Rect(x=2000, y=1000, w=9000, h=3000)),
+             Room(id="q1", type="quarto", rect=Rect(x=2000, y=4000, w=3000, h=2000)),
+             Room(id="b", type="banheiro", rect=Rect(x=5000, y=4000, w=2000, h=2000)),
+             Room(id="q2", type="quarto", rect=Rect(x=7000, y=4000, w=4000, h=2000)),
+             Room(id="c", type="cozinha", rect=Rect(x=2000, y=6000, w=9000, h=3000)))
     plan = Plan(site=Site(width_mm=20000, depth_mm=20000), rooms=rooms)
     assert _criteria(score_plan(plan, _request_for(plan), load_catalog()))["ventilation"].value == pytest.approx(4 / 5)
 

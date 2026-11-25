@@ -115,3 +115,15 @@ SIDE_ON_LOT = {"left": "left", "right": "right", "bottom": "front", "top": "back
 def exterior_sides(room: Room, plan: Plan) -> set[str]:
     """Lados do cômodo (no referencial do lote) com algum trecho de parede externa."""
     return {SIDE_ON_LOT[side] for side in OPPOSITE if _exterior_parts(room, side, plan)}
+
+
+def side_clearance_mm(rect: Rect, plan: Plan) -> dict[str, int]:
+    """Distância da face externa da parede à divisa, por lado do lote."""
+    e, site = plan.wall_ext_mm // 2, plan.site
+    return {"left": rect.x - e, "right": site.width_mm - rect.x2 - e, "front": rect.y - e, "back": site.depth_mm - rect.y2 - e}
+
+
+def window_sides(room: Room, plan: Plan, min_distance_mm: int) -> set[str]:
+    """Lados externos onde a lei permite janela: a rua, ou a `min_distance_mm` da divisa (Código Civil, art. 1.301)."""
+    clearance = side_clearance_mm(room.rect, plan)
+    return {side for side in exterior_sides(room, plan) if side == "front" or clearance[side] >= min_distance_mm}

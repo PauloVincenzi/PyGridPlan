@@ -76,8 +76,8 @@ def test_exhausted_budget_is_the_reason_for_fewer(monkeypatch):
 
     phase = g._phase
 
-    def out_of_budget(request, catalog, seed, batches, forbidden, *rest):
-        return phase(request, catalog, seed, 1 if forbidden else batches, forbidden, *rest)
+    def out_of_budget(request, catalog, defaults, seed, batches, forbidden, *rest):
+        return phase(request, catalog, defaults, seed, 1 if forbidden else batches, forbidden, *rest)
 
     monkeypatch.setattr(g, "_phase", out_of_budget)
     request = _req("sala", "cozinha", "quarto", "banheiro")
@@ -115,7 +115,7 @@ def test_shapes_proven_infeasible_are_not_tried_again(monkeypatch):
     tried, phase = [], g._phase
 
     def recording(*args):
-        topology, shape = args[6:]
+        topology, shape = args[7:]
         if topology is None:  # fase 1
             tried.append(shape)
         return phase(*args)
@@ -139,13 +139,13 @@ def _only_fits_attached(monkeypatch, attached_batches):
 
     tried, phase = [], g._phase
 
-    def patched(request, catalog, seed, batches, *rest):
+    def patched(request, catalog, defaults, seed, batches, *rest):
         topology, shape = rest[2:]
         if topology is None:  # fase 1
             tried.append((sorted(request.site.attached_sides), shape))
         if not request.site.attached_sides:
             return None, "infeasible", []
-        return phase(request, catalog, seed, attached_batches, *rest)
+        return phase(request, catalog, defaults, seed, attached_batches, *rest)
 
     monkeypatch.setattr(g, "_phase", patched)
     return tried
