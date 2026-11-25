@@ -95,7 +95,7 @@ def test_rejected_plans_that_use_up_the_attempts_are_the_reason_for_fewer(monkey
     import pygridplan.generators.cpsat as g
 
     answers = iter([[], ["rejeitada"]])
-    monkeypatch.setattr(g, "check_access", lambda plan, catalog: next(answers))
+    monkeypatch.setattr(g, "check_access", lambda plan, catalog, defaults: next(answers))
     alts = g.generate_alternatives(_req("sala", "cozinha"), load_catalog(), k=2, batches=BATCHES, max_attempts=2)
     (message,) = _shortfall(alts)
     assert "1 de 2" in message and "limite de tentativas" in message
@@ -203,7 +203,7 @@ def test_same_request_same_plans_when_the_search_stops_at_its_budget(monkeypatch
 def test_all_attempts_rejected_raises(monkeypatch):
     import pygridplan.generators.cpsat as g
 
-    monkeypatch.setattr(g, "check_access", lambda plan, catalog: ["rejeitada"])  # força rejeição
+    monkeypatch.setattr(g, "check_access", lambda plan, catalog, defaults: ["rejeitada"])  # força rejeição
     with pytest.raises(GenerationError, match="limite de tentativas"):
         g.generate_alternatives(_req("sala", "cozinha"), load_catalog(), k=1, batches=BATCHES, max_attempts=2)
 

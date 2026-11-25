@@ -18,7 +18,7 @@ from pygridplan.model.request import Request
 from pygridplan.model.site_defaults import SiteDefaults, load_site_defaults
 from pygridplan.scoring.diversity import Pattern, equivalents, interchangeable, mirror_plan, mirrored, relative_pattern
 from pygridplan.scoring.score import WEIGHTS, Score, room_target_m2, score_plan
-from pygridplan.validation.access import MIN_PASSAGE_MM, check_access
+from pygridplan.validation.access import MIN_PASSAGE_MM, check_access, check_entry, entrance_hub, min_side_passage_mm
 from pygridplan.validation.checks import Issue, check_recommendations, check_ventilation, validate_geometry
 from pygridplan.validation.site import check_site
 
@@ -311,16 +311,31 @@ def _phase(request: Request, catalog: Catalog, defaults: SiteDefaults, seed: int
             adj_cache[key] = touch(cells[key[0]], cells[key[1]])
         return adj_cache[key]
 
-    # acesso local (condição necessária; a global é checada depois por check_access). A circulação tem
-    # função (design 21.2): a entrada da casa não é por ela, ela liga pelo menos dois cômodos, e os
-    # privativos da zona íntima abrem para ela (ou para a própria suíte), não para a sala ou a cozinha
+    # folga da parede externa até a divisa, por lado
+    clearance = {"left": GRID * bx1 - e, "right": site.width_mm - GRID * bx2 - e, "back": site.depth_mm - GRID * by2 - e}
+
+    # entrada principal (DEC-0148), como validation.access.entrance_sides: um cômodo e um lado. Nunca pela circulação
+    # nem por cômodo de serviço que não dá acesso (lavanderia), se houver outro; quanto ela vale entra no objetivo
     trav = [i for i in range(n) if types[i].passage == "traversable"]
     circ = [i for i in trav if types[i].id == CIRCULATION_TYPE]
-    entry = [i for i in trav if i not in circ] or trav
-    m.add_bool_or([on_side(i, "front") for i in entry])
+    entry = ([i for i in trav if i not in circ and (types[i].access_hub or types[i].zone != "servico")]
+             or [i for i in trav if i not in circ] or trav)
+    gates: dict[tuple[int, str], cp_model.IntVar] = {}
+    for side in ("front", *(s for s in ("left", "right") if s not in att)):
+        for i in entry:
+            gate = gates[i, side] = m.new_bool_var("")
+            m.add_implication(gate, on_side(i, side))
+            if side != "front":
+                m.add(clearance[side] >= min_side_passage_mm(defaults)).only_enforce_if(gate)
+                m.add(2 * cells[i].y <= by1 + by2).only_enforce_if(gate)
+    m.add_exactly_one(gates.values())
+
+    # acesso local (condição necessária; a global é checada depois por check_access). A circulação tem função
+    # (design 21.2): ela liga pelo menos dois cômodos, e os privativos da zona íntima abrem para ela (ou para a
+    # própria suíte), não para a sala ou a cozinha
     for i in range(n):
         if types[i].passage == "traversable":
-            m.add_bool_or([adj(i, j) for j in trav if j != i] + ([on_side(i, "front")] if i in entry else []))
+            m.add_bool_or([adj(i, j) for j in trav if j != i] + [g for (k, _), g in gates.items() if k == i])
         else:
             suite = [j for j in range(n) if j != i and types[i].id in types[j].suite_access]
             access = circ if circ and types[i].zone == "intima" else trav
@@ -333,10 +348,9 @@ def _phase(request: Request, catalog: Catalog, defaults: SiteDefaults, seed: int
     needing = [i for i in range(n) if types[i].window_need]
     # só conta o lado onde a lei permite janela (walls.window_sides): a rua, ou longe o bastante da divisa
     legal: dict[str, cp_model.IntVar] = {}
-    for side, clearance in (("left", GRID * bx1 - e), ("right", site.width_mm - GRID * bx2 - e),
-                            ("back", site.depth_mm - GRID * by2 - e)):
+    for side, distance in clearance.items():
         legal[side] = m.new_bool_var(f"legal_{side}")
-        m.add(clearance >= defaults.window_min_distance_mm).only_enforce_if(legal[side])
+        m.add(distance >= defaults.window_min_distance_mm).only_enforce_if(legal[side])
 
     def window_on(i: int, side: str) -> cp_model.IntVar:
         v = m.new_bool_var("")
@@ -356,16 +370,12 @@ def _phase(request: Request, catalog: Catalog, defaults: SiteDefaults, seed: int
     if social_baths:
         m.add_bool_or([adj(i, j) for i, j in social_baths])
 
-    # conectividade global dos atravessáveis (fluxo de uma única entrada na frente): sem isso o solver
-    # cria "ilhas" e check_access rejeita a planta
+    # conectividade global dos atravessáveis (fluxo a partir da entrada): sem isso o solver cria "ilhas" e
+    # check_access rejeita a planta
     if len(trav) > 1:
         big = len(trav) - 1
-        root = {i: m.new_bool_var("") for i in entry}
-        m.add_exactly_one(root.values())
         flow: dict[tuple[int, int], cp_model.IntVar] = {}
         for i in trav:
-            if i in root:
-                m.add_implication(root[i], on_side(i, "front"))
             for j in trav:
                 if i != j:
                     f = m.new_int_var(0, big, "")
@@ -374,7 +384,7 @@ def _phase(request: Request, catalog: Catalog, defaults: SiteDefaults, seed: int
         for i in trav:
             inflow = sum(flow[(j, i)] for j in trav if j != i)
             outflow = sum(flow[(i, j)] for j in trav if j != i)
-            m.add(inflow - outflow == 1 - len(trav) * (root[i] if i in root else 0))
+            m.add(inflow - outflow == 1 - len(trav) * sum(g for (k, _), g in gates.items() if k == i))
 
     # diversidade: diferir dos padrões proibidos em pelo menos min_diff pares
     ids = [r.id for r in reqs]
@@ -477,6 +487,7 @@ def _phase(request: Request, catalog: Catalog, defaults: SiteDefaults, seed: int
                     credits.append(0.5 * reached)
         if credits:
             terms.append(WEIGHTS["zoning"] / len(items) * sum(credits))
+    terms += [WEIGHTS["entry"] * entrance_hub(types[i]) * gate for (i, _), gate in gates.items()]
     sunny = [k for k in range(n) if types[k].sun]
     if site.north and sunny:
         terms += [WEIGHTS["solar"] / len(sunny) * on_side(k, site.north) for k in sunny]
@@ -537,7 +548,7 @@ def _best_orientation(plan: Plan, request: Request, catalog: Catalog, defaults: 
     if score_plan(flipped, request, catalog, defaults).total <= score_plan(plan, request, catalog, defaults).total:
         return plan
     lost = _without_window(flipped, catalog, defaults) - _without_window(plan, catalog, defaults)
-    return plan if lost or check_access(flipped, catalog) else flipped
+    return plan if lost or check_access(flipped, catalog, defaults) else flipped
 
 
 ATTACH_SEQUENCE = (("left",), ("left", "right"), ("left", "right", "back"))  # design 20.1, item 5
@@ -634,12 +645,12 @@ def generate_alternatives(request: Request, catalog: Catalog, *, k: int = 4, see
         plan = _best_orientation(found.plan, request, catalog, defaults)
         seen.append(relative_pattern(plan))
         missing = _without_window(plan, catalog, defaults)
-        if validate_geometry(plan) or check_access(plan, catalog) or missing & mandatory:
+        if validate_geometry(plan) or check_access(plan, catalog, defaults) or missing & mandatory:
             continue
         notes = ((attach_note,) if attach_note else ()) + tuple(check_recommendations(plan, catalog))
         if missing and request.window_rule == "default":
             notes += (RELAXED_NOTES[unproven],)
-        notes += tuple(check_ventilation(plan, catalog, defaults))
+        notes += tuple(check_entry(plan, catalog, defaults)) + tuple(check_ventilation(plan, catalog, defaults))
         accepted.append(Alternative(plan=plan, score=score_plan(plan, request, catalog, defaults),
                                     warnings=notes + tuple(check_site(plan, defaults))))
     if not accepted:

@@ -117,6 +117,11 @@ def exterior_sides(room: Room, plan: Plan) -> set[str]:
     return {SIDE_ON_LOT[side] for side in OPPOSITE if _exterior_parts(room, side, plan)}
 
 
+def exterior_stretches(room: Room, plan: Plan) -> dict[str, list[tuple[int, int]]]:
+    """Trechos de parede externa por lado do cômodo, no referencial do lote."""
+    return {SIDE_ON_LOT[side]: _exterior_parts(room, side, plan) for side in OPPOSITE}
+
+
 def side_clearance_mm(rect: Rect, plan: Plan) -> dict[str, int]:
     """Distância da face externa da parede à divisa, por lado do lote."""
     e, site = plan.wall_ext_mm // 2, plan.site

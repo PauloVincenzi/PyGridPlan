@@ -7,11 +7,12 @@ from pygridplan.model.plan import Plan, Rect
 from pygridplan.model.request import RoomRequest, Request
 from pygridplan.model.site_defaults import SiteDefaults, load_site_defaults
 from pygridplan.model.walls import useful_area_mm2, window_sides
-from pygridplan.validation.access import MIN_PASSAGE_MM, passages
+from pygridplan.validation.access import MIN_PASSAGE_MM, entry_value, passages
 
 # fonte única dos pesos: a nota e o objetivo do solver usam estes valores
 WEIGHTS = {"relations": 3.0, "area_fit": 2.0, "compactness": 3.0, "circulation": 1.0, "solar": 1.0,
-           "wet_grouping": 0.5, "alignment": 1.0, "zoning": 2.0, "ventilation": 3.0}
+           "wet_grouping": 0.5, "alignment": 1.0, "zoning": 2.0, "ventilation": 3.0,
+           "entry": 2.0}
 DEFAULT_TARGET_FACTOR = 1.25
 
 
@@ -105,6 +106,10 @@ def score_plan(plan: Plan, request: Request, catalog: Catalog, defaults: SiteDef
     zoning = zoning_value(plan, catalog, adjacent)
     if zoning is not None:
         values["zoning"] = zoning
+
+    entry = entry_value(plan, catalog, defaults)
+    if entry is not None:
+        values["entry"] = entry[0]
 
     needing = [r for r in plan.rooms if catalog.get(r.type).window_need]
     if needing:
