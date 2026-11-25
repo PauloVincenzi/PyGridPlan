@@ -2513,3 +2513,73 @@ Status: Aprovada.
   - brainstorming do modo surpresa, antes da E5;
   - a versão 1.0 incorpora a revisão da 0.1; não houve segunda revisão.
 - **Estado da tarefa:** design do M1.3 **concluído** (documento aprovado e revisado). O M1.3 como marco segue **em andamento**, sem código, e o que ele espera é a calibração 2. Nada aqui bloqueia o M1.2 nem o design do M2. As pendências da S08 continuam.
+
+## Sessão S10 — 2026-11-25
+
+### Log da sessão (prompts e ações, em resumo)
+
+1. **Responsável:** pediu a trilha D4 (DEC-0159), só pesquisa, com a skill `deep-research` e os subagentes dela autorizados, num worktree próprio (`docs/d4-site-research`, a partir da `main`). Pesquisar cada linha marcada na seção 10 do design do M1.3, com fonte, link e leitura declarada por valor; confrontar com os números [X] da seção 17; não promover nada para `data/`; não tocar em `src/`, `tests/`, `data/` nem `mvp.md`, que são da calibração 2. Autorizou os commits, com o plano mostrado antes, e pediu o aviso à orquestradora, sem push nem PR.
+
+   **Agente:**
+   - **Pesquisa:** 6 frentes em paralelo, iniciadas em 2026-11-24. Quatro delas, e depois a revisão e as três conferências, pararam no limite de uso de 5 h e foram retomadas de onde estavam. Notas em `docs/research/notes/Implantação e áreas externas/` (6 arquivos); relatório em `docs/research/Implantação e áreas externas.md`.
+   - **Conferência de links:** três agentes que não escreveram o relatório reabriram os 132 links da versão 1.0. Abriram 131, um deles só em parte; o outro, uma notícia da prefeitura de Curitiba, responde 403 e já estava marcado como não aberto. Resultado por link: 102 conferem, 27 conferem em parte, 2 não conferem no ponto citado e 1 não pôde ser verificado. As divergências críticas e importantes foram corrigidas. Parte das páginas, como as do Planalto, foi lida por trechos, e a vigência só foi conferida no que a própria página mostra.
+   - **Revisão independente:** 2 achados críticos, 13 importantes e 13 menores. Críticos: a vaga da casa em Curitiba é 2,20 × 4,50 m, e não 2,40 × 5,00 m; a exceção ao recuo frontal que alcança a casa é a do Rio (LC 198/2019, art. 31, IV), e não a de Fortaleza. O agente conferiu os dois nos textos baixados. Os críticos e os importantes foram corrigidos no relatório (versão 1.1) e nas notas, cada uma com uma lista de correções. **A versão 1.1 não passou por uma segunda revisão independente**; o agente a releu em parte.
+   - **Não aplicados, com motivo:** "SP 1992 sem prova de revogação" (a Lei 16.642/2017, art. 123, lista a 11.228/1992 entre as revogadas) e um artigo da minuta de Pinheiro Preto, que não é lei.
+   - **Permissões:** alguns downloads dos subagentes foram negados e não foram repetidos. Sites que bloquearam a leitura estão nas lacunas.
+   - **Fila:** a orquestradora informou a ponta (`main`, `b502a43`), a S10 e a DEC-0161; a calibração 2 empilha depois (S11).
+   - **README:** estado da D4 e estrutura de `docs/research/`.
+   - **Verificação:** só documentação. Nenhum código, teste ou dado mudou, então a suíte e o `pyright` não foram rodados.
+
+### Decisões
+
+**DEC-0161 — Pesquisa D4 (implantação e áreas externas) concluída, sem promoção para `data/`**
+Data: 2026-11-25 · Sessão: S10 · Autor: Responsável (pedido e escopo) / Agente (pesquisa) · Categoria: Dados
+Decisão: o relatório [docs/research/Implantação e áreas externas.md](<docs/research/Implantação e áreas externas.md>) e as 6 notas são a base de dados das regras de lote do M1.3. Nenhum valor foi promovido.
+Achados principais:
+- a lei federal lida limita quase só a abertura junto à divisa (Código Civil, art. 1.301) e o que se encosta na parede divisória (art. 1.308). Nenhuma fixa recuo urbano, distância entre blocos, largura de passagem, taxa de ocupação ou permeabilidade;
+- **sustentam-se:** recuo frontal para edícula, oficina e rancho; encosto no fundo, na lateral ou no canto, sem janela; vaga de 2,50 × 5,00 m; aviso de recorte mais fundo que largo; cômodo externo não tapa a fachada; taxa de ocupação como informação; quintal e horta permeáveis;
+- **em parte:** 1,50 m entre blocos (térreo), 1,50 m da divisa (mais estrito que a lei), 1,50 m de recorte, pátio fechado sem janela (só no MCMV), 25 % de permeabilidade, piscina, quadra e caminho impermeáveis, aviso da edícula, modelo do rancho;
+- **mudam:** 0,90 m do anexo solto à divisa (as leis dão 0 ou 1,50 m), acesso de carro (2,50 m é a única medida de casa lida; 2,75 m é proposta [X]), passagem coberta (ganha definição), medidas de piscina, quadra, horta, oficina, área gourmet e academia (viram sugestão);
+- **sem fonte:** 0,90 m entre blocos e de caminho, 3,0 m de comprimento da passagem, 3,0 m de varanda como limite vigente para casa, recuos padrão, quadrado de 2,0 m, deck, área do depósito;
+- **garagem:** nenhum texto lido a chama de área externa. A lei separa fechada, aberta e descoberta.
+
+Status: Proposta (o relatório aguarda a leitura do responsável).
+
+**DEC-0162 — D4: mudanças propostas no design do M1.3**
+Data: 2026-11-25 · Sessão: S10 · Autor: Agente · Categoria: Produto / Dados
+Decisão proposta: as mudanças da seção "O que muda no design" do relatório, **não aplicadas**. As que dependem do responsável estão em 11 perguntas no relatório, com as recomendações do agente:
+1. distância casa–anexo: 0,90 m como restrição, com aviso e preferência por 1,50 m (subir a restrição chocaria com a DEC-0108);
+2. anexo solto à divisa: preferência por 0 ou ≥ 1,50 m, com aviso no meio;
+3. caminho e passagem: 0,90 m como piso [X];
+4. pátio fechado pedido: opção do usuário, desligada até a resposta;
+5. garagem: A (só fechada), B (dois tipos) ou D (atributo no cômodo), **sem recomendação**. C (`exterior` para toda garagem) não se sustenta. Responde também à pendência da S09 sobre o mvp.md 20.1;
+6. aviso de profundidade de varanda e abrigo: 2,50 e 3,00 m;
+7. acesso de carro: 2,75 m [X], só reto; libera a garagem destacável da DEC-0152;
+8. permeabilidade: 25 % rotulado Curitiba, com valor do usuário;
+9. medidas prontas no M1.3: piscina e horta primeiro, quadras na E2; oficina, gourmet e academia só como sugestão rotulada;
+10. rancho: lavabo opcional, ligado;
+11. fonte da janela obrigatória no catálogo: manter `mcmv-725-2023`, com nota de escopo.
+
+Status: Proposta.
+
+**DEC-0163 — D4: correções às pesquisas anteriores e à fonte dos 25 %**
+Data: 2026-11-25 · Sessão: S10 · Autor: Agente · Categoria: Dados
+Contexto: o confronto achou erros de escopo já registrados, todos na seção "Correções às pesquisas anteriores" do relatório.
+Decisão proposta, **a aplicar numa tarefa própria**, depois da calibração 2:
+- `curitiba-15511-2019`: o PDF citado não traz os quadros; a fonte dos 25 % passa a ser o Decreto 1733/2020, art. 5º, II. A frase "referência mais comum da D1" do mvp.md 20.1 vira "uma referência municipal";
+- descrição da `garagem` no catálogo: Curitiba, para casa, é 2,20 × 4,50 m; Porto Alegre, 2,30 × 4,60 m, está fora da lista que vale para casa;
+- BH: a vaga de 2,30 × 4,50 m e a varanda de 3,0 m são de multifamiliar;
+- `varanda` no catálogo: 0,80 m e 1,5 m² do MCMV são "em apartamentos";
+- `mcmv-725-2023` e `window_need`: a vedação ao poço é incondicional na 1ª frase, e o fim da alínea sugere edifício (**inferência**, não fato). O nível da janela não muda.
+
+Status: Proposta.
+
+### Pendências abertas (S10)
+
+- **Responsável:**
+  - ler o relatório e responder às 11 perguntas (DEC-0162); a da garagem (5) e a do acesso de carro (7) bloqueiam a garagem destacável da DEC-0152;
+  - decidir as DEC-0161 e DEC-0163.
+- **Agente:**
+  - aplicar as respostas no design do M1.3 e as correções da DEC-0163 depois da calibração 2;
+  - lacunas altas: vigência do Decreto SP 12.342/1978 e da LC 270/2019 de Fortaleza; Anexo IV do Decreto DF 43.056/2022; medidas da LC 198/2019 do Rio na taxa de ocupação; LC 739/2023 de Florianópolis.
+- **Estado da tarefa:** pesquisa D4 **concluída**. É suficiente para decidir as regras de lote do M1.3: cada linha marcada da seção 10 e cada item da seção 17 têm veredito, com fonte ou com a falta dela declarada; os links foram conferidos, e os achados críticos e importantes da revisão independente, corrigidos. As lacunas não bloqueiam o algoritmo; as perguntas bloqueiam as medidas prontas e os avisos com número. As pendências da S08 e da S09 continuam.
