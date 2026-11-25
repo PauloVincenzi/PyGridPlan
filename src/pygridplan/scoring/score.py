@@ -2,7 +2,7 @@
 
 from pydantic import BaseModel, ConfigDict
 
-from pygridplan.model.catalog import Catalog
+from pygridplan.model.catalog import CIRCULATION_TYPE, Catalog
 from pygridplan.model.plan import Plan, Rect
 from pygridplan.model.request import RoomRequest, Request
 from pygridplan.model.site_defaults import SiteDefaults, load_site_defaults
@@ -11,9 +11,8 @@ from pygridplan.validation.access import MIN_PASSAGE_MM, passages
 
 # fonte única dos pesos: a nota e o objetivo do solver usam estes valores
 WEIGHTS = {"relations": 3.0, "area_fit": 2.0, "compactness": 3.0, "circulation": 1.0, "solar": 1.0,
-           "wet_grouping": 0.5, "alignment": 1.0, "zoning": 2.0, "ventilation": 1.0}
+           "wet_grouping": 0.5, "alignment": 1.0, "zoning": 2.0, "ventilation": 3.0}
 DEFAULT_TARGET_FACTOR = 1.25
-CIRCULATION_TYPE = "circulacao"
 
 
 class Criterion(BaseModel):

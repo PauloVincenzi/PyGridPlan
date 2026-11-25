@@ -123,7 +123,7 @@ def test_shapes_proven_infeasible_are_not_tried_again(monkeypatch):
     monkeypatch.setattr(g, "_phase", recording)
     request, catalog = _req("sala", "cozinha", "quarto", "banheiro"), load_catalog()
     alts = generate_alternatives(request, catalog, k=3, batches=BATCHES)
-    assert tried == [impossible, feasible, feasible, feasible]
+    assert tried == [(True, *impossible), (True, *feasible), (True, *feasible), (True, *feasible)]
     # as plantas são as mesmas de quem refaz todas as tentativas em cada alternativa
     patterns = [relative_pattern(alts[0].plan)]
     for seed, alt in enumerate(alts[1:], 1):
@@ -159,7 +159,8 @@ def test_shapes_proven_infeasible_attached_are_not_tried_again(monkeypatch):
     tried = _only_fits_attached(monkeypatch, BATCHES)
     alts = generate_alternatives(_req("sala", "cozinha"), load_catalog(), k=2, batches=BATCHES)
     assert len(alts) == 2 and all("attached" in [w.code for w in alt.warnings] for alt in alts)
-    assert tried == [([], impossible), ([], feasible), (["left"], impossible), (["left"], feasible), (["left"], feasible)]
+    assert tried == [([], (level, *shape)) for level in (True, False) for shape in (impossible, feasible)] + [
+        (["left"], (True, *impossible)), (["left"], (True, *feasible)), (["left"], (True, *feasible))]
 
 
 def test_exhausted_budget_while_attaching_is_not_reported_as_no_fit(monkeypatch):

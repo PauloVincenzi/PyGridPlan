@@ -8,16 +8,16 @@ Resolve em duas fases: topologia (objetivo combinatório) e medidas (topologia f
 
 import math
 from collections.abc import Sequence
-
+from typing import NamedTuple
 from ortools.sat.python import cp_model
 from pydantic import BaseModel, ConfigDict
 
-from pygridplan.model.catalog import Catalog, RoomType
+from pygridplan.model.catalog import CIRCULATION_TYPE, Catalog, RoomType
 from pygridplan.model.plan import Plan, Rect, Room
 from pygridplan.model.request import Request
 from pygridplan.model.site_defaults import SiteDefaults, load_site_defaults
 from pygridplan.scoring.diversity import Pattern, equivalents, interchangeable, mirror_plan, mirrored, relative_pattern
-from pygridplan.scoring.score import CIRCULATION_TYPE, WEIGHTS, Score, room_target_m2, score_plan
+from pygridplan.scoring.score import WEIGHTS, Score, room_target_m2, score_plan
 from pygridplan.validation.access import MIN_PASSAGE_MM, check_access
 from pygridplan.validation.checks import Issue, check_recommendations, check_ventilation, validate_geometry
 from pygridplan.validation.site import check_site
@@ -26,7 +26,7 @@ GRID = 100
 # constantes de calibração (DEC-0089 a DEC-0091; medições em docs/plans/m1-1-calibration.md)
 MAX_LINES = 6  # faixas da malha em cada eixo
 MAX_TARGET_FACTOR = 1.5  # área aproximada (conservadora) <= 1,5 x alvo (ou x o menor cômodo possível, se o alvo for menor que ele)
-# tentativas em ordem (design 22.3): retângulo cheio; retângulo com cômodos maiores; só então recortes de borda
+# formas em ordem (design 22.3): retângulo cheio; retângulo com cômodos maiores; só então recortes de borda
 # (casa em L, T ou degrau; vazio fechado é impossível). Cada uma só roda se a anterior for provada inviável.
 SHAPE_ATTEMPTS = ((0, MAX_TARGET_FACTOR), (0, 2.0), (2, MAX_TARGET_FACTOR))  # (recortes, teto de área)
 MIN_TARGET_FACTOR = 0.7  # e nunca abaixo de 0,7 x alvo: quem pediu 10 m² não recebe 4 m²
@@ -90,39 +90,65 @@ def _social_bath_pairs(types: Sequence[RoomType]) -> list[tuple[int, int]]:
 
 def solve_layout(request: Request, catalog: Catalog, *, seed: int = 0, batches: int = DEFAULT_BATCHES,
                  forbidden: Sequence[Pattern] = (), min_diff: int = 1, defaults: SiteDefaults | None = None) -> Plan | None:
-    return _solve(request, catalog, defaults or load_site_defaults(), seed=seed, batches=batches, forbidden=forbidden,
-                  min_diff=min_diff)[0]
+    return _solve(request, catalog, defaults or load_site_defaults(), seed=seed, batches=batches,
+                  attempts=_attempts(request, catalog), forbidden=forbidden, min_diff=min_diff).plan
+
+
+class Attempt(NamedTuple):
+    all_windows: bool  # True: toda janela é restrição; False: só a obrigatória, a preferida vira critério
+    voids: int  # número máximo de recortes
+    cap: float  # teto de área, como múltiplo do alvo
+
+
+def _attempts(request: Request, catalog: Catalog) -> tuple[Attempt, ...]:
+    """Tentativas em ordem (design 22.2 e 22.3): todas as formas com todas as janelas e só depois, se provado
+    impossível, as mesmas formas sem exigir as preferidas. `window_rule` escolhe um nível só."""
+    levels = {"strict": (True,), "relaxed": (False,), "default": (True, False)}[request.window_rule]
+    if request.window_rule == "default" and all(catalog.get(r.type).window_need != "preferred" for r in request.rooms):
+        levels = (False,)  # sem janela preferida, os dois níveis são o mesmo modelo
+    return tuple(Attempt(level, *shape) for level in levels for shape in SHAPE_ATTEMPTS)
+
+
+def _window_is_mandatory(kind: RoomType, request: Request, all_windows: bool) -> bool:
+    return kind.window_need is not None and (
+        all_windows or (kind.window_need == "required" and request.window_rule != "relaxed"))
+
+
+class _Found(NamedTuple):
+    plan: Plan | None
+    status: str  # "ok", "infeasible" (provado que não cabe) ou "timeout" (orçamento esgotado)
+    attempts: tuple[Attempt, ...] = ()  # as que ainda valem para a próxima alternativa, no mesmo nível de janelas
+    unproven: bool = False  # as janelas foram relaxadas sem prova de que não cabem
 
 
 def _solve(request: Request, catalog: Catalog, defaults: SiteDefaults, *, seed: int, batches: int,
-           forbidden: Sequence[Pattern] = (), min_diff: int = 1, first_shape: int = 0) -> tuple[Plan | None, str, int]:
-    """(planta, situação, tentativa de forma em que a busca parou), a partir da tentativa `first_shape`.
-
-    A situação é "ok", "infeasible" (provado que não cabe) ou "timeout" (orçamento esgotado).
-    """
-    status, attempt = "infeasible", first_shape
-    for attempt, shape in enumerate(SHAPE_ATTEMPTS[first_shape:], first_shape):
-        plan, status, topology = _phase(request, catalog, defaults, seed, batches, forbidden, min_diff, None, shape)
+           attempts: Sequence[Attempt], forbidden: Sequence[Pattern] = (), min_diff: int = 1) -> _Found:
+    """Primeira tentativa que dá planta. Uma tentativa só passa à seguinte se for provada inviável; se o orçamento
+    esgotar no nível com todas as janelas, a busca segue no nível relaxado, sem prova."""
+    status, exhausted = "infeasible", None
+    for k, attempt in enumerate(attempts):
+        if attempt.all_windows == exhausted:  # o orçamento já esgotou neste nível
+            continue
+        plan, status, topology = _phase(request, catalog, defaults, seed, batches, forbidden, min_diff, None, attempt)
         if plan is not None:
-            polished = _phase(request, catalog, defaults, seed, POLISH_BATCHES, forbidden, min_diff, topology, shape)[0]
-            return polished or plan, "ok", attempt
+            polished = _phase(request, catalog, defaults, seed, POLISH_BATCHES, forbidden, min_diff, topology, attempt)[0]
+            same_level = tuple(a for a in attempts[k:] if a.all_windows == attempt.all_windows)
+            return _Found(polished or plan, "ok", same_level, exhausted is not None)
         if status != "infeasible":
-            break
-    return None, status, attempt
+            exhausted = attempt.all_windows
+    return _Found(None, status)
 
 
 def _phase(request: Request, catalog: Catalog, defaults: SiteDefaults, seed: int, batches: int,
            forbidden: Sequence[Pattern], min_diff: int, topology: list[int] | None,
-           shape: tuple[int, float] = SHAPE_ATTEMPTS[0]) -> tuple[Plan | None, str, list[int]]:
+           attempt: Attempt) -> tuple[Plan | None, str, list[int]]:
     """Uma fase do gerador; devolve (planta, situação, índices da malha).
 
     Sem `topology` (fase 1): escolhe quem fica onde, com objetivo combinatório (janelas de área, relações,
     recortes). Com `topology` (fase 2): os índices ficam fixos e só as linhas se movem, com o objetivo exato.
-    `shape` = (número máximo de recortes, teto de área como múltiplo do alvo).
     """
     if batches < 1:  # no CP-SAT, 0 lote = sem limite: a busca só pararia ao provar o ótimo
         raise ValueError(f"batches precisa ser pelo menos 1 (recebeu {batches})")
-    max_voids, cap_factor = shape
     topo_phase = topology is None
     site = request.site
     ext = Plan(site=site).wall_ext_mm
@@ -187,7 +213,7 @@ def _phase(request: Request, catalog: Catalog, defaults: SiteDefaults, seed: int
             # trava: nunca muito acima do alvo, mas sempre com folga sobre o mínimo do próprio cômodo
             side = max(t.min_width_mm or 0, side_min * GRID - ext)
             smallest = max((t.min_area_m2 or 0) * 1e6, side * side)
-            cap = round(cap_factor * max(targets[k] * 1e6, smallest))
+            cap = round(attempt.cap * max(targets[k] * 1e6, smallest))
             limits[k] = (cap, smallest)
             longest = int((cap / (min_side * GRID - ext) + ext) // GRID)  # lado máximo que respeita a trava
             max_w, max_h = max(min(max_w, longest), min_side), max(min(max_h, longest), min_side)
@@ -216,7 +242,7 @@ def _phase(request: Request, catalog: Catalog, defaults: SiteDefaults, seed: int
         rect_area.append(ra)
 
     voids = []
-    for v in range(max_voids):
+    for v in range(attempt.voids):
         present = m.new_bool_var(f"void{v}")
         c = _Cell(m, f"void{v}", X, Y, xr, yr, present)
         m.add(c.c2 <= p)
@@ -302,8 +328,7 @@ def _phase(request: Request, catalog: Catalog, defaults: SiteDefaults, seed: int
     if n >= 3:
         for c in circ:
             m.add(sum(adj(c, j) for j in range(n) if j != c) >= 2)
-    # janela (design 22.2): obrigatória vira restrição; preferida vira critério. O pedido escolhe o rigor:
-    # "strict" torna toda janela obrigatória, "relaxed" torna toda janela preferida
+    # janela (design 22.2): restrição ou critério, conforme o nível da tentativa e o rigor do pedido
     window_soft: list[cp_model.IntVar] = []
     needing = [i for i in range(n) if types[i].window_need]
     # só conta o lado onde a lei permite janela (walls.window_sides): a rua, ou longe o bastante da divisa
@@ -321,8 +346,7 @@ def _phase(request: Request, catalog: Catalog, defaults: SiteDefaults, seed: int
 
     for i in needing:
         sides = [on_side(i, "front")] + [window_on(i, side) for side in legal] + [touch(cells[i], c) for _, c in voids]
-        need, rule = types[i].window_need, request.window_rule
-        if (need == "required" and rule != "relaxed") or rule == "strict":
+        if _window_is_mandatory(types[i], request, attempt.all_windows):
             m.add_bool_or(sides)
         else:
             has = m.new_bool_var("")
@@ -503,7 +527,7 @@ class Alternative(BaseModel):
 
 
 def _without_window(plan: Plan, catalog: Catalog, defaults: SiteDefaults) -> set[str]:
-    return {issue.room_ids[0] for issue in check_ventilation(plan, catalog, defaults)}
+    return {issue.room_ids[0] for issue in check_ventilation(plan, catalog, defaults) if issue.code == "no_exterior_wall"}
 
 
 def _best_orientation(plan: Plan, request: Request, catalog: Catalog, defaults: SiteDefaults) -> Plan:
@@ -521,31 +545,32 @@ SIDE_PT = {"left": "esquerda", "right": "direita", "back": "do fundo"}
 
 
 def _attach_if_needed(request: Request, catalog: Catalog, defaults: SiteDefaults, seed: int, batches: int,
-                      min_diff: int) -> tuple[Request, Plan | None, Issue | None, int]:
+                      min_diff: int) -> tuple[Request, _Found, Issue | None]:
     """Primeira resolução; sem lados encostados no pedido e sem solução, tenta encostar nas divisas.
 
-    O último item é a tentativa de forma que deu a planta: as anteriores foram provadas inviáveis.
+    Não se encosta para ganhar janela: cada implantação esgota os dois níveis de janela antes da seguinte.
     """
-    plan, status, shape = _solve(request, catalog, defaults, seed=seed, batches=batches, min_diff=min_diff)
+    attempts = _attempts(request, catalog)
+    found = _solve(request, catalog, defaults, seed=seed, batches=batches, attempts=attempts, min_diff=min_diff)
     out_of_budget = GenerationError("A busca esgotou o orçamento sem achar nenhuma planta: aumente --batches "
                                     "(isso não significa que o programa não cabe no terreno).")
-    if status == "timeout":
+    if found.status == "timeout":
         raise out_of_budget
-    if plan is not None or request.site.attached_sides:
-        return request, plan, None, shape
+    if found.plan is not None or request.site.attached_sides:
+        return request, found, None
     timed_out = False
     for sides in ATTACH_SEQUENCE:
         attached = request.model_copy(update={"site": request.site.model_copy(update={"attached_sides": frozenset(sides)})})
-        plan, status, shape = _solve(attached, catalog, defaults, seed=seed, batches=batches, min_diff=min_diff)
-        if plan is not None:
+        found = _solve(attached, catalog, defaults, seed=seed, batches=batches, attempts=attempts, min_diff=min_diff)
+        if found.plan is not None:
             names = " e ".join(SIDE_PT[s] for s in sides)
             note = Issue(code="attached", message=f"casa encostada na divisa {names}: o programa, com as áreas "
                                                   "pedidas, não coube com os afastamentos")
-            return attached, plan, note, shape
-        timed_out = timed_out or status == "timeout"
+            return attached, found, note
+        timed_out = timed_out or found.status == "timeout"
     if timed_out:
         raise out_of_budget
-    return request, None, None, 0
+    return request, found, None
 
 
 FEWER_CODE = "fewer_alternatives"  # aviso da rodada, igual em todas as plantas
@@ -554,6 +579,15 @@ STOP_REASONS = {
     "timeout": "a busca esgotou o orçamento antes de achar outra planta; pode haver mais, aumente --batches",
     "infeasible": "não há mais plantas diferentes o bastante das já encontradas, com esta implantação",
     "attempts": "o limite de tentativas acabou antes de achar outra planta válida",
+    "windows": "não há mais plantas diferentes o bastante das já encontradas, com esta implantação e com janela em "
+               "todos os cômodos que a pedem (window_rule \"relaxed\" aceita outras)",
+}
+# a planta saiu sem alguma janela preferida (design 22.2)
+RELAXED_NOTES = {
+    False: Issue(code="windows_relaxed", message="janela em todos os cômodos que a pedem: provado impossível com este "
+                                                 "programa, este lote e as formas que o gerador tenta"),
+    True: Issue(code="windows_unproven", message="a busca com janela em todos os cômodos esgotou o orçamento: não foi "
+                                                 "provado que é impossível; aumente --batches"),
 }
 
 
@@ -572,9 +606,12 @@ def generate_alternatives(request: Request, catalog: Catalog, *, k: int = 4, see
     groups = interchangeable(request)
     seen: list[Pattern] = []
     accepted: list[Alternative] = []
-    request, plan, attach_note, shape = _attach_if_needed(request, catalog, defaults, seed, batches, min_diff)
-    if plan is None:
+    request, found, attach_note = _attach_if_needed(request, catalog, defaults, seed, batches, min_diff)
+    if found.plan is None:
         raise GenerationError(_no_fit_message(request, catalog))
+    attempts, unproven = found.attempts, found.unproven
+    all_windows = attempts[0].all_windows
+    mandatory = {r.id for r in request.rooms if _window_is_mandatory(catalog.get(r.type), request, all_windows)}
     stop = "attempts"
     # a planta espelhada não é uma alternativa de verdade (design 22.4), nem com um lado encostado
     for attempt in range(max_attempts):
@@ -583,23 +620,30 @@ def generate_alternatives(request: Request, catalog: Catalog, *, k: int = 4, see
         if attempt > 0:
             # nem a planta, nem o espelho dela, nem as duas com cômodos iguais trocados de lugar (DEC-0147)
             forbidden = [p for s in seen + [mirrored(s) for s in seen] for p in equivalents(s, groups)]
-            # os padrões proibidos só acrescentam restrições: a forma já provada inviável continua inviável (DEC-0126)
-            plan, status, shape = _solve(request, catalog, defaults, seed=seed + attempt, batches=batches,
-                                         forbidden=forbidden, min_diff=min_diff, first_shape=shape)
-            if plan is None:
-                stop = status
+            # os padrões proibidos só acrescentam restrições: a forma já provada inviável continua inviável (DEC-0126).
+            # O nível de janelas é o da 1ª planta: as seguintes não abrem mão de janela que cabe no lote (DEC-0146)
+            found = _solve(request, catalog, defaults, seed=seed + attempt, batches=batches, attempts=attempts,
+                           forbidden=forbidden, min_diff=min_diff)
+            if found.plan is None:
+                stop = found.status
+                if stop == "infeasible" and all_windows and request.window_rule == "default":
+                    stop = "windows"
                 break
-        assert plan is not None
-        plan = _best_orientation(plan, request, catalog, defaults)
+            attempts = found.attempts
+        assert found.plan is not None
+        plan = _best_orientation(found.plan, request, catalog, defaults)
         seen.append(relative_pattern(plan))
-        if validate_geometry(plan) or check_access(plan, catalog):
+        missing = _without_window(plan, catalog, defaults)
+        if validate_geometry(plan) or check_access(plan, catalog) or missing & mandatory:
             continue
         notes = ((attach_note,) if attach_note else ()) + tuple(check_recommendations(plan, catalog))
+        if missing and request.window_rule == "default":
+            notes += (RELAXED_NOTES[unproven],)
         notes += tuple(check_ventilation(plan, catalog, defaults))
         accepted.append(Alternative(plan=plan, score=score_plan(plan, request, catalog, defaults),
                                     warnings=notes + tuple(check_site(plan, defaults))))
     if not accepted:
-        raise GenerationError(f"Nenhuma das {len(seen)} soluções encontradas gerou uma planta válida (acesso ou geometria): "
+        raise GenerationError(f"Nenhuma das {len(seen)} soluções encontradas gerou uma planta válida (acesso, geometria ou janela): "
                               f"{STOP_REASONS[stop]}.")
     if len(accepted) < k:
         short = Issue(code=FEWER_CODE, message=f"{len(accepted)} de {k} alternativas: {STOP_REASONS[stop]}")
