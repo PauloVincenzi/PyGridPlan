@@ -1,7 +1,7 @@
 """Parede onde a lei permite janela: a ≥ 1,50 m da divisa ou para a rua (Código Civil, art. 1.301; DEC-0146)."""
 
 import pytest
-from conftest import frozen_plan
+from conftest import bench_alternatives, frozen_plan
 
 from pygridplan.model.catalog import load_catalog
 from pygridplan.model.plan import Plan, Rect, Room, Site
@@ -55,9 +55,7 @@ def test_score_and_warning_ignore_the_wall_on_the_boundary():
 
 @pytest.mark.slow
 def test_small_lot_required_rooms_get_a_legal_window():
-    from pygridplan.generators.cpsat import generate_alternatives
-
-    for alt in generate_alternatives(SMALL_LOT, CATALOG, k=3):
+    for alt in bench_alternatives("small-lot")[1]:
         missing = _without_window(alt.plan)
         assert not [r.id for r in alt.plan.rooms if r.id in missing and CATALOG.get(r.type).window_need == "required"]
 
@@ -70,5 +68,6 @@ def test_no_fit_message_suggests_relaxing_the_windows(rule, hint):
 
     rooms = (RoomRequest(id="s", type="sala"), RoomRequest(id="q", type="quarto"))
     with pytest.raises(GenerationError) as error:
-        generate_alternatives(Request(site=Site(width_mm=4000, depth_mm=4000), rooms=rooms, window_rule=rule), CATALOG)
-    assert ("window_rule" in str(error.value)) == hint
+        generate_alternatives(Request(site=Site(width_mm=4000, depth_mm=4000), rooms=rooms, window_rule=rule), CATALOG,
+                              defaults=DEFAULTS.model_copy(update={"window_min_distance_mm": 2000}))
+    assert ("window_rule" in str(error.value)) == hint and ("2,00 m" in str(error.value)) == hint

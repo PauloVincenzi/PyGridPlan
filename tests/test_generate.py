@@ -2,6 +2,7 @@ import math
 from itertools import combinations
 
 import pytest
+from conftest import bench_alternatives
 
 from pygridplan.generators.cpsat import DEFAULT_BATCHES as BATCHES, GenerationError, generate_alternatives
 from pygridplan.model.catalog import load_catalog
@@ -21,8 +22,7 @@ def _req(*types):
 
 
 def test_four_valid_diverse_alternatives():
-    request, catalog = load_request(BASIC_PROGRAM), load_catalog()
-    alts = generate_alternatives(request, catalog, k=4, batches=BATCHES)
+    catalog, (request, alts) = load_catalog(), bench_alternatives("basic-program")
     assert len(alts) == 4
     for alt in alts:
         assert validate_geometry(alt.plan) == []
@@ -212,9 +212,9 @@ def test_no_room_inflates_past_double_its_target():
     from pygridplan.model.walls import useful_area_mm2
     from pygridplan.scoring.score import room_target_m2
 
-    request, catalog = load_request(BASIC_PROGRAM), load_catalog()
+    catalog, (request, alts) = load_catalog(), bench_alternatives("basic-program")
     targets = {r.id: room_target_m2(r, catalog) for r in request.rooms}
-    for alt in generate_alternatives(request, catalog, k=4, batches=BATCHES):
+    for alt in alts:
         for room in alt.plan.rooms:
             if targets[room.id]:
                 assert useful_area_mm2(room, alt.plan) / 1e6 <= 2 * targets[room.id], room.id
@@ -225,9 +225,9 @@ def test_no_room_shrinks_far_below_its_target():
     from pygridplan.model.walls import useful_area_mm2
     from pygridplan.scoring.score import room_target_m2
 
-    request, catalog = load_request(BASIC_PROGRAM.parent / "three-bedroom.json"), load_catalog()
+    catalog, (request, alts) = load_catalog(), bench_alternatives("three-bedroom")
     targets = {r.id: room_target_m2(r, catalog) for r in request.rooms}
-    for alt in generate_alternatives(request, catalog, k=3, batches=BATCHES):
+    for alt in alts:
         for room in alt.plan.rooms:
             if targets[room.id]:
                 assert useful_area_mm2(room, alt.plan) / 1e6 >= 0.7 * targets[room.id], room.id

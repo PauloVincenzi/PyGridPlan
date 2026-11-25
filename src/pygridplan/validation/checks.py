@@ -134,6 +134,7 @@ def check_ventilation(plan: Plan, catalog: Catalog, defaults: SiteDefaults) -> l
             issues.append(Issue(code="no_exterior_wall", message=f"{r.id}: sem parede externa que aceite janela ({how})",
                                 room_ids=(r.id,)))
         elif r.type == CIRCULATION_TYPE and not window_sides(r, plan, defaults.window_min_distance_mm):
-            issues.append(Issue(code="skylight", message=f"{r.id}: sem parede externa; uma claraboia dá luz e ventilação",
+            issues.append(Issue(code="skylight", message=f"{r.id}: sem parede externa que aceite janela; uma claraboia dá luz "
+                                                           "e ventilação",
                                 room_ids=(r.id,)))
     return issues

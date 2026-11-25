@@ -133,6 +133,9 @@ def test_plan_that_misses_a_mandatory_window_is_rejected(monkeypatch):
 def test_skylight_comes_before_the_duct_and_serves_the_circulation():
     (hall,) = check_ventilation(frozen_plan("three-bedroom", 4), CATALOG, DEFAULTS)  # só a circulação fica no meio
     assert hall.code == "skylight" and hall.room_ids == ("circulacao",) and "claraboia" in hall.message
+    # na divisa há parede externa, mas não janela: o aviso não pode dizer que falta a parede
+    (on_boundary,) = check_ventilation(frozen_plan("small-lot", 2), CATALOG, DEFAULTS)
+    assert on_boundary.code == "skylight" and "que aceite janela" in on_boundary.message
     bath = next(i for i in check_ventilation(frozen_plan("three-bedroom", 2), CATALOG, DEFAULTS)
                 if i.room_ids == ("banheiro",))
     assert bath.message.index("claraboia") < bath.message.index("duto")

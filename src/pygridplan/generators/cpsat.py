@@ -708,7 +708,7 @@ def generate_alternatives(request: Request, catalog: Catalog, *, k: int = 4, see
     accepted: list[Alternative] = []
     request, found, attach_note = _attach_if_needed(request, catalog, defaults, seed, batches, min_diff)
     if found.plan is None:
-        raise GenerationError(_no_fit_message(request, catalog))
+        raise GenerationError(_no_fit_message(request, catalog, defaults))
     attempts, unproven = found.attempts, found.unproven
     all_windows = attempts[0].all_windows
     mandatory = {r.id for r in request.rooms if _window_is_mandatory(catalog.get(r.type), request, all_windows)}
@@ -751,14 +751,15 @@ def generate_alternatives(request: Request, catalog: Catalog, *, k: int = 4, see
     return accepted
 
 
-def _no_fit_message(request: Request, catalog: Catalog) -> str:
+def _no_fit_message(request: Request, catalog: Catalog, defaults: SiteDefaults) -> str:
     site, sb = request.site, request.site.setbacks
     buildable = (site.width_mm - sb.left - sb.right) * (site.depth_mm - sb.front - sb.back) / 1e6
     needed = 0.0  # o gerador exige de cada cômodo o maior entre o mínimo do tipo e 0,7 x a área-alvo
     for r in request.rooms:
         target = room_target_m2(r, catalog)
         needed += max(catalog.get(r.type).min_area_m2 or 0, MIN_TARGET_FACTOR * target if target else 0)
-    windows = "" if request.window_rule == "relaxed" else (" Janelas só contam a 1,50 m da divisa ou na rua: "
+    distance = f"{defaults.window_min_distance_mm / 1000:.2f} m".replace(".", ",")
+    windows = "" if request.window_rule == "relaxed" else (f" Janelas só contam a {distance} da divisa ou na rua: "
                                                            "window_rule \"relaxed\" deixa de exigi-las.")
     return (f"Nenhuma planta coube no terreno: os mínimos e as áreas pedidas somam ≈ {needed:.1f} m² de área útil "
             f"(cada cômodo com pelo menos {MIN_TARGET_FACTOR:.0%} do alvo), a área edificável (terreno menos "

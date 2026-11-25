@@ -4,7 +4,7 @@ import math
 from itertools import combinations
 
 import pytest
-from conftest import frozen_plan
+from conftest import bench_alternatives, frozen_plan
 
 from pygridplan.generators.cpsat import MIN_DIFF_FRACTION, _best_orientation, generate_alternatives
 from pygridplan.model.catalog import load_catalog
@@ -53,9 +53,9 @@ def test_mirror_never_loses_a_window(monkeypatch):
 
 @pytest.mark.slow
 def test_no_alternative_is_another_with_twins_swapped():
-    alts = generate_alternatives(SMALL_LOT, CATALOG, k=4)
-    groups = interchangeable(SMALL_LOT)
-    pairs = math.comb(len(SMALL_LOT.rooms), 2)
+    request, alts = bench_alternatives("small-lot")
+    groups = interchangeable(request)
+    pairs = math.comb(len(request.rooms), 2)
     needed = math.ceil(MIN_DIFF_FRACTION * pairs) / pairs
     for a, b in combinations(alts, 2):
         assert plan_distance(a.plan, b.plan, groups) >= needed
