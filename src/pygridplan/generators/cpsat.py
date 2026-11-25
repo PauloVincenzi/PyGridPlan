@@ -16,7 +16,7 @@ from pygridplan.model.catalog import Catalog, RoomType
 from pygridplan.model.plan import Plan, Rect, Room
 from pygridplan.model.request import Request
 from pygridplan.model.site_defaults import SiteDefaults, load_site_defaults
-from pygridplan.scoring.diversity import Pattern, mirrored, relative_pattern
+from pygridplan.scoring.diversity import Pattern, equivalents, interchangeable, mirror_plan, mirrored, relative_pattern
 from pygridplan.scoring.score import CIRCULATION_TYPE, WEIGHTS, Score, room_target_m2, score_plan
 from pygridplan.validation.access import MIN_PASSAGE_MM, check_access
 from pygridplan.validation.checks import Issue, check_recommendations, check_ventilation, validate_geometry
@@ -363,18 +363,20 @@ def _phase(request: Request, catalog: Catalog, defaults: SiteDefaults, seed: int
                 m.add(lo <= hi).only_enforce_if(b)
                 m.add(lo > hi).only_enforce_if(~b)
                 rel.setdefault((i, j), []).append(b)
+    differs: dict[tuple[int, int, tuple[bool, ...]], cp_model.IntVar] = {}  # o mesmo literal serve a todos os padrões
     for pattern in forbidden:
         diffs = []
         for (i, j), lits in rel.items():
             old = pattern.get((ids[i], ids[j]))
             if old is None:
                 continue
-            # difere de verdade só se nenhuma relação que valia continua valendo (diagonal não conta)
-            d = m.new_bool_var("")
-            for lit, was in zip(lits, old):
-                if was:
-                    m.add_implication(d, ~lit)
-            diffs.append(d)
+            if (i, j, old) not in differs:
+                # difere de verdade só se nenhuma relação que valia continua valendo (diagonal não conta)
+                d = differs[i, j, old] = m.new_bool_var("")
+                for lit, was in zip(lits, old):
+                    if was:
+                        m.add_implication(d, ~lit)
+            diffs.append(differs[i, j, old])
         m.add(sum(diffs) >= min_diff)
 
     # objetivo (pesos de scoring.WEIGHTS)
@@ -500,6 +502,20 @@ class Alternative(BaseModel):
     warnings: tuple[Issue, ...]
 
 
+def _without_window(plan: Plan, catalog: Catalog, defaults: SiteDefaults) -> set[str]:
+    return {issue.room_ids[0] for issue in check_ventilation(plan, catalog, defaults)}
+
+
+def _best_orientation(plan: Plan, request: Request, catalog: Catalog, defaults: SiteDefaults) -> Plan:
+    """A planta ou o espelho dela, o que tiver a maior nota (DEC-0147): com um lado encostado ou o norte na lateral,
+    as duas orientações não valem o mesmo. O espelho não pode perder janela nem acesso."""
+    flipped = mirror_plan(plan)
+    if score_plan(flipped, request, catalog, defaults).total <= score_plan(plan, request, catalog, defaults).total:
+        return plan
+    lost = _without_window(flipped, catalog, defaults) - _without_window(plan, catalog, defaults)
+    return plan if lost or check_access(flipped, catalog) else flipped
+
+
 ATTACH_SEQUENCE = (("left",), ("left", "right"), ("left", "right", "back"))  # design 20.1, item 5
 SIDE_PT = {"left": "esquerda", "right": "direita", "back": "do fundo"}
 
@@ -553,6 +569,7 @@ def generate_alternatives(request: Request, catalog: Catalog, *, k: int = 4, see
     pairs = math.comb(len(request.rooms), 2)
     min_diff = max(1, math.ceil(MIN_DIFF_FRACTION * pairs))
     defaults = defaults or load_site_defaults()
+    groups = interchangeable(request)
     seen: list[Pattern] = []
     accepted: list[Alternative] = []
     request, plan, attach_note, shape = _attach_if_needed(request, catalog, defaults, seed, batches, min_diff)
@@ -564,7 +581,8 @@ def generate_alternatives(request: Request, catalog: Catalog, *, k: int = 4, see
         if len(accepted) == k:
             break
         if attempt > 0:
-            forbidden = seen + [mirrored(s) for s in seen]
+            # nem a planta, nem o espelho dela, nem as duas com cômodos iguais trocados de lugar (DEC-0147)
+            forbidden = [p for s in seen + [mirrored(s) for s in seen] for p in equivalents(s, groups)]
             # os padrões proibidos só acrescentam restrições: a forma já provada inviável continua inviável (DEC-0126)
             plan, status, shape = _solve(request, catalog, defaults, seed=seed + attempt, batches=batches,
                                          forbidden=forbidden, min_diff=min_diff, first_shape=shape)
@@ -572,6 +590,7 @@ def generate_alternatives(request: Request, catalog: Catalog, *, k: int = 4, see
                 stop = status
                 break
         assert plan is not None
+        plan = _best_orientation(plan, request, catalog, defaults)
         seen.append(relative_pattern(plan))
         if validate_geometry(plan) or check_access(plan, catalog):
             continue
