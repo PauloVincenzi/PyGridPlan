@@ -16,16 +16,17 @@ CATALOG, DEFAULTS = load_catalog(), load_site_defaults()
 
 @pytest.mark.parametrize("name,n,expected", [
     ("small-lot", 1, (1.0, "sala")),  # sala na frente
-    ("small-lot", 2, (1.0, "sala")),  # sala à direita, pelo recuo lateral, a 2,0 m da fachada (casa de 8,8 m)
+    ("small-lot", 2, (1 - 2000 / 8800, "sala")),  # sala à direita, pelo recuo lateral, a 2,0 m da fachada
     ("small-lot", 3, (0.5, "cozinha")),  # a sala está no lado encostado
     ("small-lot", 4, (1.0, "sala")),
     ("three-bedroom", 1, (1.0, "sala")),
     ("three-bedroom", 2, (0.5, "cozinha")),  # a parede lateral da sala começa a 5,4 m da fachada (casa de 9,9 m)
     ("three-bedroom", 3, (1.0, "sala")),
-    ("three-bedroom", 4, (1.0, "sala")),  # sala atrás da cozinha, com a lateral a 2,1 m da fachada
+    ("three-bedroom", 4, (1 - 2100 / 11600, "sala")),  # sala atrás da cozinha, com a lateral a 2,1 m da fachada
 ])
 def test_entry_of_the_reviewed_plans(name, n, expected):
-    assert entry_value(frozen_plan(name, n), CATALOG, DEFAULTS) == expected
+    value, room = entry_value(frozen_plan(name, n), CATALOG, DEFAULTS)
+    assert (value, room) == (pytest.approx(expected[0]), expected[1])
 
 
 def _behind(front_type, sala_y, *, x=3000, attached=(), width=20000):
@@ -35,19 +36,20 @@ def _behind(front_type, sala_y, *, x=3000, attached=(), width=20000):
     return Plan(site=Site(width_mm=width, depth_mm=30000, attached_sides=frozenset(attached)), rooms=rooms)
 
 
-@pytest.mark.parametrize("sala_y,value", [(2000, 1.0), (5000, 1.0), (5100, 0.0)])
-def test_side_entrance_counts_only_in_the_front_half(sala_y, value):
-    assert entry_value(_behind("lavanderia", sala_y), CATALOG, DEFAULTS)[0] == value
+@pytest.mark.parametrize("sala_y,value", [(2000, 0.8), (5000, 0.5), (5100, 0.0)])
+def test_side_entrance_loses_value_away_from_the_street_and_ends_at_the_middle(sala_y, value):
+    assert entry_value(_behind("lavanderia", sala_y), CATALOG, DEFAULTS)[0] == pytest.approx(value)
 
 
 @pytest.mark.parametrize("x,width,attached,value", [
-    (1125, 9000, (), 1.0),  # 1,05 m de recuo à esquerda: cabe o muro (150) e uma passagem (900); à direita, 1,80 m
+    (1125, 9000, (), 0.8),  # 1,05 m de recuo à esquerda: cabe o muro (150) e uma passagem (900); à direita, 1,80 m
     (1100, 8100, (), 0.0),  # 1,025 m à esquerda e 0,925 m à direita: não cabe
-    (100, 8000, ("left",), 1.0),  # encostada à esquerda, entra-se pela direita (1,825 m)
+    (100, 8000, ("left",), 0.8),  # encostada à esquerda, entra-se pela direita (1,825 m)
     (100, 6200, ("left", "right"), 0.0),
 ])
 def test_side_entrance_needs_a_free_passage(x, width, attached, value):
-    assert entry_value(_behind("quarto", 2000, x=x, width=width, attached=attached), CATALOG, DEFAULTS)[0] == value
+    plan = _behind("quarto", 2000, x=x, width=width, attached=attached)
+    assert entry_value(plan, CATALOG, DEFAULTS)[0] == pytest.approx(value)
 
 
 @pytest.mark.parametrize("kind,expected", [("cozinha", 0.5), ("lavanderia", 0.0), ("quarto", 0.0), ("sala_intima", 0.0),
@@ -108,7 +110,11 @@ def test_generated_plans_enter_through_a_room_meant_for_it(name):
     # nunca por lavanderia, quarto, circulação ou só pelos fundos; pela cozinha, só marcada
     _, alts = bench_alternatives(name)
     for alt in alts:
-        value, _ = entry_value(alt.plan, CATALOG, DEFAULTS)
+        value, room = entry_value(alt.plan, CATALOG, DEFAULTS)
         assert value >= 0.5
-        assert ("kitchen_entrance" in [w.code for w in alt.warnings]) == (value < 1)
-    assert entry_value(alts[0].plan, CATALOG, DEFAULTS)[0] == 1.0  # a melhor de cada pedido entra pela sala
+        assert ("kitchen_entrance" in [w.code for w in alt.warnings]) == (room == "cozinha")
+
+
+def test_living_room_wins_the_tie_with_the_kitchen():
+    # sala na lateral, no meio da casa (0,5), e cozinha na frente (0,5): a entrada natural é a da sala
+    assert entry_value(_behind("cozinha", 5000), CATALOG, DEFAULTS) == (pytest.approx(0.5), "sala")

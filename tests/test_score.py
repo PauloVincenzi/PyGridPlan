@@ -24,10 +24,8 @@ def test_basic_house_compactness_is_one(basic_house):
 
 def test_basic_house_circulation_value(basic_house):
     s = score_plan(basic_house, _request_for(basic_house), load_catalog())
-    total = sum(useful_area_mm2(r, basic_house) for r in basic_house.rooms)
-    circ = next(r for r in basic_house.rooms if r.id == "circulacao")
-    expected = 1 - useful_area_mm2(circ, basic_house) / total
-    assert _criteria(s)["circulation"].value == pytest.approx(expected)
+    # corredor de ponta a ponta (6,8 m): bastam 3,4 m, da porta do quarto 1 (até 2,6 m) à do quarto 2 (desde 4,2 m)
+    assert _criteria(s)["circulation"].value == pytest.approx(1 - 3400 / 3400)
 
 
 def test_near_relation_satisfied(basic_house):
@@ -92,7 +90,8 @@ def _hall_plan(second_bedroom_on_hall: bool):
 
     b = Rect(x=4000, y=5000, w=3000, h=3000) if second_bedroom_on_hall else Rect(x=7000, y=1000, w=3000, h=3000)
     rooms = (Room(id="sala", type="sala", rect=Rect(x=1000, y=1000, w=6000, h=3000)),
-             Room(id="hall", type="circulacao", rect=Rect(x=1000, y=4000, w=6000, h=1000)),
+             Room(id="hall", type="circulacao",
+                  rect=Rect(x=3100, y=4000, w=1800 if second_bedroom_on_hall else 900, h=1000)),
              Room(id="a", type="quarto", rect=Rect(x=1000, y=5000, w=3000, h=3000)),
              Room(id="b", type="quarto", rect=b))
     return Plan(site=Site(width_mm=20000, depth_mm=20000), rooms=rooms)
@@ -100,8 +99,7 @@ def _hall_plan(second_bedroom_on_hall: bool):
 
 def test_circulation_rewards_bedrooms_opening_to_the_hall():
     def value(plan):
-        economy = 1 - useful_area_mm2(plan.rooms[1], plan) / sum(useful_area_mm2(r, plan) for r in plan.rooms)
-        return _criteria(score_plan(plan, _request_for(plan), load_catalog()))["circulation"].value / economy
+        return _criteria(score_plan(plan, _request_for(plan), load_catalog()))["circulation"].value
 
     assert value(_hall_plan(True)) == pytest.approx(1.0)  # os dois quartos abrem para o corredor
     assert value(_hall_plan(False)) == pytest.approx(0.5)  # o quarto b só abre para a sala

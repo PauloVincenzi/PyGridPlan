@@ -8,6 +8,7 @@ Resolve em duas fases: topologia (objetivo combinatório) e medidas (topologia f
 
 import math
 from collections.abc import Sequence
+from itertools import product
 from typing import NamedTuple
 from ortools.sat.python import cp_model
 from pydantic import BaseModel, ConfigDict
@@ -37,10 +38,14 @@ VOID_FIXED, VOID_CELL = 0.6, 0.05  # fase 1: custo de existir um recorte e por c
 VOID_SCALE = 1.0  # fase 2: o vazio custa o peso inteiro da compacidade por área
 LINE_PRICE = 0.02  # fase 1: por faixa de malha usada (menos linhas = paredes mais alinhadas)
 UNTARGETED_PRICE = 2.0  # área de circulação e de cômodo sem alvo (x peso da área)
+# fase 1: prêmio (meio peso cada) por a sobra do corredor ficar abaixo destas frações do necessário. Passa de 1, onde a
+# nota já chegou a 0: mais sobra continua sendo pior
+IDLE_STEPS = (0.1, 0.5, 1.0, 1.5)
+ROW_WALK = 0.25  # fase 1: a entrada lateral perde isto do valor a cada faixa da malha entre a fachada e a porta
 MIN_DIFF_FRACTION = 0.15  # alternativas diferem em >= 15 % dos pares de cômodos
 # orçamento de busca em lotes sincronizados do CP-SAT, não em tempo (DEC-0123): a parada cai sempre no mesmo lote.
 # O 1º lote de cada fase só carrega o modelo
-DEFAULT_BATCHES = 6  # fase 1 (≈ 40 unidades determinísticas); pedidos pequenos param antes, ao provar o ótimo
+DEFAULT_BATCHES = 9  # fase 1; pedidos pequenos param antes, ao provar o ótimo. Com 6, a casa grande parava longe dele
 POLISH_BATCHES = 2  # fase 2
 
 
@@ -204,6 +209,7 @@ def _phase(request: Request, catalog: Catalog, defaults: SiteDefaults, seed: int
     cells = [_Cell(m, r.id, X, Y, xr, yr) for r in reqs]
     w, h, area, rect_area = [], [], [], []
     limits: dict[int, tuple[int, float]] = {}
+    narrow_x: dict[int, cp_model.IntVar] = {}  # circulação estreita em x (corre em y); senão, corre em x
     for k, (c, t) in enumerate(zip(cells, types)):
         m.add(c.c2 <= p)
         m.add(c.r2 <= q)
@@ -221,7 +227,7 @@ def _phase(request: Request, catalog: Catalog, defaults: SiteDefaults, seed: int
         m.add(wk == c.x2 - c.x)
         m.add(hk == c.y2 - c.y)
         if t.id == CIRCULATION_TYPE:  # circulação é faixa estreita, não cômodo de enchimento
-            narrow = m.new_bool_var("")
+            narrow = narrow_x[k] = m.new_bool_var("")
             m.add(wk <= CORRIDOR_MAX_WIDTH_MM // GRID).only_enforce_if(narrow)
             m.add(hk <= CORRIDOR_MAX_WIDTH_MM // GRID).only_enforce_if(~narrow)
         elif not t.exterior:
@@ -314,13 +320,14 @@ def _phase(request: Request, catalog: Catalog, defaults: SiteDefaults, seed: int
     # folga da parede externa até a divisa, por lado
     clearance = {"left": GRID * bx1 - e, "right": site.width_mm - GRID * bx2 - e, "back": site.depth_mm - GRID * by2 - e}
 
-    # entrada principal (DEC-0148), como validation.access.entrance_sides: um cômodo e um lado. Nunca pela circulação
+    # entrada principal (DEC-0148), como validation.access.entrances: um cômodo e um lado. Nunca pela circulação
     # nem por cômodo de serviço que não dá acesso (lavanderia), se houver outro; quanto ela vale entra no objetivo
     trav = [i for i in range(n) if types[i].passage == "traversable"]
     circ = [i for i in trav if types[i].id == CIRCULATION_TYPE]
     entry = ([i for i in trav if i not in circ and (types[i].access_hub or types[i].zone != "servico")]
              or [i for i in trav if i not in circ] or trav)
     gates: dict[tuple[int, str], cp_model.IntVar] = {}
+    walk = m.new_int_var(0, H, "walk")  # da fachada até a porta da lateral: em faixas da malha (fase 1) ou medido
     for side in ("front", *(s for s in ("left", "right") if s not in att)):
         for i in entry:
             gate = gates[i, side] = m.new_bool_var("")
@@ -328,6 +335,7 @@ def _phase(request: Request, catalog: Catalog, defaults: SiteDefaults, seed: int
             if side != "front":
                 m.add(clearance[side] >= min_side_passage_mm(defaults)).only_enforce_if(gate)
                 m.add(2 * cells[i].y <= by1 + by2).only_enforce_if(gate)
+                m.add(walk >= (cells[i].r1 if topo_phase else cells[i].y - by1)).only_enforce_if(gate)
     m.add_exactly_one(gates.values())
 
     # acesso local (condição necessária; a global é checada depois por check_access). A circulação tem função
@@ -366,9 +374,83 @@ def _phase(request: Request, catalog: Catalog, defaults: SiteDefaults, seed: int
             has = m.new_bool_var("")
             m.add_bool_or(sides).only_enforce_if(has)
             window_soft.append(has)
+    # caminhos (DEC-0148): termos que só aproximam a nota (scoring.routes)
+    terms = []
+    bedrooms = [i for i in range(n) if types[i].passage == "private" and types[i].stay == "prolonged"]
+    hub = max((entrance_hub(t) for t in types), default=0.0)
+    social = [i for i in range(n) if hub and entrance_hub(types[i]) == hub]
     social_baths = _social_bath_pairs(types)
-    if social_baths:
-        m.add_bool_or([adj(i, j) for i, j in social_baths])
+    bath = {pair: m.new_bool_var("") for pair in social_baths}
+    for pair, chosen in bath.items():
+        m.add_implication(chosen, adj(*pair))
+    if bath:
+        m.add_exactly_one(bath.values())
+    if topo_phase and bath and circ and social and bedrooms:
+        # banheiro social, como routes.social_bath_value: quartos por cuja porta a visita é obrigada a passar. Só
+        # depende dos índices da malha (a fase 2 não o muda)
+        passed = [m.new_bool_var("") for _ in bedrooms]
+        routes = []
+        for i in dict.fromkeys(i for i, _ in bath):
+            for s in social:  # o banheiro abre direto para a área social: não passa por ninguém
+                routes.append(m.new_bool_var(""))
+                m.add_implication(routes[-1], adj(i, s))
+        for (i, c), s, along_y, forward in product(bath, social, (True, False), (True, False, None)):
+            if c not in circ:
+                continue
+            route = m.new_bool_var("")  # da área social s ao banheiro i pelo corredor c, num sentido do eixo dele
+            routes.append(route)
+            m.add_implication(route, bath[i, c])
+            m.add_implication(route, adj(s, c))
+            m.add_implication(route, narrow_x[c] if along_y else ~narrow_x[c])
+            first, last = ("r1", "r2") if along_y else ("c1", "c2")
+            lo, hi = ({k: getattr(cells[k], side) for k in (i, s, *bedrooms)} for side in (first, last))
+            if forward is None:  # um em frente ao outro
+                m.add(lo[i] < hi[s]).only_enforce_if(route)
+                m.add(lo[s] < hi[i]).only_enforce_if(route)
+            for bed, by_door in zip(bedrooms, passed):
+                if forward:
+                    m.add(hi[bed] > lo[i]).only_enforce_if([route, ~by_door])
+                elif forward is False:
+                    m.add(lo[bed] < hi[i]).only_enforce_if([route, ~by_door])
+            if forward:
+                m.add(hi[s] <= lo[i]).only_enforce_if(route)
+            elif forward is False:
+                m.add(hi[i] <= lo[s]).only_enforce_if(route)
+        nowhere = m.new_bool_var("")  # nenhum caminho social: vale o mesmo que passar por todos
+        m.add_exactly_one([*routes, nowhere])
+        terms.append(-WEIGHTS["social_bath"] / len(bedrooms) * sum(passed))
+        terms.append(-WEIGHTS["social_bath"] * nowhere)
+    # cada ponta do corredor se justifica pela porta de quem depende dele; o que passa dela é sobra
+    door = math.ceil(MIN_PASSAGE_MM / GRID)
+    suite_only = {t for kind in types for t in kind.suite_access}
+    dependents = social + [i for i in range(n) if types[i].passage == "private" and types[i].zone == "intima"
+                           and (types[i].wet or types[i].id not in suite_only)]
+    usual = door * max(2, math.ceil((len(bedrooms) + 2) / 2))  # portas dos dois lados: quartos, um banheiro e a sala
+    for c in circ:
+        ends = []
+        for first in (True, False):  # começo e fim do corredor
+            idle = m.new_int_var(0, max(W, H), "")
+            ends.append(idle)
+            nobody = m.new_bool_var("")  # nenhuma porta: a ponta leva o corredor inteiro
+            by = {k: m.new_bool_var("") for k in dependents}
+            m.add_exactly_one([nobody, *by.values()])
+            for along_y in (True, False):
+                axis = narrow_x[c] if along_y else ~narrow_x[c]
+                (lo, hi) = (cells[c].y, cells[c].y2) if along_y else (cells[c].x, cells[c].x2)
+                m.add(idle >= hi - lo).only_enforce_if([nobody, axis])
+                for k, chosen in by.items():
+                    (a, b) = (cells[k].y, cells[k].y2) if along_y else (cells[k].x, cells[k].x2)
+                    m.add(idle >= (b - lo if first else hi - a) - door).only_enforce_if([chosen, axis])
+            for k, chosen in by.items():
+                m.add_implication(chosen, adj(c, k))
+        weight = WEIGHTS["circulation"] / len(circ)
+        if topo_phase:  # em degraus, como a janela de área: em milímetros, a busca se perde em microajustes
+            for limit in IDLE_STEPS:
+                short = m.new_bool_var("")
+                m.add(sum(ends) <= round(limit * usual)).only_enforce_if(short)
+                terms.append(weight / 2 * short)
+        else:
+            terms.append(-weight / usual * sum(ends))
 
     # conectividade global dos atravessáveis (fluxo a partir da entrada): sem isso o solver cria "ilhas" e
     # check_access rejeita a planta
@@ -386,8 +468,14 @@ def _phase(request: Request, catalog: Catalog, defaults: SiteDefaults, seed: int
             outflow = sum(flow[(i, j)] for j in trav if j != i)
             m.add(inflow - outflow == 1 - len(trav) * sum(g for (k, _), g in gates.items() if k == i))
 
-    # diversidade: diferir dos padrões proibidos em pelo menos min_diff pares
     ids = [r.id for r in reqs]
+    # simetria: cômodos intercambiáveis entram numa ordem fixa na malha (as trocas dão a mesma planta, DEC-0147)
+    for group in interchangeable(request):
+        ranks = [(Q + 1) * cells[ids.index(rid)].c1 + cells[ids.index(rid)].r1 for rid in group]
+        for before, after in zip(ranks, ranks[1:]):
+            m.add(before < after)
+
+    # diversidade: diferir dos padrões proibidos em pelo menos min_diff pares
     rel: dict[tuple[int, int], list[cp_model.IntVar]] = {}
     for i in range(n if forbidden else 0):
         for j in range(i + 1, n):
@@ -415,7 +503,6 @@ def _phase(request: Request, catalog: Catalog, defaults: SiteDefaults, seed: int
 
     # objetivo (pesos de scoring.WEIGHTS)
     span = (site.width_mm + site.depth_mm) / GRID
-    terms = []
     if request.relations:
         total_int = sum(r.intensity for r in request.relations)
         index = {rid: k for k, rid in enumerate(ids)}
@@ -487,7 +574,9 @@ def _phase(request: Request, catalog: Catalog, defaults: SiteDefaults, seed: int
                     credits.append(0.5 * reached)
         if credits:
             terms.append(WEIGHTS["zoning"] / len(items) * sum(credits))
+    # entrada: o `access_hub` de onde se entra, menos a distância da fachada (fundo estimado pela casa quadrada)
     terms += [WEIGHTS["entry"] * entrance_hub(types[i]) * gate for (i, _), gate in gates.items()]
+    terms.append(-WEIGHTS["entry"] * (ROW_WALK if topo_phase else GRID / math.sqrt(total_target_mm2)) * walk)
     sunny = [k for k in range(n) if types[k].sun]
     if site.north and sunny:
         terms += [WEIGHTS["solar"] / len(sunny) * on_side(k, site.north) for k in sunny]
