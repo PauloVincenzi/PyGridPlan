@@ -1,0 +1,10 @@
+before one-bedroom load=22 python=2 freeMB=576
+after one-bedroom load=46 python=2 freeMB=708
+after small-lot load=36 python=2 freeMB=552
+before small-lot load=56 python=2 freeMB=756
+before basic-program load=16 python=2 freeMB=632
+after basic-program load=51 python=2 freeMB=585
+after three-bedroom load=21 python=2 freeMB=601
+before three-bedroom load=45 python=2 freeMB=894
+before large-house load=47 python=2 freeMB=847
+after large-house load=31 python=2 freeMB=664
