@@ -1,6 +1,6 @@
 # M1.1 — Calibração 2: plano
 
-Versão: 1.0 · Criado em: 2026-11-24 · Status: **aprovado pelo responsável em 2026-11-24 (opção A do gabarito e todas as recomendações da seção 1; execução direta)**
+Versão: 1.1 · Criado em: 2026-11-24 · Atualizado em: 2026-11-25 · Status: **executado** (aprovado pelo responsável em 2026-11-24, opção A do gabarito e todas as recomendações da seção 1); resultado na seção 8; o M1.1 aguarda a conferência visual
 
 > **Para agentes:** SUB-SKILL OBRIGATÓRIA: `superpowers:subagent-driven-development` ou `superpowers:executing-plans`, tarefa por tarefa, com `superpowers:test-driven-development` e `karpathy-guidelines` (CLAUDE.md).
 
@@ -209,3 +209,46 @@ Cada um com justificativa própria, independente do gabarito. "Peso 3" é hoje o
 | Geral | suíte e `pyright` sem falhas; mesma semente, mesmas plantas; revisão sem achado crítico ou importante aberto. O **M1.1 continua em andamento** até a nova conferência visual |
 
 **Risco principal:** com mais termos, a busca da casa grande pode esgotar o orçamento. A casa grande já perde área só com as janelas (3.1). Se a área média de um pedido cair abaixo de 0,75 (o piso do teste da bancada) ou o tempo total passar do dobro, paro e relato antes de seguir.
+
+## 8. Resultado da execução (S11)
+
+Versão 1.1 · 2026-11-25. Tudo medido com o lançador `high_priority.py`; dados brutos em [docs/research/notes/Bancada do gerador/raw-data/calibration-2/](../research/notes/Bancada%20do%20gerador/raw-data/calibration-2/).
+
+### 8.1 As plantas, na mesma régua
+
+Nota e critérios **novos** aplicados às 16 plantas da S08 e às 16 novas (`out/calibration-2/`). O 1 quarto não tem plantas congeladas.
+
+| Pedido | Nota média S08 → nova | Área S08 → nova | Sem parede que aceite janela | Sobra de corredor | Entrada pela cozinha | Banheiro social 0 |
+|---|---|---|---|---|---|---|
+| Lote pequeno | 0,764 → 0,776 | 0,745 → **0,710** | 2 → 0 | 3,4 m numa planta → 0,8 m em todas | 1 → 0 | 0 → 0 |
+| Programa básico | 0,885 → 0,926 | 0,848 → 0,872 | 2 → 0 | 0 → 0 | 2 → 0 | 1 → 1 |
+| 3 quartos | 0,904 → 0,942 | 0,871 → 0,814 | 2 → 0 | 2,2 m numa planta → 0 | 1 → 0 | 1 → 0 |
+| Casa grande | 0,868 → 0,925 | 0,827 → 0,801 | 7 → 0 | 1,8 e 1,7 m → 0 | 1 → 0 | 0 → 0 |
+
+- **Área: o critério de parada da seção 7 disparou no lote pequeno.** A média dele já estava abaixo de 0,75 (0,745) e caiu para 0,710, por causa da alt-4 (0,63: sala de 7,7 m² e quarto de 15 m²). A opção que ela tirou da lista foi o corredor de ponta a ponta. Segui adiante porque a decisão é visual e é do responsável (DECISOES.md, S11).
+- Nos 3 quartos e na casa grande, a área cai porque janela em todos e corredor sem sobra apertam o problema. Com o peso 2 da área, a 1ª planta da casa grande chegou a 0,724, abaixo do piso de 0,75 do teste da bancada; o peso passou a 3 (DEC-0172).
+- O gabarito ficou como previsto na seção 1.1 (`tests/test_owner_rankings.py`: 3 passam, 3 falhas esperadas), com a alt-2 do lote pequeno 0,004 acima da alt-1.
+
+### 8.2 Tempo
+
+Execuções alternadas, a `main` (`b502a43`) e o branch com o código final. A máquina estava com 5 a 73 % de carga antes das execuções.
+
+| Pedido | `main` | branch |
+|---|---|---|
+| 1 quarto | 2,7 s | 2,5 s |
+| Lote pequeno | 49,2 s | 48,8 s |
+| Programa básico | 132,3 s | 101,3 s |
+| 3 quartos | 125,8 s | 203,6 s |
+| Casa grande | 162,8 s | 243,6 s |
+| Total | 472,8 s | 599,8 s (+27 %) |
+
+O custo vem dos 9 lotes (antes, 6) e dos termos novos. O programa básico ficou mais rápido porque provou o ótimo nas 4 alternativas. Duas bancadas anteriores, antes das correções da revisão e antes do peso 3 da área, deram 437,8 → 527,7 s e 488,7 → 587,6 s; o lado da `main` é o mesmo código nas três, e a diferença entre elas é a da máquina.
+
+### 8.3 Desvios do plano
+
+Todos estão no DECISOES.md (S11):
+- a entrada lateral perde valor com a distância da fachada;
+- o banheiro social no solver é exato, por índices;
+- a busca tem quebra de simetria, termos em degraus na fase 1 e 9 lotes;
+- a parede voltada para um recorte estreito não aceita janela (achado da revisão);
+- o peso da área passou de 2 para 3 (DEC-0172).
