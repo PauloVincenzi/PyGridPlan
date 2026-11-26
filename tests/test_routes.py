@@ -115,3 +115,24 @@ def test_small_lot_corridors_have_no_idle_stretch():
     for alt in alts:
         needed, length = corridor_lengths(alt.plan, CATALOG)
         assert length - needed <= 900
+
+
+def _hall_with_living_room_in_the_middle(*bedrooms):
+    """Corredor de 8 m; a sala encosta no meio do lado de baixo (3 a 6 m) e o banheiro, na ponta direita."""
+    return _plan(sala=("sala", 3000, 0, 3000, 3000), hall=("circulacao", 0, 3000, 8000, 1000),
+                 banheiro=("banheiro", 8000, 3000, 2000, 2000), **dict(bedrooms))
+
+
+def test_bedrooms_behind_the_arrival_are_not_passed():
+    plan = _hall_with_living_room_in_the_middle(
+        ("a", ("quarto", -3000, 2500, 3000, 3000)),  # na ponta esquerda, atrás da chegada
+        ("b", ("quarto", 0, 4000, 3000, 3000)),  # em cima, atrás da chegada
+        ("c", ("quarto", 6000, 4000, 2000, 3000)))  # em cima, entre a chegada (até 6 m) e o banheiro (8 m)
+    assert social_bath_value(plan, CATALOG) == pytest.approx(2 / 3)
+
+
+def test_living_room_along_the_corridor_can_open_next_to_the_bath():
+    plan = _plan(sala=("sala", 0, 0, 8000, 3000), hall=("circulacao", 0, 3000, 8000, 1000),
+                 banheiro=("banheiro", 8000, 3000, 2000, 2000),
+                 a=("quarto", 0, 4000, 4000, 3000), b=("quarto", 4000, 4000, 4000, 3000))
+    assert social_bath_value(plan, CATALOG) == 1.0

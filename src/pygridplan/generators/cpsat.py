@@ -367,7 +367,8 @@ def _phase(request: Request, catalog: Catalog, defaults: SiteDefaults, seed: int
         return v
 
     for i in needing:
-        sides = [on_side(i, "front")] + [window_on(i, side) for side in legal] + [touch(cells[i], c) for _, c in voids]
+        # a face voltada para um recorte não conta: a nota só a aceita sem parede a menos de 1,50 m (walls.window_sides)
+        sides = [on_side(i, "front")] + [window_on(i, side) for side in legal]
         if _window_is_mandatory(types[i], request, attempt.all_windows):
             m.add_bool_or(sides)
         else:
@@ -408,10 +409,17 @@ def _phase(request: Request, catalog: Catalog, defaults: SiteDefaults, seed: int
                 m.add(lo[i] < hi[s]).only_enforce_if(route)
                 m.add(lo[s] < hi[i]).only_enforce_if(route)
             for bed, by_door in zip(bedrooms, passed):
+                if forward is None:
+                    continue
+                # sem passar pela porta: o quarto fica (ao menos em parte) atrás da chegada ou além do banheiro
+                behind, beyond = m.new_bool_var(""), m.new_bool_var("")
+                m.add_bool_or([by_door, behind, beyond]).only_enforce_if(route)
                 if forward:
-                    m.add(hi[bed] > lo[i]).only_enforce_if([route, ~by_door])
-                elif forward is False:
-                    m.add(lo[bed] < hi[i]).only_enforce_if([route, ~by_door])
+                    m.add(lo[bed] < hi[s]).only_enforce_if(behind)
+                    m.add(hi[bed] > lo[i]).only_enforce_if(beyond)
+                else:
+                    m.add(hi[bed] > lo[s]).only_enforce_if(behind)
+                    m.add(lo[bed] < hi[i]).only_enforce_if(beyond)
             if forward:
                 m.add(hi[s] <= lo[i]).only_enforce_if(route)
             elif forward is False:

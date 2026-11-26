@@ -172,7 +172,7 @@ def social_bath_value(plan: Plan, catalog: Catalog) -> float | None:
 def _before(bedroom: Span, start: Span, bath: Span) -> bool:
     """A porta do quarto fica, em qualquer posição, entre a chegada ao corredor e a porta do banheiro."""
     if bath[0] >= start[1]:  # caminha para o fim do corredor
-        return bedroom[1] <= bath[0]
+        return start[1] <= bedroom[0] and bedroom[1] <= bath[0]
     if start[0] >= bath[1]:  # caminha para o começo
-        return bedroom[0] >= bath[1]
+        return bath[1] <= bedroom[0] and bedroom[1] <= start[0]
     return False  # o banheiro fica em frente à chegada

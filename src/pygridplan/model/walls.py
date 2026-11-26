@@ -128,7 +128,24 @@ def side_clearance_mm(rect: Rect, plan: Plan) -> dict[str, int]:
     return {"left": rect.x - e, "right": site.width_mm - rect.x2 - e, "front": rect.y - e, "back": site.depth_mm - rect.y2 - e}
 
 
+def _facing(r: Rect, o: Rect, side: str, reach: int) -> tuple[int, int] | None:
+    """Trecho do lado `side` de r que encara o cômodo o a menos de `reach` (as faces se olham, sem encostar)."""
+    gap, lo, hi = {
+        "front": (r.y - o.y2, o.x, o.x2), "back": (o.y - r.y2, o.x, o.x2),
+        "left": (r.x - o.x2, o.y, o.y2), "right": (o.x - r.x2, o.y, o.y2),
+    }[side]
+    return (lo, hi) if 0 < gap < reach else None
+
+
 def window_sides(room: Room, plan: Plan, min_distance_mm: int) -> set[str]:
-    """Lados externos onde a lei permite janela: a rua, ou a `min_distance_mm` da divisa (Código Civil, art. 1.301)."""
+    """Lados externos onde cabe janela: para a rua, ou a `min_distance_mm` da divisa (Código Civil, art. 1.301), e
+    sem outra parede da casa a menos disso na frente dela (um recorte estreito é poço, não fachada)."""
     clearance = side_clearance_mm(room.rect, plan)
-    return {side for side in exterior_sides(room, plan) if side == "front" or clearance[side] >= min_distance_mm}
+    found = set()
+    for side, stretches in exterior_stretches(room, plan).items():
+        if not stretches or (side != "front" and clearance[side] < min_distance_mm):
+            continue
+        walls = [f for o in plan.rooms if o.id != room.id if (f := _facing(room.rect, o.rect, side, min_distance_mm))]
+        if any(_uncovered(lo, hi, walls) for lo, hi in stretches):
+            found.add(side)
+    return found

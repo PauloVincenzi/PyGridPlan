@@ -71,3 +71,21 @@ def test_no_fit_message_suggests_relaxing_the_windows(rule, hint):
         generate_alternatives(Request(site=Site(width_mm=4000, depth_mm=4000), rooms=rooms, window_rule=rule), CATALOG,
                               defaults=DEFAULTS.model_copy(update={"window_min_distance_mm": 2000}))
     assert ("window_rule" in str(error.value)) == hint and ("2,00 m" in str(error.value)) == hint
+
+
+def test_wall_facing_the_house_across_a_narrow_recess_has_no_window():
+    # recorte de 0,9 m entre dois cômodos, aberto só para a lateral: é poço, não fachada (o MCMV veda para quarto)
+    front = Room(id="frente", type="sala", rect=Rect(x=3100, y=4100, w=6000, h=3000))
+    back = Room(id="fundo", type="quarto", rect=Rect(x=4100, y=8000, w=5000, h=3000))
+    side = Room(id="lado", type="cozinha", rect=Rect(x=3100, y=7100, w=1000, h=3900))
+    behind = Room(id="atras", type="sala", rect=Rect(x=3100, y=11000, w=6000, h=3000))
+    plan = Plan(site=Site(width_mm=12000, depth_mm=20000), rooms=(front, back, side, behind))
+    assert "front" not in window_sides(back, plan, 1500)
+    assert "right" in window_sides(back, plan, 1500)  # 2,9 m até a divisa
+
+
+def test_wall_behind_a_recess_open_to_the_street_keeps_its_window():
+    corner = Room(id="canto", type="sala", rect=Rect(x=3100, y=4100, w=3000, h=3000))
+    setback = Room(id="recuado", type="quarto", rect=Rect(x=6100, y=7100, w=3000, h=3000))
+    plan = Plan(site=Site(width_mm=12000, depth_mm=20000), rooms=(corner, setback))
+    assert "front" in window_sides(setback, plan, 1500)
