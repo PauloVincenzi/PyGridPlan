@@ -11,7 +11,7 @@ from pygridplan.scoring.routes import circulation_value, social_bath_value
 from pygridplan.validation.access import MIN_PASSAGE_MM, entry_value, passages
 
 # fonte única dos pesos: a nota e o objetivo do solver usam estes valores
-WEIGHTS = {"relations": 3.0, "area_fit": 2.0, "compactness": 3.0, "circulation": 3.0, "solar": 1.0,
+WEIGHTS = {"relations": 3.0, "area_fit": 3.0, "compactness": 3.0, "circulation": 3.0, "solar": 1.0,
            "wet_grouping": 0.5, "alignment": 1.0, "zoning": 2.0, "ventilation": 3.0,
            "entry": 2.0, "social_bath": 1.0}
 DEFAULT_TARGET_FACTOR = 1.25
