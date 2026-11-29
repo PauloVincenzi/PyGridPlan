@@ -1,6 +1,6 @@
 # Dados de referência
 
-Versão: 0.4 · Atualizado em: 2026-11-24
+Versão: 0.5 · Atualizado em: 2026-11-25
 
 Dados curados que o motor lê como **conhecimento a priori**: valores padrão quando o usuário não informa algo. Todo valor tem **fonte, versão e data** (DEC-0024). A pesquisa completa que originou estes arquivos está em [docs/research/](../docs/research/).
 
@@ -17,7 +17,7 @@ Dados curados que o motor lê como **conhecimento a priori**: valores padrão qu
 
 ## Tipos de fonte (`kind`)
 
-`N` norma ABNT · `L-fed` lei federal · `L-mun` lei municipal (vale só na cidade) · `L-est` decreto ou especificação estadual (vale só no estado; mesmo tratamento de `L-mun`) · `F` programa federal ou referência oficial de custo · `A` acadêmico · `P` prática, mercado, popular · `X` proposta do agente, sem fonte externa.
+`N` norma ABNT · `L-fed` lei federal · `L-mun` lei municipal (vale só na cidade) · `L-est` lei, decreto ou especificação estadual (vale só no estado; mesmo tratamento de `L-mun`) · `F` programa federal ou referência oficial de custo · `A` acadêmico · `P` prática, mercado, popular · `X` proposta do agente, sem fonte externa.
 
 ## Regras
 

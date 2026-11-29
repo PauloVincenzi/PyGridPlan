@@ -2,7 +2,7 @@
 
 from pygridplan.model.plan import Plan
 from pygridplan.model.site_defaults import SiteDefaults
-from pygridplan.model.walls import exterior_sides
+from pygridplan.model.walls import exterior_sides, side_clearance_mm
 from pygridplan.validation.checks import Issue
 
 SIDE_NAME = {"left": "esquerdo", "right": "direito", "front": "frontal", "back": "dos fundos"}
@@ -32,10 +32,8 @@ def check_site(plan: Plan, defaults: SiteDefaults) -> list[Issue]:
             message=f"área verde {ratio:.0%} < {defaults.permeability_min:.0%} (referência de Curitiba, "
                     "Lei 15.511/2019; confira a lei do seu município)".replace("%", " %"),
         ))
-    e, w, d = plan.wall_ext_mm // 2, plan.site.width_mm, plan.site.depth_mm
     for room in plan.rooms:
-        r = room.rect
-        distance = {"left": r.x - e, "right": w - r.x2 - e, "front": r.y - e, "back": d - r.y2 - e}
+        distance = side_clearance_mm(room.rect, plan)
         for side in sorted(exterior_sides(room, plan) - {"front"}):  # art. 1.301 trata do vizinho, não da rua
             if distance[side] < defaults.window_min_distance_mm:
                 issues.append(Issue(

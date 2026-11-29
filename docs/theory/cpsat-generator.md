@@ -1,7 +1,7 @@
 # Fundamentação teórica do gerador CP-SAT (M1)
 
-> Criado em 2026-11-22 (S07) · Atualizado em 2026-11-24 (S08) · Versão 1.1: formas provadas inviáveis não se repetem (DEC-0126), motivo de menos de K plantas (DEC-0138) e `ortools` fixo (DEC-0137)
-> Código de referência: `src/pygridplan/generators/cpsat.py`, `scoring/score.py`, `scoring/diversity.py` e `validation/` no estado do branch `fix/generator-adjustments` (DEC-0123, DEC-0126, DEC-0138).
+> Criado em 2026-11-22 (S07) · Atualizado em 2026-11-25 (S11) · Versão 1.2: calibração 2 (janela antes da forma, entrada, corredor sem sobra, banheiro social, cômodos intercambiáveis e orçamento de 9 lotes)
+> Código de referência: `src/pygridplan/generators/cpsat.py`, `scoring/score.py`, `scoring/routes.py`, `scoring/diversity.py` e `validation/` no estado do branch `feat/m1-1-calibration-2` (DEC-0146 a DEC-0148).
 > Documento de estudo e portfólio. Cada afirmação sobre o PyGridPlan aponta para o código ou para um teste. As afirmações sobre o CP-SAT e a literatura apontam para as referências da seção 10.
 
 ## Sumário
@@ -85,11 +85,13 @@ A última linha é **quebra de simetria** [Gent, Petrie e Puget 2006]: sem ela, 
 
 **Adjacência.** `touch(ci, cj)` é um booleano que implica parede comum: os blocos compartilham uma linha da malha e seus intervalos no outro eixo se sobrepõem. Como as linhas distam pelo menos 900 mm, qualquer trecho comum já comporta uma porta, e a adjacência pode ser decidida **só pelos índices**.
 
-**Acesso local.** O cômodo de entrada (atravessável e que não seja circulação) toca a frente. Cada atravessável toca outro atravessável. Cada privativo toca a circulação (se for da zona íntima e houver circulação), um atravessável ou um cômodo que o aceite como suíte. A circulação liga pelo menos dois cômodos. Pelo menos um banheiro é social (`_social_bath_pairs`).
+**Acesso local.** Exatamente um par (cômodo, lado) é a entrada: um atravessável que não seja circulação nem, se houver outro, serviço que não dá acesso, tocando a frente ou uma lateral com passagem, na metade da frente (design 24.3). Cada atravessável toca outro atravessável. Cada privativo toca a circulação (se for da zona íntima e houver circulação), um atravessável ou um cômodo que o aceite como suíte. A circulação liga pelo menos dois cômodos. Pelo menos um banheiro é social (`_social_bath_pairs`).
 
 **Conectividade global por fluxo.** Adjacências locais não impedem "ilhas" de atravessáveis desconectadas da entrada. O modelo usa uma **formulação de fluxo de mercadoria única**, clássica em programação inteira: um cômodo-raiz na frente emite |T| − 1 unidades, cada outro atravessável consome uma, e só passa fluxo entre pares adjacentes. Se há fluxo viável, o grafo dos atravessáveis é conexo a partir da raiz.
 
-**Janelas.** Para tipos com `window_need`, "ter janela" é tocar um lado externo da malha ou um recorte. É restrição dura para "obrigatória" (ou com `window_rule = "strict"`) e critério de nota para "preferida" (design 22.2).
+**Janelas.** Para tipos com `window_need`, "ter janela" é tocar um lado externo da malha **onde a lei permite abrir uma** (a rua, ou a 1,50 m da divisa). A face voltada para um recorte não conta no modelo, por segurança: a nota só a aceita sem outra parede da casa a menos de 1,50 m na frente (um recorte estreito é poço). É restrição dura para a obrigatória e, no nível de tentativa com todas as janelas, também para a preferida; no nível relaxado, a preferida é critério de nota (seção 3.4, design 24.2).
+
+**Quebra de simetria entre cômodos iguais.** Os cômodos intercambiáveis (mesmo tipo, alvo e relações) entram em ordem lexicográfica de (c₁, r₁): as trocas entre eles dão a mesma planta.
 
 Essas restrições são **condições necessárias**. A validação completa, independente do gerador, roda depois em `validate_geometry` e `check_access` (`validation/`), e uma planta reprovada é descartada (seção 5).
 
@@ -115,7 +117,7 @@ O PyGridPlan usa (`_phase`, fim da função):
 |---|---|---|
 | `num_workers` | 8 | número de workers paralelos |
 | `interleave_search` | `True` | "intercala as principais estratégias de busca e distribui o trabalho entre os workers. A busca é determinística (independentemente de `num_workers`)": tarefas rodam em lotes, com sincronização entre eles |
-| `max_num_deterministic_batches` | 6 (fase 1) / 2 (fase 2) | "para depois desse número de lotes agendados; só faz sentido com `interleave_search`" |
+| `max_num_deterministic_batches` | 9 (fase 1) / 2 (fase 2) | "para depois desse número de lotes agendados; só faz sentido com `interleave_search`" |
 | `use_lns` | `False` | desliga todos os workers de LNS |
 | `share_binary_clauses` | `False` | desliga a troca de cláusulas binárias aprendidas entre workers |
 | `random_seed` | semente do pedido + nº da tentativa | reinicia o gerador aleatório interno |
@@ -134,17 +136,18 @@ As restrições do problema são majoritariamente **lógicas e disjuntivas**: "s
 
 ```mermaid
 flowchart TD
-    A[Pedido] --> B{Tentativa de forma}
-    B -->|1: retângulo, teto 1,5x| C[Fase 1: topologia<br/>6 lotes]
-    B -->|2: retângulo, teto 2,0x| C
-    B -->|3: até 2 recortes, teto 1,5x| C
+    A[Pedido] --> B{Tentativa: janelas e forma}
+    B -->|1 a 3: todas as janelas,<br/>3 formas| C[Fase 1: topologia<br/>9 lotes]
+    B -->|4 a 6: só as obrigatórias,<br/>3 formas| C
     C -->|achou planta| D[Fase 2: medidas<br/>índices fixos, 2 lotes]
     C -->|provado inviável| B
-    C -->|orçamento esgotado| X[para: timeout]
+    C -->|orçamento esgotado<br/>com todas as janelas| B4[vai para a 4,<br/>sem prova]
+    C -->|orçamento esgotado<br/>no nível relaxado| X[para: timeout]
     D -->|achou| E[Planta polida]
     D -->|não achou| F[Planta da fase 1]
-    E --> G[Validação + nota]
-    F --> G
+    E --> O[Ela ou o espelho:<br/>fica a melhor]
+    F --> O
+    O --> G[Validação + nota]
 ```
 
 ### 3.2 Fase 1: topologia
@@ -154,7 +157,10 @@ Decide **quem fica onde**: o número de faixas usadas (p, q) e os índices de to
 - área: um booleano por cômodo com alvo, que vale se a área ficar entre 0,8 e 1,25 vez o alvo (`AREA_WINDOW`), com metade do peso `area_fit`;
 - recortes: custo fixo por recorte existente e custo por célula (`VOID_FIXED`, `VOID_CELL`);
 - linhas: `LINE_PRICE` por faixa usada (menos faixas = paredes mais alinhadas);
+- caminhos (design 24.3 a 24.5): a sobra do corredor em **degraus** (`IDLE_STEPS`), a entrada lateral por faixa da malha (`ROW_WALK`) e os quartos que a visita atravessa até o banheiro social, contados por índices, sem coordenadas;
 - os termos comuns às duas fases (seção 4.2).
+
+A sobra e a distância da entrada nasceram em milímetros, num rascunho da calibração 2. O log da busca na casa grande mostrou mais de cem melhoras, muitas de 0,0002 a 0,004, e nenhuma depois de 20 s: o solver polia medidas em vez de trocar a topologia. Entre as versões combinatórias, os degraus (nota média 0,929 em 6 sementes, pior 0,911) ganharam de uma contagem inteira de "portas de sobra" (0,908 e 0,853).
 
 ### 3.3 Fase 2: medidas
 
@@ -167,17 +173,20 @@ O espaço de busca da fase 2 é pequeno (só as P + Q + 2 linhas), e na bancada 
 
 Essa separação é uma **decomposição hierárquica**: primeiro a decisão discreta (topologia), depois a contínua (dimensões). Ela troca otimalidade global por velocidade: a fase 1 escolhe a topologia por um objetivo aproximado, e a fase 2 não pode mais mudá-la.
 
-### 3.4 Tentativas de forma
+### 3.4 Tentativas de janela e forma
 
-`SHAPE_ATTEMPTS` = ((0, 1,5), (0, 2,0), (2, 1,5)), na forma (número máximo de recortes, teto de área como múltiplo do alvo). O gerador tenta, em ordem (`_solve`):
+Uma tentativa (`Attempt`) é um trio: todas as janelas são restrição?, número máximo de recortes, teto de área como múltiplo do alvo. O gerador tenta, em ordem (`_attempts`, `_solve`):
 
-1. retângulo cheio, com teto de 1,5 × o alvo;
-2. retângulo cheio, com teto de 2,0 ×;
-3. até 2 recortes de borda (L, T, degrau), com teto de 1,5 ×.
+1. com **todas** as janelas: retângulo cheio, teto de 1,5 ×; retângulo, 2,0 ×; até 2 recortes de borda (L, T, degrau), 1,5 ×;
+2. só com as obrigatórias, e as preferidas no objetivo: as mesmas 3 formas.
 
-Cada tentativa só roda se a anterior for **provada inviável** (`status == "infeasible"`). Se a anterior esgotar o orçamento sem provar nada, o gerador para. Isso é uma forma de **prioridade lexicográfica** entre objetivos: "retângulo" é mais importante que "área perto do alvo", que é mais importante que "sem recortes", e a prioridade não depende da calibração de pesos. Origem: a observação do responsável de que o recorte é "área perdida" e dificulta a obra (design 22.3, DEC-0099).
+Cada tentativa só roda se a anterior for **provada inviável** (`status == "infeasible"`). Isso é uma forma de **prioridade lexicográfica** entre objetivos: "janela em todos" vem antes de "retângulo", que vem antes de "área perto do alvo" e de "sem recortes", e a prioridade não depende da calibração de pesos (design 22.3 e 24.2, DEC-0099, DEC-0146).
 
-**Sem repetir provas (DEC-0126).** Da 2ª alternativa em diante, `_solve` começa pela tentativa em que a busca anterior parou (`first_shape`), e não pela primeira. É seguro por **monotonicidade**: cada alternativa tem as restrições da anterior mais os padrões proibidos novos, então o conjunto de soluções só encolhe, e uma forma provada inviável continua inviável. As plantas são as mesmas (`test_shapes_proven_infeasible_are_not_tried_again` compara com quem refaz todas as tentativas; a bancada dá 20 plantas iguais); só o tempo muda, e só nos pedidos que passam da primeira forma. A exceção teórica: se refazer a prova estourasse o orçamento, a geração antiga parava ali, e a nova pode entregar mais plantas.
+**Orçamento esgotado não é prova.** No nível 1, a busca passa ao nível 2 e a planta leva o aviso de que a janela impossível **não foi provada**. No nível 2, para. A assimetria tem um motivo lógico: o nível 2 **contém** o nível 1 (tem menos restrições), então uma prova de inviabilidade nele vale para os dois, mesmo que o nível 1 tenha esgotado o orçamento (`test_relaxed_proof_settles_an_exhausted_window_search`).
+
+**As alternativas seguintes ficam no nível da 1ª.** A prova "não cabe com todas as janelas" vale para o pedido e o lote; a falta de mais plantas **diferentes** com todas as janelas não é isso, e não autoriza relaxar (DEC-0146).
+
+**Sem repetir provas (DEC-0126).** Da 2ª alternativa em diante, `_solve` começa pela tentativa em que a busca anterior parou (`_Found.attempts`), e não pela primeira. É seguro por **monotonicidade**: cada alternativa tem as restrições da anterior mais os padrões proibidos novos, então o conjunto de soluções só encolhe, e uma forma provada inviável continua inviável. As plantas são as mesmas (`test_shapes_proven_infeasible_are_not_tried_again` compara com quem refaz todas as tentativas; a bancada dá 20 plantas iguais); só o tempo muda, e só nos pedidos que passam da primeira forma. A exceção teórica: se refazer a prova estourasse o orçamento, a geração antiga parava ali, e a nova pode entregar mais plantas.
 
 Antes das tentativas de forma, se o pedido não tem lado encostado e nada coube, `_attach_if_needed` tenta encostar a casa nas divisas, em ordem: esquerda; esquerda e direita; esquerda, direita e fundo (design 20.1, item 5). A planta resultante leva o aviso `attached`.
 
@@ -192,14 +201,16 @@ Antes das tentativas de forma, se o pedido não tem lado encostado e nada coube,
 | Critério | Peso | O que mede na nota (`score_plan`) | Valor em [0, 1] |
 |---|---|---|---|
 | `relations` | 3,0 | relações "perto" atendidas por passagem e "longe" pela distância entre centros, ponderadas pela intensidade | média ponderada |
-| `area_fit` | 2,0 | 1 − desvio relativo médio da área útil real em relação ao alvo | recortado em [0, 1] |
+| `area_fit` | 3,0 | 1 − desvio relativo médio da área útil real em relação ao alvo | recortado em [0, 1] |
 | `compactness` | 3,0 | área dos cômodos / área da caixa envolvente | razão |
-| `circulation` | 1,0 | função × economia: fração dos privativos íntimos servidos pela circulação × (1 − área de circulação / área útil) | produto |
+| `circulation` | 3,0 | fração dos privativos íntimos servidos pela circulação × (1 − sobra / necessário), com o comprimento necessário do corredor (seção 4.6) | produto, cortado em 0 |
+| `social_bath` | 1,0 | 1 − quartos por cuja porta a visita é obrigada a passar até um banheiro ÷ quartos do corredor | fração |
+| `entry` | 2,0 | `access_hub` de onde se entra × (1 − distância da fachada ÷ fundo da casa) | produto |
 | `solar` | 1,0 | fração dos cômodos `sun` com fachada no lado norte | fração |
 | `wet_grouping` | 0,5 | fração das áreas molhadas com vizinho molhado | fração |
 | `alignment` | 1,0 | vizinhos com faces na mesma reta + cômodos do mesmo tipo com as mesmas medidas | fração |
 | `zoning` | 2,0 | por onde se chega à circulação e aos cômodos de uso concentrado (`access_hub`: sala 1, cozinha 0,5) | média |
-| `ventilation` | 1,0 | fração dos cômodos que precisam de janela com parede externa | fração |
+| `ventilation` | 3,0 | fração dos cômodos que precisam de janela com parede onde a lei permite uma | fração |
 
 ### 4.2 O objetivo do solver
 
@@ -218,19 +229,32 @@ nota = Σ (valorᵢ × pesoᵢ) / Σ pesoᵢ ,  somando só os critérios que se
 O objetivo do solver é uma **aproximação** da nota, não uma cópia:
 
 - **área:** o solver usa a área conservadora (meia parede externa em todos os lados); a nota usa a área útil real, com parede interna de 100 mm nos lados internos. Na fase 1, o solver nem mede desvio: só premia a janela de 0,8 a 1,25;
-- **circulação:** o critério de nota (função × economia) não tem termo próprio no solver; a função vem das restrições duras de acesso, e a economia, do preço por área;
+- **circulação:** a função vem das restrições duras de acesso. A sobra é medida por ponta: cada ponta do corredor escolhe **um** dependente cuja porta a justifica, entre os que podem ser (a nota sabe quem está em suíte; o solver, não). Na fase 1 ela é contada em degraus que passam de 1, onde a nota já chegou a 0; na fase 2, em milímetros;
+- **entrada:** na nota, a distância é dividida pelo fundo da casa; no solver, por faixas da malha (fase 1) ou pelo lado da casa quadrada equivalente (fase 2);
+- **banheiro social:** conta, por índices, os quartos entre a chegada e o banheiro, como a nota, mas com três diferenças: a área social do solver é a de maior `entrance_hub` (na nota, quem dá acesso ao corredor pelo `access_hub`); o divisor é o total de quartos (na nota, os quartos do corredor); e sem caminho social o solver cobra o valor inteiro (`nowhere`). Com duas circulações, só vê caminhos por uma delas;
 - **compacidade:** na fase 1 vem dos custos de recorte; na fase 2, da área vazia da caixa. Sem recortes, a cobertura exata já dá compacidade 1;
 - **alinhamento:** o solver só premia os gêmeos (mesmo alvo, w = w e h = h); a nota aceita a orientação trocada, ignora o alvo e conta o alinhamento de faces vizinhas, que no solver sai da malha;
 - **áreas molhadas:** o solver soma os **pares** adjacentes; a nota usa a fração de **cômodos** com vizinho molhado;
 - **preços** por faixa de malha e por área sem alvo (`LINE_PRICE`, `UNTARGETED_PRICE`) não existem na nota.
 
-Consequência: a melhor planta para o solver não é, garantidamente, a de maior nota. As duas medidas apontam na mesma direção por construção, mas a nota é a palavra final.
+Consequência: a melhor planta para o solver não é, garantidamente, a de maior nota. As duas medidas apontam na mesma direção por construção, mas a nota é a palavra final. Na casa grande, em 6 sementes, a planta de objetivo mais alto nem sempre foi a de nota mais alta.
 
 ### 4.5 O que a teoria diz sobre a soma ponderada
 
 - **Fato:** a soma ponderada só alcança soluções na parte **convexa** da fronteira de Pareto. Soluções eficientes em regiões côncavas não são ótimas para nenhum vetor de pesos [Marler e Arora 2010].
 - **Fato:** os pesos atuais foram calibrados pelo agente na bancada de 5 pedidos (DEC-0089 a DEC-0091), não estimados a partir de preferências medidas de usuários.
+- **Fato (S11):** os rankings do responsável para 8 plantas não são reproduzíveis por nenhum vetor de pesos. No lote pequeno, a alt-4 domina a alt-2 (igual ou melhor em todos os critérios), e ele prefere a alt-2; uma soma de critérios com pesos não negativos **nunca** inverte uma dominância. Ou falta um critério, ou a preferência não é função dos que existem. Os três lugares que não saem estão em `tests/test_owner_rankings.py` como falha esperada.
 - **Divergência registrada:** o design previa utilidade com retornos decrescentes por critério; o código do M1 é linear (docstring de `score.py`). Na S08, o design 5.6 passou a descrever o código, e o tema volta no M3 e no M7 (DEC-0138). Choquet e Pareto ficaram para depois do MVP (design 5.6).
+
+### 4.6 O comprimento necessário de um corredor
+
+Cada vizinho toca o corredor num intervalo [aₖ, bₖ] do eixo dele, e uma porta de largura *d* cabe em qualquer ponto do intervalo; quem toca a ponta é um ponto. O necessário é o menor trecho [u, v] em que cada dependente tem uma porta (`scoring/routes.py`, `_needed`). Quando cada um tem **um só** contato, há forma fechada: a ponta esquerda é justificada por quem **termina** primeiro, e a direita, por quem **começa** por último:
+
+```
+u = min bₖ − d ,   v = max aₖ + d ,   necessário = max(d, v − u)
+```
+
+É o problema de **furar intervalos** com um trecho em vez de pontos. Com contatos alternativos (um cômodo que toca dos dois lados, ou "qualquer um dos banheiros"), o código enumera os *u* candidatos e escolhe, para cada dependente, o contato de menor *v*. A forma fechada é o que o solver usa: uma variável de sobra por ponta, limitada por um dependente escolhido.
 
 ---
 
@@ -239,6 +263,8 @@ Consequência: a melhor planta para o solver não é, garantidamente, a de maior
 ### 5.1 O padrão de posições relativas
 
 Para cada par de cômodos (i, j), `relative_pattern` guarda quatro booleanos: i à esquerda de j, à direita, à frente, atrás (`scoring/diversity.py`). Dois pares **diferem de verdade** se nenhuma relação que valia numa planta vale na outra. Ficar "à direita e também atrás" em vez de só "à direita" não conta como diferença (`test_diagonal_flip_is_not_a_real_difference`).
+
+**Cômodos intercambiáveis (DEC-0147).** Dois cômodos com o mesmo tipo, a mesma área-alvo pedida e as mesmas relações formam um grupo (`interchangeable`): trocá-los é um **automorfismo** do pedido. A distância entre duas plantas é o mínimo sobre as permutações dentro dos grupos (`equivalents`), e cada padrão proibido entra com todas elas. Sem isso, a alt-3 do lote pequeno da S08 era a alt-2 espelhada com os quartos trocados, a uma distância de 0,67 por id e de 0 pelo emparelhamento. O custo é o produto dos fatoriais dos grupos (2 quartos iguais: 2; 4: 24); o literal "difere" de cada par e relação antiga é compartilhado entre os padrões.
 
 ### 5.2 Geração sequencial com padrões proibidos
 
@@ -249,11 +275,12 @@ Para cada par de cômodos (i, j), `relative_pattern` guarda quatro booleanos: i 
 3. resolve de novo com a restrição: para cada padrão proibido, pelo menos `min_diff` pares precisam diferir de verdade, com `min_diff` = max(1, ⌈0,15 · C(n, 2)⌉) (`MIN_DIFF_FRACTION`);
 4. repete até ter K plantas válidas, até 20 tentativas, ou até o solver não achar mais nada.
 
-Quando entrega menos de K, diz o motivo em todas as plantas (aviso `fewer_alternatives`) e na CLI. Os três motivos (`STOP_REASONS`) têm significados lógicos diferentes (DEC-0138):
+Quando entrega menos de K, diz o motivo em todas as plantas (aviso `fewer_alternatives`) e na CLI. Os motivos (`STOP_REASONS`) têm significados lógicos diferentes (DEC-0138):
 
 | Parada | O que se sabe | O que fazer |
 |---|---|---|
 | `infeasible` | **prova** de que nenhuma planta do modelo difere o bastante das já vistas | mais lotes nesta resolução não ajudam; outra semente (as plantas já vistas mudam) ou outro pedido pode dar outro conjunto |
+| `windows` | a mesma prova, no nível com todas as janelas | `window_rule = "relaxed"` aceita plantas com cômodo sem janela |
 | `timeout` | nada: a busca parou no orçamento sem achar nem provar | aumentar `--batches` |
 | `attempts` | 20 resoluções gastas: K passa de 20, ou muitas plantas foram reprovadas na validação | pedir menos plantas, ou rever o programa |
 
@@ -267,7 +294,9 @@ Cada tentativa usa a semente `seed + attempt`, o que varia a busca sem quebrar a
 
 O espelho de uma planta na largura troca "esquerda" por "direita" em todos os pares e mantém frente e fundo, porque a frente é sempre a rua (`mirrored`). A cada tentativa, a lista proibida é `seen + [mirrored(s) for s in seen]`: o espelho de toda planta já vista também é proibido, **sempre**, inclusive com a casa encostada num lado só (design 22.4, DEC-0100). O motivo é de produto: o responsável viu alternativas espelhadas como repetidas.
 
-Do ponto de vista teórico, é **quebra de simetria entre soluções**: a reflexão horizontal é uma simetria do problema quando o lote é simétrico, e proibir a imagem de cada solução vista corta essa simetria de forma dinâmica [Gent, Petrie e Puget 2006]. Quando o lote não é simétrico (casa encostada, norte lateral), o espelho seria outra planta válida, e a proibição é uma escolha de produto, não uma simetria matemática.
+Do ponto de vista teórico, é **quebra de simetria entre soluções**: a reflexão horizontal é uma simetria do problema quando o lote é simétrico, e proibir a imagem de cada solução vista corta essa simetria de forma dinâmica [Gent, Petrie e Puget 2006]. Quando o lote não é simétrico (casa encostada, norte lateral), o espelho seria outra planta válida, e a proibição é uma escolha de produto, não uma simetria matemática. Por isso, desde a calibração 2, das duas orientações fica a **de maior nota** (`_best_orientation`), se o espelho não perder janela nem acesso: a proibição descarta a pior, e não a que o solver achou depois.
+
+A entrada pela lateral abriu uma simetria nova, frente–fundo, que **não** é proibida: a planta virada muda quem fica na rua, e a distância da entrada até a fachada entra na nota.
 
 ### 5.4 A escolha gulosa e a alternativa
 
@@ -310,14 +339,14 @@ O código do OR-Tools v9.15 reconhece essa lacuna num comentário de `FullProble
 
 Fatos do código e das medições, em ordem de impacto:
 
-1. **Tempo acima da meta.** O design 8 pede ~20 s para 4 alternativas de 8 a 12 cômodos. A casa grande leva ≈ 151 s. Não repetir as formas provadas inviáveis (DEC-0126) cortou 26 % do lote pequeno (54 → 40 s, medianas de 3 execuções) e ficou dentro do ruído (±3 %) nos outros quatro pedidos, que se resolvem na primeira forma (DEC-0149).
-2. **Sem otimalidade garantida.** Nos pedidos maiores, a fase 1 para no orçamento sem provar o ótimo (10 das 20 alternativas da bancada, design 22.5). A decomposição em duas fases também fixa a topologia antes de medir.
+1. **Tempo acima da meta.** O design 8 pede ~20 s para 4 alternativas de 8 a 12 cômodos. A casa grande leva ≈ 244 s, contra ≈ 163 s antes da calibração 2, na mesma rodada da bancada: o custo dos 9 lotes e dos termos de caminho (seção 3.2).
+2. **Sem otimalidade garantida.** Nos pedidos maiores, a fase 1 para no orçamento sem provar o ótimo (7 das 20 alternativas da bancada da calibração 2). A decomposição em duas fases também fixa a topologia antes de medir.
 3. **O encosto automático passa por cima de um orçamento esgotado.** Se uma implantação encostada para sem prova, `_attach_if_needed` tenta a próxima, que encosta mais. Só quando nenhuma dá planta o erro diz que o orçamento esgotou, e não que o programa não cabe (DEC-0149).
 4. **Expressividade da malha.** No máximo 6 × 6 faixas e cômodos retangulares: um cômodo em L é impossível. Linhas a ≥ 900 mm umas das outras impedem degraus menores que isso. A malha representa arranjos que não são de guilhotina (o "cata-vento" de quatro cômodos em volta de um central cabe numa malha 3 × 3), mas não arranjos fora da grade comum.
 5. **Restrições necessárias, não suficientes.** O acesso no solver é potencial (paredes comuns ≥ 900 mm); portas e janelas reais ficam para o M2/M4. A validação independente pode reprovar uma planta, que então consome uma das 20 tentativas.
 6. **Objetivo ≠ nota.** Seção 4.4.
 7. **Pesos e constantes calibrados pelo agente** na bancada de 5 pedidos, sem validação com usuários (`docs/plans/m1-1-calibration.md`, seção 5: "não são dados de norma").
-8. **Diversidade gulosa** e com limiar fixo (seção 5.4).
+8. **Diversidade gulosa** e com limiar fixo (seção 5.4). Muitos cômodos iguais multiplicam os padrões proibidos (6 iguais: 720 por padrão).
 9. **Um pavimento só**, terreno retangular, casa sempre paralela à frente.
 10. **Reprodutibilidade presa à versão** do OR-Tools (seção 6.4).
 
@@ -372,13 +401,15 @@ A interface comum dos geradores (design 8) e o validador independente (design 5.
 | Malha de linhas, `GRID`, `MAX_LINES`, `gap` | `cpsat.py`, constantes e início de `_phase` |
 | Blocos e coordenadas por `element` | `cpsat.py`, classe `_Cell` |
 | Cobertura exata (`add_no_overlap_2d` + soma das células) | `cpsat.py`, `_phase`, após os recortes |
-| Recortes só na borda, quebra de simetria | `cpsat.py`, `_phase`, laço `for v in range(max_voids)` e "cada linha interna usada é face" |
+| Recortes só na borda, quebra de simetria | `cpsat.py`, `_phase`, laço `for v in range(attempt.voids)`, "cada linha interna usada é face" e "cômodos intercambiáveis entram numa ordem fixa" |
+| Entrada, janelas, sobra do corredor e banheiro social no modelo | `cpsat.py`, `_phase`, blocos "entrada principal", "janela" e "caminhos" |
 | Conectividade por fluxo | `cpsat.py`, `_phase`, bloco "conectividade global" |
 | Duas fases | `cpsat.py`, `_solve` e `topo_phase` em `_phase` |
-| Tentativas de forma, sem repetir as inviáveis | `cpsat.py`, `SHAPE_ATTEMPTS` e `_solve` (`first_shape`) |
+| Tentativas de janela e forma, sem repetir as inviáveis | `cpsat.py`, `SHAPE_ATTEMPTS`, `_attempts` e `_solve`; `tests/test_window_levels.py` |
+| Caminhos na nota | `scoring/routes.py`, `validation/access.py` (`entry_value`); `tests/test_routes.py`, `tests/test_entry.py` |
 | Parâmetros do CP-SAT | `cpsat.py`, fim de `_phase` |
 | Pesos e nota | `scoring/score.py`, `WEIGHTS` e `score_plan` |
-| Padrões, espelho, distância | `scoring/diversity.py` |
+| Padrões, espelho, distância, intercambiáveis | `scoring/diversity.py`; `_best_orientation` em `cpsat.py` |
 | Alternativas, proibições e motivo de menos de K | `cpsat.py`, `generate_alternatives` e `STOP_REASONS` |
 | Testes de reprodutibilidade | `tests/test_generate.py` |
 | Testes de forma, acesso e circulação | `tests/test_cpsat.py` |

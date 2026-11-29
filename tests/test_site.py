@@ -1,6 +1,7 @@
 from pathlib import Path
 
 import pytest
+from conftest import bench_alternatives
 
 from pygridplan.generators.cpsat import DEFAULT_BATCHES as BATCHES, GenerationError, generate_alternatives
 from pygridplan.model.catalog import load_catalog
@@ -112,7 +113,7 @@ def test_every_alternative_has_a_bathroom_on_the_circulation():
     # o único banheiro da casa não pode ficar acessível só por dentro de um quarto (design 21.2)
     from pygridplan.validation.access import MIN_PASSAGE_MM, passages
 
-    for alt in generate_alternatives(load_request(SMALL_LOT), load_catalog(), k=4, batches=BATCHES):
+    for alt in bench_alternatives("small-lot")[1]:
         touching = {frozenset(pair) for pair, length in passages(alt.plan).items() if length >= MIN_PASSAGE_MM}
         assert frozenset(("banheiro", "circulacao")) in touching
 
@@ -123,9 +124,8 @@ def test_small_lot_is_a_full_rectangle_without_mirrored_alternatives():
     from pygridplan.scoring.diversity import mirrored, relative_pattern
     from pygridplan.scoring.score import bounding_box
 
-    alts = generate_alternatives(load_request(SMALL_LOT), load_catalog(), k=2)
+    _, alts = bench_alternatives("small-lot")
     for alt in alts:
         box = bounding_box(alt.plan)
         assert sum(r.rect.area_mm2 for r in alt.plan.rooms) == box.area_mm2
-    if len(alts) == 2:
-        assert relative_pattern(alts[1].plan) != mirrored(relative_pattern(alts[0].plan))
+    assert relative_pattern(alts[1].plan) != mirrored(relative_pattern(alts[0].plan))

@@ -51,3 +51,83 @@ def test_mirrored_pattern_matches_the_mirrored_plan():
     plan = _plan(Rect(x=0, y=0, w=1000, h=1000), Rect(x=1000, y=0, w=2000, h=1000), Rect(x=0, y=1000, w=3000, h=1000))
     flipped = _plan(Rect(x=2000, y=0, w=1000, h=1000), Rect(x=0, y=0, w=2000, h=1000), Rect(x=0, y=1000, w=3000, h=1000))
     assert mirrored(relative_pattern(plan)) == relative_pattern(flipped)
+
+
+# cômodos intercambiáveis (DEC-0147): dois quartos com o mesmo pedido podem trocar de lugar sem virar outra planta
+SMALL_LOT_GROUPS = [["quarto1", "quarto2"]]
+
+
+def _request(name):
+    from pygridplan.model.request import load_request
+    from test_request import BASIC_PROGRAM
+
+    return load_request(BASIC_PROGRAM.parent / f"{name}.json")
+
+
+@pytest.mark.parametrize("name,groups", [
+    ("small-lot", SMALL_LOT_GROUPS),
+    ("three-bedroom", [["quarto2", "quarto3"]]),  # a suíte tem alvo próprio; os banheiros têm relações diferentes
+    ("basic-program", []),  # quartos com alvos e relações diferentes (12 m² com closet, 10 m² longe da sala)
+    ("large-house", [["quarto2", "quarto3"]]),
+])
+def test_interchangeable_rooms_have_the_same_type_target_and_relations(name, groups):
+    from pygridplan.scoring.diversity import interchangeable
+
+    assert interchangeable(_request(name)) == groups
+
+
+def test_rooms_related_to_each_other_stay_interchangeable():
+    from pygridplan.model.request import Relation, Request, RoomRequest
+    from pygridplan.scoring.diversity import interchangeable
+
+    rooms = tuple(RoomRequest(id=f"q{i}", type="quarto") for i in range(3)) + (RoomRequest(id="s", type="sala"),)
+    # q0 e q1 perto um do outro: trocá-los não muda nada; q2 não tem essa relação
+    request = Request(site=SITE, rooms=rooms, relations=(Relation(a="q0", b="q1", kind="near", intensity=3),))
+    assert interchangeable(request) == [["q0", "q1"]]
+    # q0 perto da sala e q1 longe dela: deixam de ser iguais
+    request = Request(site=SITE, rooms=rooms, relations=(Relation(a="s", b="q0", kind="near", intensity=3),
+                                                         Relation(a="q1", b="s", kind="far", intensity=3)))
+    assert interchangeable(request) == []
+
+
+def test_frozen_alt3_is_alt2_mirrored():
+    from conftest import frozen_plan
+    from pygridplan.scoring.diversity import equivalents, mirrored
+
+    alt2, alt3 = (relative_pattern(frozen_plan("small-lot", n)) for n in (2, 3))
+    assert alt3 != mirrored(alt2)  # por id, escapava
+    assert alt3 in equivalents(mirrored(alt2), SMALL_LOT_GROUPS)
+
+
+def test_swapped_twins_are_the_same_plan():
+    from conftest import frozen_plan
+
+    plan = frozen_plan("small-lot", 2)
+    rects = {r.id: r.rect for r in plan.rooms}
+    rects["quarto1"], rects["quarto2"] = rects["quarto2"], rects["quarto1"]
+    swapped = plan.model_copy(update={"rooms": tuple(r.model_copy(update={"rect": rects[r.id]}) for r in plan.rooms)})
+    assert plan_distance(plan, swapped) > 0
+    assert plan_distance(plan, swapped, SMALL_LOT_GROUPS) == 0.0
+
+
+def test_equivalents_cover_every_permutation_once():
+    from pygridplan.scoring.diversity import equivalents
+
+    row = _plan(*(Rect(x=i * 1000, y=0, w=1000, h=1000) for i in range(4)))
+    found = equivalents(relative_pattern(row), [["r0", "r1", "r2"]])
+    assert len(found) == 6 and relative_pattern(row) in found
+    # trocar dois cômodos que não estão em fila não muda o padrão: não se repete
+    stacked = _plan(Rect(x=0, y=0, w=1000, h=1000), Rect(x=5000, y=0, w=1000, h=1000))
+    assert len(equivalents(relative_pattern(stacked), [["r0"]])) == 1
+
+
+def test_mirror_plan_keeps_the_house_in_place():
+    from conftest import frozen_plan
+    from pygridplan.scoring.diversity import mirror_plan, mirrored
+    from pygridplan.scoring.score import bounding_box
+
+    plan = frozen_plan("small-lot", 2)
+    flipped = mirror_plan(plan)
+    assert bounding_box(flipped) == bounding_box(plan)
+    assert relative_pattern(flipped) == mirrored(relative_pattern(plan))
+    assert mirror_plan(flipped) == plan

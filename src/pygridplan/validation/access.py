@@ -1,10 +1,11 @@
-"""Acesso potencial antes das portas: entrada pela frente e alcançabilidade (design 5.1, 5.5)."""
+"""Acesso potencial antes das portas: entrada (pela frente ou pela lateral) e alcançabilidade (design 5.1, 5.5)."""
 
 from collections import deque
 
-from pygridplan.model.catalog import Catalog
-from pygridplan.model.plan import Plan
-from pygridplan.model.walls import derive_walls
+from pygridplan.model.catalog import CIRCULATION_TYPE, Catalog, RoomType
+from pygridplan.model.plan import Plan, Room
+from pygridplan.model.site_defaults import SiteDefaults, load_site_defaults
+from pygridplan.model.walls import derive_walls, exterior_stretches, side_clearance_mm
 from pygridplan.validation.checks import Issue
 
 MIN_PASSAGE_MM = 900  # parede comum mínima para caber uma porta com folga
@@ -20,9 +21,63 @@ def passages(plan: Plan) -> dict[tuple[str, str], int]:
     return shared
 
 
-def check_access(plan: Plan, catalog: Catalog) -> list[Issue]:
+def min_side_passage_mm(defaults: SiteDefaults) -> int:
+    """Recuo lateral em que cabem o muro e uma passagem até a porta."""
+    return defaults.fence_thickness_mm + MIN_PASSAGE_MM
+
+
+def entrances(room: Room, plan: Plan, defaults: SiteDefaults) -> dict[str, float]:
+    """Por onde se entra vindo da rua (DEC-0148): lado do cômodo -> distância da fachada, como fração do fundo da casa.
+
+    Vale a frente (0) ou uma lateral não encostada, com recuo que dê passagem e parede que comece na metade da frente
+    da casa. Mais para trás é entrada pelos fundos.
+    """
+    front = min(r.rect.y for r in plan.rooms)
+    depth = max(r.rect.y2 for r in plan.rooms) - front
+    found = {"front": 0.0} if room.rect.y == front else {}
+    stretches, clearance = exterior_stretches(room, plan), side_clearance_mm(room.rect, plan)
+    for side in ("left", "right"):
+        starts = [lo - front for lo, hi in stretches[side] if hi - lo >= MIN_PASSAGE_MM and 2 * (lo - front) <= depth]
+        if starts and side not in plan.site.attached_sides and clearance[side] >= min_side_passage_mm(defaults):
+            found[side] = min(starts) / depth
+    return found
+
+
+def entrance_hub(kind: RoomType) -> float:
+    """Quanto o cômodo serve de entrada principal: o `access_hub` dele, fora da zona íntima."""
+    return 0.0 if kind.zone == "intima" else kind.access_hub or 0.0
+
+
+def entry_value(plan: Plan, catalog: Catalog, defaults: SiteDefaults) -> tuple[float, str | None] | None:
+    """Melhor entrada da casa (DEC-0148) e o cômodo dela: sala 1, cozinha 0,5 e os demais 0, menos a distância da
+    fachada quando se entra pela lateral. Sem nenhum cômodo que sirva de entrada no programa, não se aplica."""
+    hubs = {r.id: entrance_hub(catalog.get(r.type)) for r in plan.rooms}
+    if not any(hubs.values()):
+        return None
+    options = [(hubs[r.id] * (1 - distance), hubs[r.id], r.id) for r in plan.rooms if hubs[r.id]
+               for distance in entrances(r, plan, defaults).values()]
+    value, _, room_id = max(options, key=lambda option: option[:2], default=(0.0, 0.0, None))
+    return value, room_id
+
+
+def check_entry(plan: Plan, catalog: Catalog, defaults: SiteDefaults) -> list[Issue]:
+    entry = entry_value(plan, catalog, defaults)
+    if entry is None:
+        return []
+    _, room_id = entry
+    if room_id is None:
+        return [Issue(code="no_main_entrance", message="nenhuma sala ou cozinha na frente, nem na lateral da metade da "
+                                                       "frente: a entrada principal fica sem lugar natural")]
+    if entrance_hub(catalog.get(next(r.type for r in plan.rooms if r.id == room_id))) == 1.0:
+        return []
+    return [Issue(code="kitchen_entrance", room_ids=(room_id,),
+                  message=f"entrada principal só por {room_id}: alternativa, e não a entrada natural (pela sala)")]
+
+
+def check_access(plan: Plan, catalog: Catalog, defaults: SiteDefaults | None = None) -> list[Issue]:
     if not plan.rooms:
         return []
+    defaults = defaults or load_site_defaults()
     types = {r.id: catalog.get(r.type) for r in plan.rooms}
     neighbors: dict[str, set[str]] = {r.id: set() for r in plan.rooms}
     for (a, b), length in passages(plan).items():
@@ -30,15 +85,15 @@ def check_access(plan: Plan, catalog: Catalog) -> list[Issue]:
             neighbors[a].add(b)
             neighbors[b].add(a)
 
-    front = min(r.rect.y for r in plan.rooms)
-    entrances = [r.id for r in plan.rooms if r.rect.y == front and types[r.id].passage == "traversable"]
+    gates = [r.id for r in plan.rooms if types[r.id].passage == "traversable" and entrances(r, plan, defaults)]
     issues: list[Issue] = []
-    if not entrances:
-        issues.append(Issue(code="no_entrance", message="nenhum cômodo atravessável na frente da casa"))
+    if not gates:
+        issues.append(Issue(code="no_entrance", message="nenhum cômodo atravessável na frente da casa, nem na lateral da "
+                                                        "metade da frente"))
 
     # entra-se em qualquer vizinho; sai-se de um atravessável para qualquer um,
     # e de um privativo só para os tipos do seu suite_access (quarto -> closet -> banheiro)
-    reached, queue = set(entrances), deque(entrances)
+    reached, queue = set(gates), deque(gates)
     while queue:
         here = types[current := queue.popleft()]
         for nxt in neighbors[current] - reached:

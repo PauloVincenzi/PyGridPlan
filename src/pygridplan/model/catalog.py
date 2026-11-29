@@ -9,6 +9,7 @@ from pydantic import BaseModel, ConfigDict, model_validator
 from pygridplan.model.sources import DATA_DIR, DEFAULT_SOURCES_PATH, check_sourced, load_sources
 
 DEFAULT_CATALOG_PATH = DATA_DIR / "room_types.yaml"
+CIRCULATION_TYPE = "circulacao"
 SOURCED_FIELDS = ("min_width_mm", "min_area_m2", "comfort_area_m2", "window_need", "access_hub")
 
 

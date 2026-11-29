@@ -2,9 +2,10 @@
 
 from pydantic import BaseModel, ConfigDict
 
-from pygridplan.model.catalog import Catalog
+from pygridplan.model.catalog import CIRCULATION_TYPE, Catalog
 from pygridplan.model.plan import Plan, Rect
-from pygridplan.model.walls import exterior_sides, useful_area_mm2, useful_dims_mm
+from pygridplan.model.site_defaults import SiteDefaults
+from pygridplan.model.walls import useful_area_mm2, useful_dims_mm, window_sides
 
 
 class Issue(BaseModel):
@@ -123,13 +124,17 @@ def check_recommendations(plan: Plan, catalog: Catalog) -> list[Issue]:
     return issues
 
 
-def check_ventilation(plan: Plan, catalog: Catalog) -> list[Issue]:
-    """Cômodo que pede janela e ficou sem parede externa (design 22.2): sugestão para o usuário avaliar."""
+def check_ventilation(plan: Plan, catalog: Catalog, defaults: SiteDefaults) -> list[Issue]:
+    """Cômodo que pede janela e ficou sem parede onde caiba uma (design 22.2): sugestão para o usuário avaliar."""
     issues = []
     for r in plan.rooms:
         need = catalog.get(r.type).window_need
-        if need and not exterior_sides(r, plan):
-            how = "duto, poço ou claraboia" if need == "preferred" else "nenhuma janela possível; reveja a implantação"
-            issues.append(Issue(code="no_exterior_wall", message=f"{r.id}: sem parede externa ({how})",
+        if need and not window_sides(r, plan, defaults.window_min_distance_mm):
+            how = "claraboia, poço ou duto" if need == "preferred" else "nenhuma janela possível; reveja a implantação"
+            issues.append(Issue(code="no_exterior_wall", message=f"{r.id}: sem parede externa que aceite janela ({how})",
+                                room_ids=(r.id,)))
+        elif r.type == CIRCULATION_TYPE and not window_sides(r, plan, defaults.window_min_distance_mm):
+            issues.append(Issue(code="skylight", message=f"{r.id}: sem parede externa que aceite janela; uma claraboia dá luz "
+                                                           "e ventilação",
                                 room_ids=(r.id,)))
     return issues

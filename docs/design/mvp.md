@@ -1,6 +1,6 @@
 # PyGridPlan — Documento de design do MVP
 
-Versão: 1.8 · Criado em: 2026-11-11 · Atualizado em: 2026-11-24 · Status: **conteúdo aprovado até a seção 21; seção 22 (regras da conferência visual da S06; 22.5 revista na S07) aguarda aprovação do responsável; o design do M1.2 está em documento próprio (Proposta)**
+Versão: 1.9 · Criado em: 2026-11-11 · Atualizado em: 2026-11-25 · Status: **conteúdo aprovado até a seção 22 (DEC-0144, com a 22.2 revista pela DEC-0146); seção 24 (calibração 2) com plano aprovado, à espera da nova conferência visual; os designs do M1.2 (Proposta) e do M1.3 (aprovado) estão em documentos próprios**
 Fonte: decisões DEC-0001 a DEC-0061 do [DECISOES.md](../../DECISOES.md). O histórico de versões deste arquivo está no git. Cada item abaixo cita a decisão de origem. O que não vem de decisão do responsável está marcado como **[decisão do Agente]** ou **[a cargo do construtor]**.
 
 ---
@@ -141,14 +141,14 @@ Todo cômodo precisa ser alcançável a partir da entrada (5.1), mas **nem todo 
 - **[Decisão do Agente]:** atravessar um cômodo é permitido, mas tem um custo suave nas boas práticas (5.4), maior para cômodos de uso concentrado (home theater, escritório, spa). Assim o motor evita, por padrão, que a sala de cinema vire corredor.
 - Programas atípicos e de alto padrão (várias cozinhas, cinema, spa, academia, quadras, excesso de cômodos convencionais) precisam ser representáveis: o catálogo é aberto, e nenhuma regra supõe uma lista fixa de cômodos.
 
-A **entrada** fica na frente do terreno; o motor escolhe a posição, e o usuário pode ajustar **[decisão do Agente]**.
+A **entrada** fica na frente do terreno ou numa lateral com passagem (seção 24.3, DEC-0148); o motor escolhe a posição, e o usuário pode ajustar **[decisão do Agente]**.
 
 Quando o programa tem um cômodo de **circulação**, ele precisa cumprir essa função: as regras estão na seção 21.2.
 
 ### 5.6 Agregação (DEC-0034)
 **No MVP [revisto na S08, DEC-0138: descreve o código]:** soma ponderada **linear** de critérios normalizados em [0, 1], dividida pela soma dos pesos dos critérios que se aplicam ao pedido. A nota é sempre exibida **decomposta por critério**.
 
-**Objetivo do solver × nota.** Os dois usam os mesmos pesos (`scoring.WEIGHTS`), mas o objetivo do CP-SAT só **aproxima** a nota. Por exemplo: usa a área conservadora (meia parede externa em todos os lados), não tem termo próprio para a circulação, mede a compacidade pelos recortes (fase 1) ou pela área vazia (fase 2) e o alinhamento só entre cômodos iguais. A nota é a palavra final; a melhor planta para o solver não é, garantidamente, a de maior nota. Detalhes em [docs/theory/cpsat-generator.md](../theory/cpsat-generator.md), seções 4.2 a 4.4.
+**Objetivo do solver × nota.** Os dois usam os mesmos pesos (`scoring.WEIGHTS`), mas o objetivo do CP-SAT só **aproxima** a nota. Por exemplo: usa a área conservadora (meia parede externa em todos os lados), mede a sobra do corredor em degraus na fase 1, mede a compacidade pelos recortes (fase 1) ou pela área vazia (fase 2) e o alinhamento só entre cômodos iguais. A nota é a palavra final; a melhor planta para o solver não é, garantidamente, a de maior nota. Detalhes em [docs/theory/cpsat-generator.md](../theory/cpsat-generator.md), seções 4.2 a 4.4.
 
 **Nota (DEC-0138):** a versão 1.7 previa utilidade de **retornos decrescentes** por critério (ex.: raiz ou logaritmo da área de quintal), que o código não tem. O tema volta no **M3** (o A vs. B dá dados para escolher a curva) e no **M7** (comparação de geradores com a mesma nota), junto com a distância entre o objetivo e a nota.
 
@@ -216,12 +216,12 @@ Desde a calibração do M1.1, o CP-SAT usa a **formulação por malha de linhas 
 
 As K alternativas de uma etapa precisam ser **diferentes de verdade**. **[Revisto na S08, DEC-0138: descreve o código.]**
 
-- **Distância:** fração dos pares de cômodos cuja **posição relativa** (quem está à esquerda, à direita, à frente ou atrás de quem) mudou de verdade: nenhuma relação que valia numa planta vale na outra. A sobreposição de áreas não entra.
-- **Escolha gulosa e sequencial:** uma planta por vez. Cada resolução exige que pelo menos 15 % dos pares difiram de cada planta já vista e do espelho dela (22.4). As vistas incluem as reprovadas na validação. Não há piso de nota, nem escolha do conjunto mais diverso entre candidatas.
-- **Menos de K plantas:** a geração diz o motivo, no aviso de cada planta e na CLI: o **orçamento esgotou** (pode haver mais), **não há mais** plantas diferentes o bastante das já vistas, com aquela implantação (provado pelo solver) ou o **limite de tentativas** acabou.
+- **Distância:** fração dos pares de cômodos cuja **posição relativa** (quem está à esquerda, à direita, à frente ou atrás de quem) mudou de verdade: nenhuma relação que valia numa planta vale na outra. A sobreposição de áreas não entra. Cômodos com o mesmo pedido são intercambiáveis: vale o melhor emparelhamento (24.1).
+- **Escolha gulosa e sequencial:** uma planta por vez. Cada resolução exige que pelo menos 15 % dos pares difiram de cada planta já vista e do espelho dela (22.4), também com os cômodos intercambiáveis trocados. As vistas incluem as reprovadas na validação. Não há piso de nota, nem escolha do conjunto mais diverso entre candidatas.
+- **Menos de K plantas:** a geração diz o motivo, no aviso de cada planta e na CLI: o **orçamento esgotou** (pode haver mais), **não há mais** plantas diferentes o bastante das já vistas, com aquela implantação (provado pelo solver; quando a busca exige todas as janelas, o aviso diz isso) ou o **limite de tentativas** acabou.
 - **Tentativas de forma (22.3):** a partir da 2ª alternativa, a busca começa pela primeira forma ainda não provada inviável (DEC-0126). As plantas são as mesmas sempre que a prova repetida caberia no orçamento, como nos 5 pedidos da bancada; só o tempo muda.
 
-**Nota (DEC-0138):** a versão 1.7 previa uma distância que somasse a sobreposição de áreas e a escolha das K plantas que maximizasse a menor distância entre pares, acima de um piso de nota. O tema volta no **M3** (A vs. B) e no **M7** (comparação de geradores). A troca entre cômodos iguais, que escapa hoje, é da calibração 2 (DEC-0147).
+**Nota (DEC-0138):** a versão 1.7 previa uma distância que somasse a sobreposição de áreas e a escolha das K plantas que maximizasse a menor distância entre pares, acima de um piso de nota. O tema volta no **M3** (A vs. B) e no **M7** (comparação de geradores).
 
 ## 10. Modelo de dados
 
@@ -405,7 +405,7 @@ Quando o programa tem um cômodo de circulação:
 3. **Pelo menos um banheiro é social:** um banheiro abre para a circulação, ou um lavabo abre para um cômodo atravessável. Abrir só para dentro de um quarto não conta.
 4. **A entrada principal não é pela circulação**, se houver outro cômodo atravessável. A circulação ainda pode tocar a fachada (pendência).
 5. **Ela é uma faixa.** O lado menor tem no máximo 1,50 m (medido no eixo das paredes). Circulação não serve para encher o bloco.
-6. **A nota mede a função.** O critério `circulation` passa a ser **função × economia**: a fração dos privativos íntimos que abrem para a circulação, vezes (1 − área de circulação / área útil total). Sem cômodo de circulação, o critério não entra na nota.
+6. **A nota mede a função.** O critério `circulation` passa a ser **função × economia**: a fração dos privativos íntimos que abrem para a circulação, vezes (1 − área de circulação / área útil total). Sem cômodo de circulação, o critério não entra na nota. **[Revisto na calibração 2: a economia virou ausência de sobra, seção 24.4.]**
 
 Sem circulação no programa, vale a regra antiga: o privativo abre para qualquer cômodo atravessável. A **validade** (seção 5.1) não mudou: uma planta em que o quarto abre para a sala continua válida; é o gerador que não a propõe quando há circulação.
 
@@ -456,6 +456,8 @@ O catálogo diz, com fonte, quanto cada tipo precisa de janela para o exterior (
   - `strict`: toda janela pedida vira restrição;
   - `relaxed`: nenhuma vira, e o usuário assume a solução.
 
+**[Revisto na calibração 2 (DEC-0146): a janela preferida também é tentada como restrição antes de relaxar, o peso de `ventilation` passa a 3, só conta a parede onde a lei permite janela e a claraboia vem antes do duto. Ver a seção 24.2.]**
+
 ### 22.3 Retângulo antes de recorte (DEC-0099)
 
 - Observação: o "buraco" no lote pequeno é "área perdida que poderia ser um banheiro maior, quarto maior", e dificulta a obra.
@@ -467,7 +469,7 @@ O catálogo diz, com fonte, quanto cada tipo precisa de janela para o exterior (
 
 ### 22.4 Espelho nunca é alternativa (DEC-0100)
 
-Duas alternativas que são o espelho uma da outra pareceram repetidas ao responsável, mesmo com a casa encostada num lado só. O espelho passa a ser proibido sempre (substitui o item 3 da seção 21.3).
+Duas alternativas que são o espelho uma da outra pareceram repetidas ao responsável, mesmo com a casa encostada num lado só. O espelho passa a ser proibido sempre (substitui o item 3 da seção 21.3). Das duas orientações, fica a melhor (24.1).
 
 ### 22.5 Orçamento de busca e reprodutibilidade (DEC-0101, revista pela DEC-0123 na S07)
 
@@ -475,7 +477,7 @@ Duas alternativas que são o espelho uma da outra pareceram repetidas ao respons
 
 **Orçamento em lotes, não em tempo.** A busca para depois de um número fixo de **lotes sincronizados** do CP-SAT (`max_num_deterministic_batches`). O 1º lote de cada fase só carrega o modelo:
 
-- fase 1: `DEFAULT_BATCHES` = 6 (≈ 40 unidades determinísticas). Pedidos pequenos param antes, ao provar o ótimo. Na bancada, 10 das 20 alternativas param no orçamento;
+- fase 1: `DEFAULT_BATCHES` = 9 (6 até a calibração 2; ver 24.6). Pedidos pequenos param antes, ao provar o ótimo. Na bancada da calibração 2, 7 das 20 alternativas param no orçamento;
 - fase 2: `POLISH_BATCHES` = 2. Na bancada, a fase 2 provou o ótimo nas 20 alternativas. Se um dia ela não terminar, vale a planta da fase 1, como antes.
 
 Na CLI, `--batches` substitui `--time-limit`; o mínimo útil é 2, e `batches` < 1 é recusado, porque no CP-SAT 0 lote significa "sem limite". O limite antigo de 20 unidades (DEC-0101) existia porque, com 4, a casa de 12 cômodos saía como "casa-corredor".
@@ -545,3 +547,57 @@ Pedido do responsável para o M2 e as etapas seguintes. A interação é o centr
 
   O usuário pode escolher o ponto sugerido, um ponto próximo ou um lugar que o algoritmo não sugeriu, criando passagens novas.
 - **Configuração em tempo real** também para a disposição dos cômodos e a escolha entre plantas (seções 4.3, 4.4 e 11). As preferências do usuário, como o rigor das janelas (22.2) e o peso do zoneamento (22.1), mudam a geração ao vivo.
+
+## 24. Calibração 2 do M1.1 (S11, DEC-0146 a DEC-0148 e DEC-0165 a DEC-0172)
+
+Contexto: na conferência da S08, o responsável aprovou parte das 16 plantas e apontou banheiro sem janela, entrada pela cozinha ou pela lavanderia, corredor sem uso, banheiro social depois dos quartos e duas alternativas que eram a mesma. Plano, medições e o que não saiu: [docs/plans/m1-1-calibration-2.md](../plans/m1-1-calibration-2.md). As plantas conferidas estão congeladas em `tests/fixtures/plans/s08-calibration/`.
+
+### 24.1 Cômodos intercambiáveis e a melhor orientação (DEC-0147)
+
+- Dois cômodos são **intercambiáveis** se têm o mesmo tipo, a mesma área-alvo pedida e as mesmas relações (trocá-los não muda o pedido). A diversidade, o espelho e os padrões proibidos usam o melhor emparelhamento. Com 4 quartos iguais, são 24 permutações por padrão.
+- No modelo, os intercambiáveis entram numa ordem fixa (quebra de simetria).
+- Depois de cada resolução, a planta é comparada com a sua espelhada **no mesmo lugar do lote**. Fica a de maior nota, se o espelho não perder janela nem acesso. As duas contam como a mesma.
+
+### 24.2 Janela antes da forma (DEC-0146)
+
+- **Só conta a parede onde a lei permite janela:** a da rua, ou a que fica a pelo menos 1,50 m da divisa (`window_min_distance_mm`, Código Civil, art. 1.301). Até a S08, a parede colada na divisa contava, e uma sala saía sem janela possível.
+- **Ordem das tentativas:** encosto por fora, janela no meio, forma por dentro.
+  1. casa solta, **todas** as janelas como restrição: retângulo 1,5 × o alvo; retângulo 2,0 ×; recortes;
+  2. casa solta, só as obrigatórias: as mesmas 3 formas;
+  3. as divisas, na sequência da 20.1, repetindo 1 e 2.
+
+  Não se encosta na divisa para ganhar janela. Sem cômodo `preferred`, há um nível só.
+- **Relaxar só com prova.** Se o orçamento esgota no nível 1, a busca segue no nível 2, e a planta que ficou sem alguma janela diz que isso **não foi provado** (`windows_unproven`). Com a prova, o aviso é `windows_relaxed`.
+- **As alternativas seguintes ficam no nível da 1ª.** Se não houver K plantas com todas as janelas, a geração entrega menos e diz o motivo.
+- `strict` nunca relaxa; `relaxed` nunca tenta.
+- **A parede voltada para um recorte estreito não aceita janela:** com outra parede da casa a menos de 1,50 m na frente, é poço, e o MCMV o veda para sala e quarto. No modelo, a face do recorte não conta como janela. Uma planta que ainda assim perder uma janela exigida é reprovada.
+- **Avisos:** claraboia, poço ou duto, nessa ordem. A circulação sem parede que aceite janela recebe a sugestão de claraboia (`skylight`, só informativo).
+- O lavabo tenta junto com os outros; no nível relaxado, nada o distingue.
+
+### 24.3 Entrada principal (DEC-0148)
+
+- **Por onde se entra:** a frente, ou uma lateral não encostada, com recuo em que cabem o muro (150 mm) e uma passagem (900 mm), se a parede do cômodo começar na **metade da frente** da casa. Mais para trás é entrada pelos fundos e não vale.
+- **Quanto vale (`entry`, peso 2):** o `access_hub` do cômodo (sala 1, cozinha 0,5; fora da zona íntima), vezes (1 − distância da fachada ÷ fundo da casa) quando se entra pela lateral. **[A gradação é do Agente, a confirmar: com a lateral valendo cheio, o gerador propunha a sala a 7,9 m da rua.]**
+- **Restrição:** nunca pela circulação nem por cômodo de serviço que não dá acesso (lavanderia, garagem), se houver outro atravessável.
+- **Avisos:** `kitchen_entrance` (só pela cozinha: alternativa) e `no_main_entrance`.
+- `check_access` aceita a entrada pela lateral, com a mesma regra.
+
+### 24.4 Corredor sem sobra (DEC-0148)
+
+- `circulation` (peso 1 → **3**) = fração dos íntimos servidos × (1 − sobra ÷ necessário), cortado em 0.
+- **Necessário:** a menor faixa do corredor, no eixo do lado maior, em que ainda cabe uma porta de 900 mm para cada dependente: um dos cômodos por onde se chega a ele, os privativos íntimos fora de suíte, um banheiro, os cômodos de uso concentrado que só têm acesso natural por ele e os atravessáveis que ficariam isolados. Código: `scoring/routes.py`.
+- O peso é o da compacidade: corredor sem função é área construída sem uso.
+
+### 24.5 Banheiro social (DEC-0148)
+
+- `social_bath` (peso 1) = 1 − quartos por cuja porta a visita é **obrigada** a passar ÷ quartos do corredor. Vale 1 se um banheiro ou lavabo abre direto para a área social. Sem circulação, sem banheiro ou sem área social, não se aplica.
+
+### 24.6 Busca
+
+- Na fase 1, os termos novos são combinatórios (degraus de sobra, faixas da malha até a entrada lateral, quartos atravessados por índices). Com eles em milímetros, a busca gastava o orçamento em microajustes, a patologia da seção 21.1. A fase 2 usa os valores exatos.
+- **Peso da área 2 → 3 [decisão do Agente, a confirmar]:** os quatro critérios novos tinham diluído a área de 2/14,5 para 2/21,5 da nota, e a 1ª planta da casa grande saiu com área 0,72, abaixo do piso de 0,75 da calibração da S05. Com 3, a participação volta a ≈ 13 %, e o gabarito não muda.
+- O orçamento da fase 1 passou de 6 para 9 lotes. Na casa grande, com 6 lotes, a nota da 1ª planta ia de 0,89 a 0,92 conforme a semente (3 sementes, degraus por ponta); com 9 lotes e os degraus atuais, de 0,91 a 0,95 (6 sementes). As duas medidas são de antes do peso 3 da área.
+
+### 24.7 Gabarito do responsável
+
+Os rankings da S08 viraram teste (`tests/test_owner_rankings.py`). A nota reproduz o 1º lugar dos 3 quartos, a ordem 1, 3, 4 entre as plantas que cumprem as regras, e põe as alt-2 e alt-4 do lote pequeno acima das outras. Três lugares ficam como falha esperada, com o motivo, para o aprendizado de pesos (M3): 2 acima de 4 e 1 em último no lote pequeno; 4 em último nos 3 quartos.

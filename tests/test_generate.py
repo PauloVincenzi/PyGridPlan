@@ -2,6 +2,7 @@ import math
 from itertools import combinations
 
 import pytest
+from conftest import bench_alternatives
 
 from pygridplan.generators.cpsat import DEFAULT_BATCHES as BATCHES, GenerationError, generate_alternatives
 from pygridplan.model.catalog import load_catalog
@@ -21,8 +22,7 @@ def _req(*types):
 
 
 def test_four_valid_diverse_alternatives():
-    request, catalog = load_request(BASIC_PROGRAM), load_catalog()
-    alts = generate_alternatives(request, catalog, k=4, batches=BATCHES)
+    catalog, (request, alts) = load_catalog(), bench_alternatives("basic-program")
     assert len(alts) == 4
     for alt in alts:
         assert validate_geometry(alt.plan) == []
@@ -76,8 +76,8 @@ def test_exhausted_budget_is_the_reason_for_fewer(monkeypatch):
 
     phase = g._phase
 
-    def out_of_budget(request, catalog, seed, batches, forbidden, *rest):
-        return phase(request, catalog, seed, 1 if forbidden else batches, forbidden, *rest)
+    def out_of_budget(request, catalog, defaults, seed, batches, forbidden, *rest):
+        return phase(request, catalog, defaults, seed, 1 if forbidden else batches, forbidden, *rest)
 
     monkeypatch.setattr(g, "_phase", out_of_budget)
     request = _req("sala", "cozinha", "quarto", "banheiro")
@@ -95,7 +95,7 @@ def test_rejected_plans_that_use_up_the_attempts_are_the_reason_for_fewer(monkey
     import pygridplan.generators.cpsat as g
 
     answers = iter([[], ["rejeitada"]])
-    monkeypatch.setattr(g, "check_access", lambda plan, catalog: next(answers))
+    monkeypatch.setattr(g, "check_access", lambda plan, catalog, defaults: next(answers))
     alts = g.generate_alternatives(_req("sala", "cozinha"), load_catalog(), k=2, batches=BATCHES, max_attempts=2)
     (message,) = _shortfall(alts)
     assert "1 de 2" in message and "limite de tentativas" in message
@@ -115,7 +115,7 @@ def test_shapes_proven_infeasible_are_not_tried_again(monkeypatch):
     tried, phase = [], g._phase
 
     def recording(*args):
-        topology, shape = args[6:]
+        topology, shape = args[7:]
         if topology is None:  # fase 1
             tried.append(shape)
         return phase(*args)
@@ -123,7 +123,7 @@ def test_shapes_proven_infeasible_are_not_tried_again(monkeypatch):
     monkeypatch.setattr(g, "_phase", recording)
     request, catalog = _req("sala", "cozinha", "quarto", "banheiro"), load_catalog()
     alts = generate_alternatives(request, catalog, k=3, batches=BATCHES)
-    assert tried == [impossible, feasible, feasible, feasible]
+    assert tried == [(True, *impossible), (True, *feasible), (True, *feasible), (True, *feasible)]
     # as plantas são as mesmas de quem refaz todas as tentativas em cada alternativa
     patterns = [relative_pattern(alts[0].plan)]
     for seed, alt in enumerate(alts[1:], 1):
@@ -139,13 +139,13 @@ def _only_fits_attached(monkeypatch, attached_batches):
 
     tried, phase = [], g._phase
 
-    def patched(request, catalog, seed, batches, *rest):
+    def patched(request, catalog, defaults, seed, batches, *rest):
         topology, shape = rest[2:]
         if topology is None:  # fase 1
             tried.append((sorted(request.site.attached_sides), shape))
         if not request.site.attached_sides:
             return None, "infeasible", []
-        return phase(request, catalog, seed, attached_batches, *rest)
+        return phase(request, catalog, defaults, seed, attached_batches, *rest)
 
     monkeypatch.setattr(g, "_phase", patched)
     return tried
@@ -159,7 +159,8 @@ def test_shapes_proven_infeasible_attached_are_not_tried_again(monkeypatch):
     tried = _only_fits_attached(monkeypatch, BATCHES)
     alts = generate_alternatives(_req("sala", "cozinha"), load_catalog(), k=2, batches=BATCHES)
     assert len(alts) == 2 and all("attached" in [w.code for w in alt.warnings] for alt in alts)
-    assert tried == [([], impossible), ([], feasible), (["left"], impossible), (["left"], feasible), (["left"], feasible)]
+    assert tried == [([], (level, *shape)) for level in (True, False) for shape in (impossible, feasible)] + [
+        (["left"], (True, *impossible)), (["left"], (True, *feasible)), (["left"], (True, *feasible))]
 
 
 def test_exhausted_budget_while_attaching_is_not_reported_as_no_fit(monkeypatch):
@@ -202,7 +203,7 @@ def test_same_request_same_plans_when_the_search_stops_at_its_budget(monkeypatch
 def test_all_attempts_rejected_raises(monkeypatch):
     import pygridplan.generators.cpsat as g
 
-    monkeypatch.setattr(g, "check_access", lambda plan, catalog: ["rejeitada"])  # força rejeição
+    monkeypatch.setattr(g, "check_access", lambda plan, catalog, defaults: ["rejeitada"])  # força rejeição
     with pytest.raises(GenerationError, match="limite de tentativas"):
         g.generate_alternatives(_req("sala", "cozinha"), load_catalog(), k=1, batches=BATCHES, max_attempts=2)
 
@@ -211,9 +212,9 @@ def test_no_room_inflates_past_double_its_target():
     from pygridplan.model.walls import useful_area_mm2
     from pygridplan.scoring.score import room_target_m2
 
-    request, catalog = load_request(BASIC_PROGRAM), load_catalog()
+    catalog, (request, alts) = load_catalog(), bench_alternatives("basic-program")
     targets = {r.id: room_target_m2(r, catalog) for r in request.rooms}
-    for alt in generate_alternatives(request, catalog, k=4, batches=BATCHES):
+    for alt in alts:
         for room in alt.plan.rooms:
             if targets[room.id]:
                 assert useful_area_mm2(room, alt.plan) / 1e6 <= 2 * targets[room.id], room.id
@@ -224,9 +225,9 @@ def test_no_room_shrinks_far_below_its_target():
     from pygridplan.model.walls import useful_area_mm2
     from pygridplan.scoring.score import room_target_m2
 
-    request, catalog = load_request(BASIC_PROGRAM.parent / "three-bedroom.json"), load_catalog()
+    catalog, (request, alts) = load_catalog(), bench_alternatives("three-bedroom")
     targets = {r.id: room_target_m2(r, catalog) for r in request.rooms}
-    for alt in generate_alternatives(request, catalog, k=3, batches=BATCHES):
+    for alt in alts:
         for room in alt.plan.rooms:
             if targets[room.id]:
                 assert useful_area_mm2(room, alt.plan) / 1e6 >= 0.7 * targets[room.id], room.id

@@ -8,17 +8,18 @@ Resolve em duas fases: topologia (objetivo combinatório) e medidas (topologia f
 
 import math
 from collections.abc import Sequence
-
+from itertools import product
+from typing import NamedTuple
 from ortools.sat.python import cp_model
 from pydantic import BaseModel, ConfigDict
 
-from pygridplan.model.catalog import Catalog, RoomType
+from pygridplan.model.catalog import CIRCULATION_TYPE, Catalog, RoomType
 from pygridplan.model.plan import Plan, Rect, Room
 from pygridplan.model.request import Request
 from pygridplan.model.site_defaults import SiteDefaults, load_site_defaults
-from pygridplan.scoring.diversity import Pattern, mirrored, relative_pattern
-from pygridplan.scoring.score import CIRCULATION_TYPE, WEIGHTS, Score, room_target_m2, score_plan
-from pygridplan.validation.access import MIN_PASSAGE_MM, check_access
+from pygridplan.scoring.diversity import Pattern, equivalents, interchangeable, mirror_plan, mirrored, relative_pattern
+from pygridplan.scoring.score import WEIGHTS, Score, room_target_m2, score_plan
+from pygridplan.validation.access import MIN_PASSAGE_MM, check_access, check_entry, entrance_hub, min_side_passage_mm
 from pygridplan.validation.checks import Issue, check_recommendations, check_ventilation, validate_geometry
 from pygridplan.validation.site import check_site
 
@@ -26,7 +27,7 @@ GRID = 100
 # constantes de calibração (DEC-0089 a DEC-0091; medições em docs/plans/m1-1-calibration.md)
 MAX_LINES = 6  # faixas da malha em cada eixo
 MAX_TARGET_FACTOR = 1.5  # área aproximada (conservadora) <= 1,5 x alvo (ou x o menor cômodo possível, se o alvo for menor que ele)
-# tentativas em ordem (design 22.3): retângulo cheio; retângulo com cômodos maiores; só então recortes de borda
+# formas em ordem (design 22.3): retângulo cheio; retângulo com cômodos maiores; só então recortes de borda
 # (casa em L, T ou degrau; vazio fechado é impossível). Cada uma só roda se a anterior for provada inviável.
 SHAPE_ATTEMPTS = ((0, MAX_TARGET_FACTOR), (0, 2.0), (2, MAX_TARGET_FACTOR))  # (recortes, teto de área)
 MIN_TARGET_FACTOR = 0.7  # e nunca abaixo de 0,7 x alvo: quem pediu 10 m² não recebe 4 m²
@@ -37,10 +38,14 @@ VOID_FIXED, VOID_CELL = 0.6, 0.05  # fase 1: custo de existir um recorte e por c
 VOID_SCALE = 1.0  # fase 2: o vazio custa o peso inteiro da compacidade por área
 LINE_PRICE = 0.02  # fase 1: por faixa de malha usada (menos linhas = paredes mais alinhadas)
 UNTARGETED_PRICE = 2.0  # área de circulação e de cômodo sem alvo (x peso da área)
+# fase 1: prêmio (meio peso cada) por a sobra do corredor ficar abaixo destas frações do necessário. Passa de 1, onde a
+# nota já chegou a 0: mais sobra continua sendo pior
+IDLE_STEPS = (0.1, 0.5, 1.0, 1.5)
+ROW_WALK = 0.25  # fase 1: a entrada lateral perde isto do valor a cada faixa da malha entre a fachada e a porta
 MIN_DIFF_FRACTION = 0.15  # alternativas diferem em >= 15 % dos pares de cômodos
 # orçamento de busca em lotes sincronizados do CP-SAT, não em tempo (DEC-0123): a parada cai sempre no mesmo lote.
 # O 1º lote de cada fase só carrega o modelo
-DEFAULT_BATCHES = 6  # fase 1 (≈ 40 unidades determinísticas); pedidos pequenos param antes, ao provar o ótimo
+DEFAULT_BATCHES = 9  # fase 1; pedidos pequenos param antes, ao provar o ótimo. Com 6, a casa grande parava longe dele
 POLISH_BATCHES = 2  # fase 2
 
 
@@ -89,39 +94,66 @@ def _social_bath_pairs(types: Sequence[RoomType]) -> list[tuple[int, int]]:
 
 
 def solve_layout(request: Request, catalog: Catalog, *, seed: int = 0, batches: int = DEFAULT_BATCHES,
-                 forbidden: Sequence[Pattern] = (), min_diff: int = 1) -> Plan | None:
-    return _solve(request, catalog, seed=seed, batches=batches, forbidden=forbidden, min_diff=min_diff)[0]
+                 forbidden: Sequence[Pattern] = (), min_diff: int = 1, defaults: SiteDefaults | None = None) -> Plan | None:
+    return _solve(request, catalog, defaults or load_site_defaults(), seed=seed, batches=batches,
+                  attempts=_attempts(request, catalog), forbidden=forbidden, min_diff=min_diff).plan
 
 
-def _solve(request: Request, catalog: Catalog, *, seed: int, batches: int,
-           forbidden: Sequence[Pattern] = (), min_diff: int = 1, first_shape: int = 0) -> tuple[Plan | None, str, int]:
-    """(planta, situação, tentativa de forma em que a busca parou), a partir da tentativa `first_shape`.
+class Attempt(NamedTuple):
+    all_windows: bool  # True: toda janela é restrição; False: só a obrigatória, a preferida vira critério
+    voids: int  # número máximo de recortes
+    cap: float  # teto de área, como múltiplo do alvo
 
-    A situação é "ok", "infeasible" (provado que não cabe) ou "timeout" (orçamento esgotado).
-    """
-    status, attempt = "infeasible", first_shape
-    for attempt, shape in enumerate(SHAPE_ATTEMPTS[first_shape:], first_shape):
-        plan, status, topology = _phase(request, catalog, seed, batches, forbidden, min_diff, None, shape)
+
+def _attempts(request: Request, catalog: Catalog) -> tuple[Attempt, ...]:
+    """Tentativas em ordem (design 22.2 e 22.3): todas as formas com todas as janelas e só depois, se provado
+    impossível, as mesmas formas sem exigir as preferidas. `window_rule` escolhe um nível só."""
+    levels = {"strict": (True,), "relaxed": (False,), "default": (True, False)}[request.window_rule]
+    if request.window_rule == "default" and all(catalog.get(r.type).window_need != "preferred" for r in request.rooms):
+        levels = (False,)  # sem janela preferida, os dois níveis são o mesmo modelo
+    return tuple(Attempt(level, *shape) for level in levels for shape in SHAPE_ATTEMPTS)
+
+
+def _window_is_mandatory(kind: RoomType, request: Request, all_windows: bool) -> bool:
+    return kind.window_need is not None and (
+        all_windows or (kind.window_need == "required" and request.window_rule != "relaxed"))
+
+
+class _Found(NamedTuple):
+    plan: Plan | None
+    status: str  # "ok", "infeasible" (provado que não cabe) ou "timeout" (orçamento esgotado)
+    attempts: tuple[Attempt, ...] = ()  # as que ainda valem para a próxima alternativa, no mesmo nível de janelas
+    unproven: bool = False  # as janelas foram relaxadas sem prova de que não cabem
+
+
+def _solve(request: Request, catalog: Catalog, defaults: SiteDefaults, *, seed: int, batches: int,
+           attempts: Sequence[Attempt], forbidden: Sequence[Pattern] = (), min_diff: int = 1) -> _Found:
+    """Primeira tentativa que dá planta. Uma tentativa só passa à seguinte se for provada inviável; se o orçamento
+    esgotar no nível com todas as janelas, a busca segue no nível relaxado, sem prova."""
+    status, exhausted = "infeasible", None
+    for k, attempt in enumerate(attempts):
+        if attempt.all_windows == exhausted:  # o orçamento já esgotou neste nível
+            continue
+        plan, status, topology = _phase(request, catalog, defaults, seed, batches, forbidden, min_diff, None, attempt)
         if plan is not None:
-            polished = _phase(request, catalog, seed, POLISH_BATCHES, forbidden, min_diff, topology, shape)[0]
-            return polished or plan, "ok", attempt
+            polished = _phase(request, catalog, defaults, seed, POLISH_BATCHES, forbidden, min_diff, topology, attempt)[0]
+            same_level = tuple(a for a in attempts[k:] if a.all_windows == attempt.all_windows)
+            return _Found(polished or plan, "ok", same_level, exhausted is not None)
         if status != "infeasible":
-            break
-    return None, status, attempt
+            exhausted = attempt.all_windows
+    return _Found(None, status)
 
 
-def _phase(request: Request, catalog: Catalog, seed: int, batches: int, forbidden: Sequence[Pattern],
-           min_diff: int, topology: list[int] | None,
-           shape: tuple[int, float] = SHAPE_ATTEMPTS[0]) -> tuple[Plan | None, str, list[int]]:
+def _phase(request: Request, catalog: Catalog, defaults: SiteDefaults, seed: int, batches: int,
+           forbidden: Sequence[Pattern], min_diff: int, topology: list[int] | None,
+           attempt: Attempt) -> tuple[Plan | None, str, list[int]]:
     """Uma fase do gerador; devolve (planta, situação, índices da malha).
 
     Sem `topology` (fase 1): escolhe quem fica onde, com objetivo combinatório (janelas de área, relações,
     recortes). Com `topology` (fase 2): os índices ficam fixos e só as linhas se movem, com o objetivo exato.
-    `shape` = (número máximo de recortes, teto de área como múltiplo do alvo).
     """
     if batches < 1:  # no CP-SAT, 0 lote = sem limite: a busca só pararia ao provar o ótimo
         raise ValueError(f"batches precisa ser pelo menos 1 (recebeu {batches})")
-    max_voids, cap_factor = shape
     topo_phase = topology is None
     site = request.site
     ext = Plan(site=site).wall_ext_mm
@@ -177,6 +209,7 @@ def _phase(request: Request, catalog: Catalog, seed: int, batches: int, forbidde
     cells = [_Cell(m, r.id, X, Y, xr, yr) for r in reqs]
     w, h, area, rect_area = [], [], [], []
     limits: dict[int, tuple[int, float]] = {}
+    narrow_x: dict[int, cp_model.IntVar] = {}  # circulação estreita em x (corre em y); senão, corre em x
     for k, (c, t) in enumerate(zip(cells, types)):
         m.add(c.c2 <= p)
         m.add(c.r2 <= q)
@@ -186,7 +219,7 @@ def _phase(request: Request, catalog: Catalog, seed: int, batches: int, forbidde
             # trava: nunca muito acima do alvo, mas sempre com folga sobre o mínimo do próprio cômodo
             side = max(t.min_width_mm or 0, side_min * GRID - ext)
             smallest = max((t.min_area_m2 or 0) * 1e6, side * side)
-            cap = round(cap_factor * max(targets[k] * 1e6, smallest))
+            cap = round(attempt.cap * max(targets[k] * 1e6, smallest))
             limits[k] = (cap, smallest)
             longest = int((cap / (min_side * GRID - ext) + ext) // GRID)  # lado máximo que respeita a trava
             max_w, max_h = max(min(max_w, longest), min_side), max(min(max_h, longest), min_side)
@@ -194,7 +227,7 @@ def _phase(request: Request, catalog: Catalog, seed: int, batches: int, forbidde
         m.add(wk == c.x2 - c.x)
         m.add(hk == c.y2 - c.y)
         if t.id == CIRCULATION_TYPE:  # circulação é faixa estreita, não cômodo de enchimento
-            narrow = m.new_bool_var("")
+            narrow = narrow_x[k] = m.new_bool_var("")
             m.add(wk <= CORRIDOR_MAX_WIDTH_MM // GRID).only_enforce_if(narrow)
             m.add(hk <= CORRIDOR_MAX_WIDTH_MM // GRID).only_enforce_if(~narrow)
         elif not t.exterior:
@@ -215,7 +248,7 @@ def _phase(request: Request, catalog: Catalog, seed: int, batches: int, forbidde
         rect_area.append(ra)
 
     voids = []
-    for v in range(max_voids):
+    for v in range(attempt.voids):
         present = m.new_bool_var(f"void{v}")
         c = _Cell(m, f"void{v}", X, Y, xr, yr, present)
         m.add(c.c2 <= p)
@@ -284,16 +317,33 @@ def _phase(request: Request, catalog: Catalog, seed: int, batches: int, forbidde
             adj_cache[key] = touch(cells[key[0]], cells[key[1]])
         return adj_cache[key]
 
-    # acesso local (condição necessária; a global é checada depois por check_access). A circulação tem
-    # função (design 21.2): a entrada da casa não é por ela, ela liga pelo menos dois cômodos, e os
-    # privativos da zona íntima abrem para ela (ou para a própria suíte), não para a sala ou a cozinha
+    # folga da parede externa até a divisa, por lado
+    clearance = {"left": GRID * bx1 - e, "right": site.width_mm - GRID * bx2 - e, "back": site.depth_mm - GRID * by2 - e}
+
+    # entrada principal (DEC-0148), como validation.access.entrances: um cômodo e um lado. Nunca pela circulação
+    # nem por cômodo de serviço que não dá acesso (lavanderia), se houver outro; quanto ela vale entra no objetivo
     trav = [i for i in range(n) if types[i].passage == "traversable"]
     circ = [i for i in trav if types[i].id == CIRCULATION_TYPE]
-    entry = [i for i in trav if i not in circ] or trav
-    m.add_bool_or([on_side(i, "front") for i in entry])
+    entry = ([i for i in trav if i not in circ and (types[i].access_hub or types[i].zone != "servico")]
+             or [i for i in trav if i not in circ] or trav)
+    gates: dict[tuple[int, str], cp_model.IntVar] = {}
+    walk = m.new_int_var(0, H, "walk")  # da fachada até a porta da lateral: em faixas da malha (fase 1) ou medido
+    for side in ("front", *(s for s in ("left", "right") if s not in att)):
+        for i in entry:
+            gate = gates[i, side] = m.new_bool_var("")
+            m.add_implication(gate, on_side(i, side))
+            if side != "front":
+                m.add(clearance[side] >= min_side_passage_mm(defaults)).only_enforce_if(gate)
+                m.add(2 * cells[i].y <= by1 + by2).only_enforce_if(gate)
+                m.add(walk >= (cells[i].r1 if topo_phase else cells[i].y - by1)).only_enforce_if(gate)
+    m.add_exactly_one(gates.values())
+
+    # acesso local (condição necessária; a global é checada depois por check_access). A circulação tem função
+    # (design 21.2): ela liga pelo menos dois cômodos, e os privativos da zona íntima abrem para ela (ou para a
+    # própria suíte), não para a sala ou a cozinha
     for i in range(n):
         if types[i].passage == "traversable":
-            m.add_bool_or([adj(i, j) for j in trav if j != i] + ([on_side(i, "front")] if i in entry else []))
+            m.add_bool_or([adj(i, j) for j in trav if j != i] + [g for (k, _), g in gates.items() if k == i])
         else:
             suite = [j for j in range(n) if j != i and types[i].id in types[j].suite_access]
             access = circ if circ and types[i].zone == "intima" else trav
@@ -301,33 +351,121 @@ def _phase(request: Request, catalog: Catalog, seed: int, batches: int, forbidde
     if n >= 3:
         for c in circ:
             m.add(sum(adj(c, j) for j in range(n) if j != c) >= 2)
-    # janela (design 22.2): obrigatória vira restrição; preferida vira critério. O pedido escolhe o rigor:
-    # "strict" torna toda janela obrigatória, "relaxed" torna toda janela preferida
+    # janela (design 22.2): restrição ou critério, conforme o nível da tentativa e o rigor do pedido
     window_soft: list[cp_model.IntVar] = []
     needing = [i for i in range(n) if types[i].window_need]
+    # só conta o lado onde a lei permite janela (walls.window_sides): a rua, ou longe o bastante da divisa
+    legal: dict[str, cp_model.IntVar] = {}
+    for side, distance in clearance.items():
+        legal[side] = m.new_bool_var(f"legal_{side}")
+        m.add(distance >= defaults.window_min_distance_mm).only_enforce_if(legal[side])
+
+    def window_on(i: int, side: str) -> cp_model.IntVar:
+        v = m.new_bool_var("")
+        m.add_implication(v, on_side(i, side))
+        m.add_implication(v, legal[side])
+        return v
+
     for i in needing:
-        sides = [on_side(i, side) for side in ("front", "back", "left", "right")] + [touch(cells[i], c) for _, c in voids]
-        need, rule = types[i].window_need, request.window_rule
-        if (need == "required" and rule != "relaxed") or rule == "strict":
+        # a face voltada para um recorte não conta: a nota só a aceita sem parede a menos de 1,50 m (walls.window_sides)
+        sides = [on_side(i, "front")] + [window_on(i, side) for side in legal]
+        if _window_is_mandatory(types[i], request, attempt.all_windows):
             m.add_bool_or(sides)
         else:
             has = m.new_bool_var("")
             m.add_bool_or(sides).only_enforce_if(has)
             window_soft.append(has)
+    # caminhos (DEC-0148): termos que só aproximam a nota (scoring.routes)
+    terms = []
+    bedrooms = [i for i in range(n) if types[i].passage == "private" and types[i].stay == "prolonged"]
+    hub = max((entrance_hub(t) for t in types), default=0.0)
+    social = [i for i in range(n) if hub and entrance_hub(types[i]) == hub]
     social_baths = _social_bath_pairs(types)
-    if social_baths:
-        m.add_bool_or([adj(i, j) for i, j in social_baths])
+    bath = {pair: m.new_bool_var("") for pair in social_baths}
+    for pair, chosen in bath.items():
+        m.add_implication(chosen, adj(*pair))
+    if bath:
+        m.add_exactly_one(bath.values())
+    if topo_phase and bath and circ and social and bedrooms:
+        # banheiro social, como routes.social_bath_value: quartos por cuja porta a visita é obrigada a passar. Só
+        # depende dos índices da malha (a fase 2 não o muda)
+        passed = [m.new_bool_var("") for _ in bedrooms]
+        routes = []
+        for i in dict.fromkeys(i for i, _ in bath):
+            for s in social:  # o banheiro abre direto para a área social: não passa por ninguém
+                routes.append(m.new_bool_var(""))
+                m.add_implication(routes[-1], adj(i, s))
+        for (i, c), s, along_y, forward in product(bath, social, (True, False), (True, False, None)):
+            if c not in circ:
+                continue
+            route = m.new_bool_var("")  # da área social s ao banheiro i pelo corredor c, num sentido do eixo dele
+            routes.append(route)
+            m.add_implication(route, bath[i, c])
+            m.add_implication(route, adj(s, c))
+            m.add_implication(route, narrow_x[c] if along_y else ~narrow_x[c])
+            first, last = ("r1", "r2") if along_y else ("c1", "c2")
+            lo, hi = ({k: getattr(cells[k], side) for k in (i, s, *bedrooms)} for side in (first, last))
+            if forward is None:  # um em frente ao outro
+                m.add(lo[i] < hi[s]).only_enforce_if(route)
+                m.add(lo[s] < hi[i]).only_enforce_if(route)
+            for bed, by_door in zip(bedrooms, passed):
+                if forward is None:
+                    continue
+                # sem passar pela porta: o quarto fica (ao menos em parte) atrás da chegada ou além do banheiro
+                behind, beyond = m.new_bool_var(""), m.new_bool_var("")
+                m.add_bool_or([by_door, behind, beyond]).only_enforce_if(route)
+                if forward:
+                    m.add(lo[bed] < hi[s]).only_enforce_if(behind)
+                    m.add(hi[bed] > lo[i]).only_enforce_if(beyond)
+                else:
+                    m.add(hi[bed] > lo[s]).only_enforce_if(behind)
+                    m.add(lo[bed] < hi[i]).only_enforce_if(beyond)
+            if forward:
+                m.add(hi[s] <= lo[i]).only_enforce_if(route)
+            elif forward is False:
+                m.add(hi[i] <= lo[s]).only_enforce_if(route)
+        nowhere = m.new_bool_var("")  # nenhum caminho social: vale o mesmo que passar por todos
+        m.add_exactly_one([*routes, nowhere])
+        terms.append(-WEIGHTS["social_bath"] / len(bedrooms) * sum(passed))
+        terms.append(-WEIGHTS["social_bath"] * nowhere)
+    # cada ponta do corredor se justifica pela porta de quem depende dele; o que passa dela é sobra
+    door = math.ceil(MIN_PASSAGE_MM / GRID)
+    suite_only = {t for kind in types for t in kind.suite_access}
+    dependents = social + [i for i in range(n) if types[i].passage == "private" and types[i].zone == "intima"
+                           and (types[i].wet or types[i].id not in suite_only)]
+    usual = door * max(2, math.ceil((len(bedrooms) + 2) / 2))  # portas dos dois lados: quartos, um banheiro e a sala
+    for c in circ:
+        ends = []
+        for first in (True, False):  # começo e fim do corredor
+            idle = m.new_int_var(0, max(W, H), "")
+            ends.append(idle)
+            nobody = m.new_bool_var("")  # nenhuma porta: a ponta leva o corredor inteiro
+            by = {k: m.new_bool_var("") for k in dependents}
+            m.add_exactly_one([nobody, *by.values()])
+            for along_y in (True, False):
+                axis = narrow_x[c] if along_y else ~narrow_x[c]
+                (lo, hi) = (cells[c].y, cells[c].y2) if along_y else (cells[c].x, cells[c].x2)
+                m.add(idle >= hi - lo).only_enforce_if([nobody, axis])
+                for k, chosen in by.items():
+                    (a, b) = (cells[k].y, cells[k].y2) if along_y else (cells[k].x, cells[k].x2)
+                    m.add(idle >= (b - lo if first else hi - a) - door).only_enforce_if([chosen, axis])
+            for k, chosen in by.items():
+                m.add_implication(chosen, adj(c, k))
+        weight = WEIGHTS["circulation"] / len(circ)
+        if topo_phase:  # em degraus, como a janela de área: em milímetros, a busca se perde em microajustes
+            for limit in IDLE_STEPS:
+                short = m.new_bool_var("")
+                m.add(sum(ends) <= round(limit * usual)).only_enforce_if(short)
+                terms.append(weight / 2 * short)
+        else:
+            terms.append(-weight / usual * sum(ends))
 
-    # conectividade global dos atravessáveis (fluxo de uma única entrada na frente): sem isso o solver
-    # cria "ilhas" e check_access rejeita a planta
+    # conectividade global dos atravessáveis (fluxo a partir da entrada): sem isso o solver cria "ilhas" e
+    # check_access rejeita a planta
     if len(trav) > 1:
         big = len(trav) - 1
-        root = {i: m.new_bool_var("") for i in entry}
-        m.add_exactly_one(root.values())
         flow: dict[tuple[int, int], cp_model.IntVar] = {}
         for i in trav:
-            if i in root:
-                m.add_implication(root[i], on_side(i, "front"))
             for j in trav:
                 if i != j:
                     f = m.new_int_var(0, big, "")
@@ -336,10 +474,16 @@ def _phase(request: Request, catalog: Catalog, seed: int, batches: int, forbidde
         for i in trav:
             inflow = sum(flow[(j, i)] for j in trav if j != i)
             outflow = sum(flow[(i, j)] for j in trav if j != i)
-            m.add(inflow - outflow == 1 - len(trav) * (root[i] if i in root else 0))
+            m.add(inflow - outflow == 1 - len(trav) * sum(g for (k, _), g in gates.items() if k == i))
+
+    ids = [r.id for r in reqs]
+    # simetria: cômodos intercambiáveis entram numa ordem fixa na malha (as trocas dão a mesma planta, DEC-0147)
+    for group in interchangeable(request):
+        ranks = [(Q + 1) * cells[ids.index(rid)].c1 + cells[ids.index(rid)].r1 for rid in group]
+        for before, after in zip(ranks, ranks[1:]):
+            m.add(before < after)
 
     # diversidade: diferir dos padrões proibidos em pelo menos min_diff pares
-    ids = [r.id for r in reqs]
     rel: dict[tuple[int, int], list[cp_model.IntVar]] = {}
     for i in range(n if forbidden else 0):
         for j in range(i + 1, n):
@@ -349,23 +493,24 @@ def _phase(request: Request, catalog: Catalog, seed: int, batches: int, forbidde
                 m.add(lo <= hi).only_enforce_if(b)
                 m.add(lo > hi).only_enforce_if(~b)
                 rel.setdefault((i, j), []).append(b)
+    differs: dict[tuple[int, int, tuple[bool, ...]], cp_model.IntVar] = {}  # o mesmo literal serve a todos os padrões
     for pattern in forbidden:
         diffs = []
         for (i, j), lits in rel.items():
             old = pattern.get((ids[i], ids[j]))
             if old is None:
                 continue
-            # difere de verdade só se nenhuma relação que valia continua valendo (diagonal não conta)
-            d = m.new_bool_var("")
-            for lit, was in zip(lits, old):
-                if was:
-                    m.add_implication(d, ~lit)
-            diffs.append(d)
+            if (i, j, old) not in differs:
+                # difere de verdade só se nenhuma relação que valia continua valendo (diagonal não conta)
+                d = differs[i, j, old] = m.new_bool_var("")
+                for lit, was in zip(lits, old):
+                    if was:
+                        m.add_implication(d, ~lit)
+            diffs.append(differs[i, j, old])
         m.add(sum(diffs) >= min_diff)
 
     # objetivo (pesos de scoring.WEIGHTS)
     span = (site.width_mm + site.depth_mm) / GRID
-    terms = []
     if request.relations:
         total_int = sum(r.intensity for r in request.relations)
         index = {rid: k for k, rid in enumerate(ids)}
@@ -437,6 +582,9 @@ def _phase(request: Request, catalog: Catalog, seed: int, batches: int, forbidde
                     credits.append(0.5 * reached)
         if credits:
             terms.append(WEIGHTS["zoning"] / len(items) * sum(credits))
+    # entrada: o `access_hub` de onde se entra, menos a distância da fachada (fundo estimado pela casa quadrada)
+    terms += [WEIGHTS["entry"] * entrance_hub(types[i]) * gate for (i, _), gate in gates.items()]
+    terms.append(-WEIGHTS["entry"] * (ROW_WALK if topo_phase else GRID / math.sqrt(total_target_mm2)) * walk)
     sunny = [k for k in range(n) if types[k].sun]
     if site.north and sunny:
         terms += [WEIGHTS["solar"] / len(sunny) * on_side(k, site.north) for k in sunny]
@@ -486,36 +634,51 @@ class Alternative(BaseModel):
     warnings: tuple[Issue, ...]
 
 
+def _without_window(plan: Plan, catalog: Catalog, defaults: SiteDefaults) -> set[str]:
+    return {issue.room_ids[0] for issue in check_ventilation(plan, catalog, defaults) if issue.code == "no_exterior_wall"}
+
+
+def _best_orientation(plan: Plan, request: Request, catalog: Catalog, defaults: SiteDefaults) -> Plan:
+    """A planta ou o espelho dela, o que tiver a maior nota (DEC-0147): com um lado encostado ou o norte na lateral,
+    as duas orientações não valem o mesmo. O espelho não pode perder janela nem acesso."""
+    flipped = mirror_plan(plan)
+    if score_plan(flipped, request, catalog, defaults).total <= score_plan(plan, request, catalog, defaults).total:
+        return plan
+    lost = _without_window(flipped, catalog, defaults) - _without_window(plan, catalog, defaults)
+    return plan if lost or check_access(flipped, catalog, defaults) else flipped
+
+
 ATTACH_SEQUENCE = (("left",), ("left", "right"), ("left", "right", "back"))  # design 20.1, item 5
 SIDE_PT = {"left": "esquerda", "right": "direita", "back": "do fundo"}
 
 
-def _attach_if_needed(request: Request, catalog: Catalog, seed: int, batches: int,
-                      min_diff: int) -> tuple[Request, Plan | None, Issue | None, int]:
+def _attach_if_needed(request: Request, catalog: Catalog, defaults: SiteDefaults, seed: int, batches: int,
+                      min_diff: int) -> tuple[Request, _Found, Issue | None]:
     """Primeira resolução; sem lados encostados no pedido e sem solução, tenta encostar nas divisas.
 
-    O último item é a tentativa de forma que deu a planta: as anteriores foram provadas inviáveis.
+    Não se encosta para ganhar janela: cada implantação esgota os dois níveis de janela antes da seguinte.
     """
-    plan, status, shape = _solve(request, catalog, seed=seed, batches=batches, min_diff=min_diff)
+    attempts = _attempts(request, catalog)
+    found = _solve(request, catalog, defaults, seed=seed, batches=batches, attempts=attempts, min_diff=min_diff)
     out_of_budget = GenerationError("A busca esgotou o orçamento sem achar nenhuma planta: aumente --batches "
                                     "(isso não significa que o programa não cabe no terreno).")
-    if status == "timeout":
+    if found.status == "timeout":
         raise out_of_budget
-    if plan is not None or request.site.attached_sides:
-        return request, plan, None, shape
+    if found.plan is not None or request.site.attached_sides:
+        return request, found, None
     timed_out = False
     for sides in ATTACH_SEQUENCE:
         attached = request.model_copy(update={"site": request.site.model_copy(update={"attached_sides": frozenset(sides)})})
-        plan, status, shape = _solve(attached, catalog, seed=seed, batches=batches, min_diff=min_diff)
-        if plan is not None:
+        found = _solve(attached, catalog, defaults, seed=seed, batches=batches, attempts=attempts, min_diff=min_diff)
+        if found.plan is not None:
             names = " e ".join(SIDE_PT[s] for s in sides)
             note = Issue(code="attached", message=f"casa encostada na divisa {names}: o programa, com as áreas "
                                                   "pedidas, não coube com os afastamentos")
-            return attached, plan, note, shape
-        timed_out = timed_out or status == "timeout"
+            return attached, found, note
+        timed_out = timed_out or found.status == "timeout"
     if timed_out:
         raise out_of_budget
-    return request, None, None, 0
+    return request, found, None
 
 
 FEWER_CODE = "fewer_alternatives"  # aviso da rodada, igual em todas as plantas
@@ -524,6 +687,15 @@ STOP_REASONS = {
     "timeout": "a busca esgotou o orçamento antes de achar outra planta; pode haver mais, aumente --batches",
     "infeasible": "não há mais plantas diferentes o bastante das já encontradas, com esta implantação",
     "attempts": "o limite de tentativas acabou antes de achar outra planta válida",
+    "windows": "não há mais plantas diferentes o bastante das já encontradas, com esta implantação e com janela em "
+               "todos os cômodos que a pedem (window_rule \"relaxed\" aceita outras)",
+}
+# a planta saiu sem alguma janela preferida (design 22.2)
+RELAXED_NOTES = {
+    False: Issue(code="windows_relaxed", message="janela em todos os cômodos que a pedem: provado impossível com este "
+                                                 "programa, este lote e as formas que o gerador tenta"),
+    True: Issue(code="windows_unproven", message="a busca com janela em todos os cômodos esgotou o orçamento: não foi "
+                                                 "provado que é impossível; aumente --batches"),
 }
 
 
@@ -539,34 +711,47 @@ def generate_alternatives(request: Request, catalog: Catalog, *, k: int = 4, see
     pairs = math.comb(len(request.rooms), 2)
     min_diff = max(1, math.ceil(MIN_DIFF_FRACTION * pairs))
     defaults = defaults or load_site_defaults()
+    groups = interchangeable(request)
     seen: list[Pattern] = []
     accepted: list[Alternative] = []
-    request, plan, attach_note, shape = _attach_if_needed(request, catalog, seed, batches, min_diff)
-    if plan is None:
-        raise GenerationError(_no_fit_message(request, catalog))
+    request, found, attach_note = _attach_if_needed(request, catalog, defaults, seed, batches, min_diff)
+    if found.plan is None:
+        raise GenerationError(_no_fit_message(request, catalog, defaults))
+    attempts, unproven = found.attempts, found.unproven
+    all_windows = attempts[0].all_windows
+    mandatory = {r.id for r in request.rooms if _window_is_mandatory(catalog.get(r.type), request, all_windows)}
     stop = "attempts"
     # a planta espelhada não é uma alternativa de verdade (design 22.4), nem com um lado encostado
     for attempt in range(max_attempts):
         if len(accepted) == k:
             break
         if attempt > 0:
-            forbidden = seen + [mirrored(s) for s in seen]
-            # os padrões proibidos só acrescentam restrições: a forma já provada inviável continua inviável (DEC-0126)
-            plan, status, shape = _solve(request, catalog, seed=seed + attempt, batches=batches,
-                                         forbidden=forbidden, min_diff=min_diff, first_shape=shape)
-            if plan is None:
-                stop = status
+            # nem a planta, nem o espelho dela, nem as duas com cômodos iguais trocados de lugar (DEC-0147)
+            forbidden = [p for s in seen + [mirrored(s) for s in seen] for p in equivalents(s, groups)]
+            # os padrões proibidos só acrescentam restrições: a forma já provada inviável continua inviável (DEC-0126).
+            # O nível de janelas é o da 1ª planta: as seguintes não abrem mão de janela que cabe no lote (DEC-0146)
+            found = _solve(request, catalog, defaults, seed=seed + attempt, batches=batches, attempts=attempts,
+                           forbidden=forbidden, min_diff=min_diff)
+            if found.plan is None:
+                stop = found.status
+                if stop == "infeasible" and all_windows and request.window_rule == "default":
+                    stop = "windows"
                 break
-        assert plan is not None
+            attempts = found.attempts
+        assert found.plan is not None
+        plan = _best_orientation(found.plan, request, catalog, defaults)
         seen.append(relative_pattern(plan))
-        if validate_geometry(plan) or check_access(plan, catalog):
+        missing = _without_window(plan, catalog, defaults)
+        if validate_geometry(plan) or check_access(plan, catalog, defaults) or missing & mandatory:
             continue
         notes = ((attach_note,) if attach_note else ()) + tuple(check_recommendations(plan, catalog))
-        notes += tuple(check_ventilation(plan, catalog))
-        accepted.append(Alternative(plan=plan, score=score_plan(plan, request, catalog),
+        if missing and request.window_rule == "default":
+            notes += (RELAXED_NOTES[unproven],)
+        notes += tuple(check_entry(plan, catalog, defaults)) + tuple(check_ventilation(plan, catalog, defaults))
+        accepted.append(Alternative(plan=plan, score=score_plan(plan, request, catalog, defaults),
                                     warnings=notes + tuple(check_site(plan, defaults))))
     if not accepted:
-        raise GenerationError(f"Nenhuma das {len(seen)} soluções encontradas gerou uma planta válida (acesso ou geometria): "
+        raise GenerationError(f"Nenhuma das {len(seen)} soluções encontradas gerou uma planta válida (acesso, geometria ou janela): "
                               f"{STOP_REASONS[stop]}.")
     if len(accepted) < k:
         short = Issue(code=FEWER_CODE, message=f"{len(accepted)} de {k} alternativas: {STOP_REASONS[stop]}")
@@ -574,14 +759,17 @@ def generate_alternatives(request: Request, catalog: Catalog, *, k: int = 4, see
     return accepted
 
 
-def _no_fit_message(request: Request, catalog: Catalog) -> str:
+def _no_fit_message(request: Request, catalog: Catalog, defaults: SiteDefaults) -> str:
     site, sb = request.site, request.site.setbacks
     buildable = (site.width_mm - sb.left - sb.right) * (site.depth_mm - sb.front - sb.back) / 1e6
     needed = 0.0  # o gerador exige de cada cômodo o maior entre o mínimo do tipo e 0,7 x a área-alvo
     for r in request.rooms:
         target = room_target_m2(r, catalog)
         needed += max(catalog.get(r.type).min_area_m2 or 0, MIN_TARGET_FACTOR * target if target else 0)
+    distance = f"{defaults.window_min_distance_mm / 1000:.2f} m".replace(".", ",")
+    windows = "" if request.window_rule == "relaxed" else (f" Janelas só contam a {distance} da divisa ou na rua: "
+                                                           "window_rule \"relaxed\" deixa de exigi-las.")
     return (f"Nenhuma planta coube no terreno: os mínimos e as áreas pedidas somam ≈ {needed:.1f} m² de área útil "
             f"(cada cômodo com pelo menos {MIN_TARGET_FACTOR:.0%} do alvo), a área edificável (terreno menos "
             f"recuos) é ≈ {buildable:.1f} m², e as larguras mínimas e passagens também precisam caber. "
-            "Tente menos cômodos, áreas menores, recuos menores ou mais lotes de busca (--batches).")
+            f"Tente menos cômodos, áreas menores, recuos menores ou mais lotes de busca (--batches).{windows}")
