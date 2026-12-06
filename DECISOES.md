@@ -2888,3 +2888,170 @@ Status: Aprovada.
   - a fonte `codigo-civil` cobre só os arts. 1.299 a 1.303; estender ao 1.308 quando o aviso da parede divisória for implementado (E3).
   - os menores da revisão da S11 continuam.
 - **Estado:** **M1.1 concluído** (DEC-0173): tarefas, suíte e `pyright` sem falhas na S11, revisão com os importantes resolvidos, conferência visual aprovada. A **tarefa desta conversa** (registro e correções) está **concluída**: as correções aprovadas estão em `data/` e nos documentos; suíte rápida, testes de registro e `pyright` sem falhas; revisão independente sem críticos e com os importantes de documento corrigidos. Nada aqui bloqueia o M1.2 nem a E0.
+
+### Log da sessão — continuação (2026-12-06)
+
+4. **Responsável:** pediu, numa conversa própria, a E0 do M1.3: os spikes S1 a S6 da seção 13 do design, com o S5 ampliado para contar, por forma, os cômodos de permanência prolongada com janela possível em 2 fachadas.
+
+   Condições do pedido:
+   - código descartável, fora de `src/`;
+   - resultados, scripts e dados brutos em `docs/research/notes/Spikes do M1.3/` (DEC-0141);
+   - medição pelo método da DEC-0149, sem rodar junto com outra conversa que use o solver;
+   - parar e relatar se um spike passar de 30 min de máquina;
+   - revisão independente do relatório.
+
+   Autorizou os commits, com o plano mostrado antes, sem push nem PR, e pediu que a orquestradora fosse avisada no fim.
+
+   **Agente:**
+   - **Branch e base:** `docs/m1-3-e0-spikes`, num worktree a partir da `main` (`2eae499`), antes da tarefa R (item 2).
+     - O relatório declara a base. A R mudou em `data/` só descrições, comentários e fontes, e nenhum valor que o gerador ou a nota leiam.
+     - Na hora do commit, o branch foi empilhado sobre a ponta da fila (`docs/s12-prep`, `15225fa`).
+   - **Método:**
+     - os protótipos remendam em memória o texto de `cpsat._phase`, sem copiar o gerador e sem mudar `src/`: malha de P × Q linhas, restrições da família (design 7.1) e janela pela face voltada a um recorte;
+     - cada família gera uma planta, com a nota depois do espelho (DEC-0168);
+     - a implantação do S4 é um modelo CP-SAT à parte;
+     - o S5 mede as plantas salvas, sem solver;
+     - linha de base: o `bench.py` da bancada, com o gerador de hoje;
+     - um processo por execução, com prioridade alta, carga e memória antes de cada uma, e espera até não haver outro Python.
+   - **Incidentes de medição:**
+     - a 1ª execução do largo da casa grande pode ter corrido junto com a suíte da tarefa R. Foi repetida, e vale a repetição: mesma planta, 64,6 s em vez de 68,1 s;
+     - a semente 1 do comprido coincidiu por menos de 1 s com a validação do modelo do S4, que não usa solver.
+   - **Conferência visual do agente** (folha `plantas.html`). Três correções antes do relatório:
+     - o U da casa grande saiu como fenda de 2,0 × 9,1 m: entrou a variante com fundo ≤ largura;
+     - a implantação pôs os anexos entre a rua e a casa: entrou a âncora da casa no recuo frontal (6.2);
+     - faltava o espelho nos protótipos: entrou a nota orientada.
+   - **Resultados:** DEC-0182; recomendações nas DEC-0183 a DEC-0186. Tempo de máquina, pela soma das execuções:
+
+     | Execução | Tempo |
+     |---|---|
+     | linha de base | 7,7 min |
+     | S1 (com as sementes) | 14,1 min |
+     | S2 (com as sementes) | 14,1 min |
+     | S3 | 4,0 min |
+     | S4 | 5,6 min |
+     | S6 | 2,7 min |
+
+     Nenhum spike passou de 30 min.
+   - **Ventilação no relatório do produto:** a pergunta da DEC-0180 continua aberta. A E0 não tocou no relatório, que é código de produto; a contagem ficou no relatório da pesquisa.
+   - **Revisão independente** do relatório, por um agente que não o escreveu, sem rodar o solver:
+     - **O que conferiu:** cada número contra os dados. Também refez o `summary.py`, o `s5.py` e o `orient.py`: nenhum número diverge, e os três reproduzem os dados.
+     - **O que achou:** 1 crítico (5 afirmações absolutas que os dados contradizem), 8 importantes e 15 menores.
+     - **Corrigidos:**
+       - as 5 afirmações: "o 4 × 8 nunca foi mais lento", "as 3 sementes deram a mesma planta", "a sonda erra a melhor família", "o U tem a nota mais baixa" e a explicação causal do L-canto;
+       - **L de canto fixo num lote assimétrico:** nos 3 quartos (norte à esquerda), fixar o canto e espelhar depois perde a melhor planta em 2 de 3 sementes. A recomendação passou a ser um dos dois cantos do fundo, escolhido pelo solver;
+       - **S4:** a grade de 500 mm empata os 4 esquemas do comprido e troca a ordem deles. A recomendação passou a ser 100 mm com orçamento em lotes. Também entraram os esquemas espelhados, que têm o mesmo objetivo;
+       - **pseudorreplicação:** plantas iguais de configurações diferentes contavam duas vezes na ventilação por forma (L dos 3 quartos: 8/12 → 5/8). O `summary.py` passou a contar plantas distintas;
+       - a permanência prolongada entrou na tabela por forma;
+       - o argumento contra a sonda passou a ser o limiar de 0,10 da 7.2;
+       - **reprodutibilidade:** o `run.sh` deixou de ter caminho fixo, a saída ficou em UTF-8, e entrou a fase `post`;
+       - os menores: contagem do espelho, tempos de máquina, base de comparação por alternativa, desvios do modelo de implantação em relação ao design 1.1, conta dos cantos, lote pequeno na S08, malha 8 × 6 do L não medida, carga de 97 % antes do U 8 × 8 da casa grande, e `assert` trocado por erro explícito.
+     - **Deixado de lado pelo revisor:** rodar o solver de novo; a conferência visual da folha, que é do responsável; a convenção dos 1,50 m medidos entre eixos, que já está em `src/`.
+   - **Verificação:**
+     - `pyright` sem erros nos 7 scripts;
+     - a fase `post` do `run.sh` refaz o `s5.jsonl`, o `orient.jsonl`, o `summary.md` e o `plantas.html` idênticos byte a byte aos guardados;
+     - `src/` e `data/` sem mudança.
+
+### Decisões — continuação (2026-12-06)
+
+**DEC-0182 — E0 do M1.3: resultados dos spikes S1 a S6**
+Data: 2026-12-06 · Sessão: S12 · Autor: Agente · Categoria: Algoritmo / Processo
+Contexto: a seção 13 do design do M1.3 pede seis medições antes da E1, com a de ventilação cruzada da DEC-0180. Relatório, scripts e dados brutos estão em [docs/research/notes/Spikes do M1.3/](<docs/research/notes/Spikes do M1.3/README.md>). Pedidos: casa grande e 3 quartos, semente 0 (0 a 2 no S1 e no S2), régua da calibração 2.
+Decisão (resultados medidos):
+- **S1:**
+  - o comprido em 4 × 8 foi mais rápido na média: −7 % na casa grande, onde foi mais lento numa das 3 sementes (+0,5 s), e −21 % nos 3 quartos;
+  - na casa grande, a nota fica igual dentro do ruído de semente: 0,923 contra 0,909;
+  - nos 3 quartos, com o ótimo provado nas duas malhas, fica 0,004 abaixo;
+  - o largo cabe nos 3 quartos com todas as janelas;
+- **S2:**
+  - o tempo não responde à pergunta, porque com o orçamento em lotes ele é o mesmo para toda família;
+  - a nota do L de canto fixo fica dentro do ruído da de 2 recortes livres, que saem fora do L de canto do fundo;
+  - num lote assimétrico, fixar o canto e espelhar depois perde a melhor planta;
+- **S3:** o U em 8 × 8 é viável com todas as janelas nos dois pedidos, em uma resolução. Sem limite de proporção, a casa grande sai com uma fenda de 2,0 × 9,1 m; com fundo ≤ largura, com um pátio de 4,5 × 4,3 m;
+- **S4:**
+  - na implantação com casa, 2 blocos e 2 áreas, na configuração reprodutível em 100 mm, a melhor solução aparece em 0,8 a 3,5 s, e a prova do ótimo leva de 5,3 a 13,4 s por esquema;
+  - a grade de 500 mm prova em 1,1 a 5,4 s, mas empata os esquemas do comprido e troca a ordem deles;
+- **S5:**
+  - nas 20 plantas da calibração 2, nenhum cômodo que pede janela fica sem ela (eram 13 nas 16 da S08), e todas são retângulos;
+  - sala e quartos com janela possível em 2 fachadas: 29 de 56;
+  - nos protótipos, o U fica acima do comprido nos dois pedidos;
+  - a **hipótese dos cantos (DEC-0180) não se confirma**;
+- **S6:** a sonda de 2 lotes custa ~20 % de uma alternativa e, pelo limiar de 0,10, descartaria famílias que o orçamento completo mantém;
+- **custo:** uma família custa uma alternativa de hoje, e as 4 famílias somam o tempo de hoje: casa grande 259,5 s contra 257,2 s; 3 quartos 207,6 s contra 205,3 s.
+
+Consequências: as recomendações estão nas DEC-0183 a DEC-0186. O S1 e o S2 se repetem antes da E1, já com o M1.2 (design 12).
+Status: Proposta (o relatório aguarda a leitura do responsável).
+
+**DEC-0183 — Famílias de forma: malha 4 × 8 no comprido, L num canto do fundo e U com fundo ≤ largura**
+Data: 2026-12-06 · Sessão: S12 · Autor: Agente · Categoria: Algoritmo
+Contexto: S1, S2 e S3 (DEC-0182).
+Decisão proposta:
+- **comprido:** malha 4 × 8, a confirmar na repetição do S1 antes da E1;
+- **L:** silhueta com um recorte num dos dois cantos do fundo, escolhido pelo solver.
+  - O espelho cobre o outro canto só num lote simétrico; a 6.3 já o proíbe quando os lados têm contexto diferente.
+  - Essa variante não foi medida e entra na repetição do S2.
+  - Malha 6 × 6, que bastou nos dois pedidos; a 8 × 6 da 7.1 não foi medida.
+  - Os 2 recortes livres ficam só na reserva (7.2);
+- **U:** malha 8 × 8, com o recorte no meio do fundo e **fundo ≤ largura** (acréscimo à 7.1). O plano B, montar por alas, não é preciso para o U caber na E4;
+- **largo:** malha 6 × 6, como hoje.
+
+Consequências: a 7.1 do design só muda depois da aprovação.
+Status: Proposta.
+
+**DEC-0184 — Implantação em 100 mm com orçamento em lotes; sonda curta não adotada**
+Data: 2026-12-06 · Sessão: S12 · Autor: Agente · Categoria: Algoritmo
+Contexto: S4 e S6 (DEC-0182). Com prova do ótimo, a implantação não cabe em ~1 s por esquema na configuração reprodutível, que é contrato (mvp.md 22.5).
+Decisão proposta:
+- **E2:**
+  - implantação em 100 mm, como a 6.2, com orçamento em lotes e sem exigir prova. Neste cenário, a melhor solução aparece em até 3,5 s;
+  - a grade de 500 mm não serve para escolher esquemas;
+  - esquemas espelhados num lote simétrico se resolvem uma vez (6.8);
+  - o número de lotes é calibrado na E2, com L, U, o acesso de carro e mais áreas;
+- **6.7:** a sonda curta não entra. O custo é menor que uma alternativa, mas ela não prevê quais famílias o orçamento completo mantém.
+
+Status: Proposta.
+
+**DEC-0185 — Objetivos da E1 revistos pela E0: variedade e ventilação, meta de 3 famílias e janela pela face do recorte**
+Data: 2026-12-06 · Sessão: S12 · Autor: Agente · Categoria: Produto / Algoritmo
+Contexto: o design (13) diz que, se o S5 mostrar a janela resolvida, a E1 continua pela variedade e os objetivos dela são revistos com o responsável. O S5 mostrou isso (DEC-0182).
+Decisão proposta:
+- **E1 pela variedade e pela ventilação cruzada.** O critério "casa grande: 4 de 4 com janela" já é cumprido pelo gerador de hoje: fica como regressão, não como meta;
+- **meta de 3 famílias** na casa grande e nos 3 quartos, porque largo, comprido, L e U cabem com todas as janelas nos dois pedidos;
+- **janela pela face do recorte, no solver.** O gerador só aceita janela na borda da caixa. O L e o U precisam que a face voltada a um recorte de ≥ 1,50 m conte, como a nota já conta (`walls.window_sides`). O remendo dos protótipos (`void_windows`) é a referência;
+- **linha de base de `cross_ventilation`:** as tabelas por forma do relatório da E0;
+- **aviso de mínimo de ventilação** (a sala e ao menos um quarto com 2 fachadas): se entrar, só como informação nos lotes com casa encostada, porque no lote pequeno só 1 de 8 plantas o cumpre;
+- **compacidade:** o critério `form` da E1 deve deixar o recorte crescer quando ele for útil. Hoje, a compacidade empurra o recorte para o mínimo de 10 % da caixa.
+
+Consequências: o critério de pronto da E1 (design 12) só muda depois da aprovação.
+Status: Proposta.
+
+**DEC-0186 — Teto de resoluções da casa: 4 em vez de 8**
+Data: 2026-12-06 · Sessão: S12 · Autor: Agente · Categoria: Algoritmo
+Contexto:
+- o teto de 8 resoluções (6.8) estava marcado "[X, calibrar na E0]";
+- uma família custa uma alternativa de hoje, e as 4 famílias somam o tempo de hoje (DEC-0182);
+- o critério de pronto da E1 pede "tempo de cada pedido ≤ o da linha de base".
+
+Decisão proposta: teto de **4** resoluções, igual a K. Com 8, o pior caso dobra o tempo de hoje e quebra esse critério.
+Consequências:
+- uma família que falha consome uma resolução, e a rodada pode entregar menos de K plantas, com o motivo (DEC-0138);
+- nos dois pedidos da E0, nenhuma família falhou;
+- a E1 mede quantas falham nos 5 pedidos. Se o custo em plantas for alto, a alternativa é aceitar mais tempo, decisão do responsável.
+
+Status: Proposta (pergunta ao responsável).
+
+### Pendências abertas (S12) — atualização
+
+- **Responsável:**
+  - ler o relatório da E0 e decidir as DEC-0182 a DEC-0186, principalmente o teto de resoluções (DEC-0186) e os objetivos da E1 (DEC-0185);
+  - se quiser, conferir a folha `plantas.html` dos protótipos;
+  - onde entra a informação de ventilação no relatório (DEC-0180) continua aberta.
+- **Agente:**
+  - repetir o S1 e o S2 antes da E1, já com o M1.2, com a variante do L num dos dois cantos do fundo (DEC-0183);
+  - depois da aprovação, aplicar as recomendações ao design do M1.3 (7.1, 6.7, 6.8 e 12) e escrever o plano da E1.
+- As pendências anteriores da S12 continuam, menos a E0, que está feita.
+- **Estado:** a **E0 do M1.3 está concluída**.
+  - Os 6 spikes têm resultado, com dados brutos e scripts que se reproduzem.
+  - Nenhum spike passou de 30 min de máquina.
+  - Na revisão independente, o crítico e os importantes foram corrigidos.
+  - As recomendações são propostas e não mudam o design até a aprovação.
+  - Nada aqui bloqueia o M1.2, que é o próximo passo da ordem aprovada.
