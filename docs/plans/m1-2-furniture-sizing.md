@@ -1,8 +1,8 @@
 # M1.2 — Dimensionamento pelo mobiliário: plano de implementação
 
-Versão: 0.1 · Criado em: 2026-11-22 · Status: **aguarda a aprovação do design. Não executar antes.** As respostas às perguntas da seção 15 do design podem mudar as tarefas 2, 7 e 8.
+Versão: 0.2 · Criado em: 2026-11-22 · Atualizado em: 2026-12-06 · Status: **aprovado pelo responsável (2026-12-06), em execução**
 
-> **Para agentes:** sub-skill obrigatória: superpowers:subagent-driven-development (recomendada) ou superpowers:executing-plans, tarefa por tarefa. Os passos usam checkbox (`- [ ]`).
+> **Para agentes:** sub-skill obrigatória: superpowers:subagent-driven-development, tarefa por tarefa, com superpowers:test-driven-development em cada uma e a skill `karpathy-guidelines`. Os passos usam checkbox (`- [ ]`).
 
 **Objetivo:** o gerador só propõe cômodos em que o mobiliário mínimo do perfil escolhido cabe, e mostra os móveis no relatório e no DXF.
 
@@ -13,28 +13,46 @@ Versão: 0.1 · Criado em: 2026-11-22 · Status: **aguarda a aprovação do desi
 
 **Tecnologia:** Python 3.13, OR-Tools CP-SAT, pydantic, PyYAML e ezdxf, todas já no projeto.
 
-**Design:** [docs/design/m1-2-furniture-sizing.md](../design/m1-2-furniture-sizing.md). Cada tarefa cita a seção que implementa. Dados: [data/furniture.yaml](../../data/furniture.yaml), já promovidos e com teste (`tests/test_furniture_data.py`).
+**Design:** [docs/design/m1-2-furniture-sizing.md](../design/m1-2-furniture-sizing.md) (versão 0.2, aprovado). Cada tarefa cita a seção que implementa. Dados: [data/furniture.yaml](../../data/furniture.yaml), já promovidos e com teste (`tests/test_furniture_data.py`).
+
+## O que mudou da versão 0.1
+
+A 0.1 foi escrita antes da DEC-0139 e da calibração 2. Mudanças:
+
+| Origem | Mudança | Tarefas |
+|---|---|---|
+| DEC-0139, resposta 5 | quartos pela ordem da NBR (casal, duplo, solteiro), e não todos de casal | 2 |
+| DEC-0139, resposta 2 | o `room_types.yaml` **não muda**: nos cômodos com conjunto, o mínimo do catálogo sai do modelo e fica só como aviso | 7 |
+| DEC-0168 | a quebra de simetria só junta cômodos com o mesmo conjunto; a diversidade continua sem o mobiliário | 7 |
+| DEC-0169 | as paredes de porta do cômodo de entrada incluem a lateral da metade da frente | 6 |
+| DEC-0171 | o portão de tempo compara com o M1.1 fechado, medido na mesma rodada, pelo método da DEC-0149 | 7 |
+| decisão do agente | `target_below_furniture` só para alvo pedido; `warn` sem piso de mobiliário; `[]` com o piso do catálogo | 7 |
+| leitura do código | o teste das camas de solteiro no `mcmv` deixa de dizer "qualquer profundidade" (camas giradas cabem em 2,50 de largura com profundidade grande); o mínimo da escada vira um retângulo, usado pela checagem, pelo relatório e pela mensagem de "não coube" | 3, 5, 6, 8 |
+| pedido da S13 | duas tarefas fora do marco, no mesmo branch e em commits próprios | 11, 12 |
+
+As respostas 1, 3, 4, 6, 7 e 8 confirmam o que a 0.1 já previa.
 
 ## Restrições globais
 
 - Nenhuma dependência nova.
 - Medidas em **mm inteiros**. O oráculo trabalha em unidades de **10 mm**; a grade de alcance é de **50 mm**.
 - Mensagens ao usuário e documentos em português; nomes de arquivos, código e commits em inglês, com Conventional Commits (CLAUDE.md).
-- Teste antes do código (TDD). Testes que rodam o gerador inteiro levam `@pytest.mark.slow`; os do oráculo são rápidos.
+- Teste antes do código (TDD). Testes que rodam o gerador inteiro levam `@pytest.mark.slow`; os do oráculo e da escada são rápidos.
 - Nenhum valor numérico novo em `src/`: os números de mobiliário vêm de `data/furniture.yaml`. Constantes de calibração (voltas do laço, grade) ficam no topo do módulo, com comentário.
 - O oráculo é determinístico: `num_workers = 1`, semente fixa.
-- Cada tarefa fecha com `.venv/Scripts/python -m pytest -m "not slow" -q` e `pyright` sem erros.
-- Commits só depois do plano de commits mostrado ao responsável (CLAUDE.md). Nesta lista, "Commit" quer dizer **propor** o commit.
+- **Comandos no worktree** (o venv é o da `main`): `PYTHONPATH=src ../../PyGridPlan/.venv/Scripts/python -m pytest -m "not slow" -q` e `pyright --pythonpath ../../PyGridPlan/.venv/Scripts/python.exe`. Cada tarefa fecha com os dois sem falhas. Linha de base da suíte rápida: 211 passam, 3 `xfail` (gabarito).
+- Os testes existentes só mudam quando uma decisão aprovada muda o comportamento que eles fixam, e a tarefa diz qual.
+- Commits autorizados pelo responsável, um por tarefa, depois do plano de commits mostrado a ele.
 
 ## Pontos para a revisão
 
 Os cinco casos que o design implica e que nenhum teste principal cobre. Cada um tem teste na tarefa dona:
 
-1. **Valor personalizado absurdo** (folga negativa, dimensão zero, id inexistente): erro de validação em português, nunca um modelo inviável silencioso. Tarefa 1.
+1. **Valor personalizado absurdo** (folga negativa, dimensão zero, id inexistente): erro de validação em português, nunca um modelo inviável silencioso. Tarefas 1 e 2.
 2. **Lista explícita com id repetido** (`["criado_mudo", "criado_mudo"]`): duas unidades, não uma. Tarefa 2.
 3. **Programa sem quarto:** leitos = 0, a sala fica com o conjunto base (4 assentos), sem erro. Tarefa 2.
-4. **Alvo de área menor que o mínimo do mobiliário** (lavabo pedido com 1 m²): aviso `target_below_furniture`, e o gerador usa o mínimo. Tarefa 7.
-5. **Plano JSON antigo, sem `furniture`:** carrega e exporta igual a hoje. Tarefa 6.
+4. **Alvo pedido menor que o mínimo do mobiliário** (lavabo pedido com 1 m²): aviso `target_below_furniture`, e o gerador usa o mínimo. Tarefa 7.
+5. **Plano JSON antigo, sem `furniture`:** carrega e exporta igual a hoje. Tarefas 6, 8 e 9.
 
 ---
 
@@ -44,17 +62,17 @@ Os cinco casos que o design implica e que nenhum teste principal cobre. Cada um 
 
 **Interfaces:**
 - Produz:
-  - `FurnitureOverrides(clearances: dict[str, int], items: dict[str, ItemSize], room_min_width: dict[str, int])`, com `ItemSize(w: int > 0, d: int > 0)`, folgas `>= 0` e larguras `> 0`;
+  - `FurnitureOverrides(clearances: dict[str, int], items: dict[str, ItemSize], room_min_width: dict[str, int])`, com `ItemSize(w: int > 0, d: int > 0)`, folgas `>= 0` e larguras `> 0`, todos com padrão vazio;
   - `Request.furniture_profile: Literal["nbr", "mcmv", "ergonomico", "folgado"] = "ergonomico"`;
   - `Request.furniture_rule: Literal["enforce", "warn"] = "enforce"`;
   - `Request.furniture_overrides: FurnitureOverrides = FurnitureOverrides()`;
   - `RoomRequest.furniture: str | tuple[str, ...] | None = None`.
 
-- [ ] **Teste que falha:**
+- [ ] **Testes que falham:**
   - `test_request_furniture_defaults`: os padrões acima;
   - `test_room_furniture_accepts_set_id_list_or_empty`: `"quarto_duplo"`, `["cama_king", "criado_mudo"]` e `[]` passam;
   - `test_furniture_overrides_reject_non_positive_sizes`: `{"items": {"cama_casal": {"w": 0, "d": 1900}}}` e `{"clearances": {"lateral_cama": -1}}` levantam `ValidationError`.
-- [ ] **Rodar** `.venv/Scripts/python -m pytest tests/test_request.py -q`. Esperado: FALHA.
+- [ ] **Rodar** `tests/test_request.py`. Esperado: FALHA.
 - [ ] **Implementar** os modelos pydantic congelados, no padrão `_Frozen` do arquivo. A existência dos ids é checada na tarefa 2, que conhece os dados.
 - [ ] **Rodar de novo.** Esperado: PASSA; suíte rápida verde.
 - [ ] **Commit:** `feat: add furniture profile, rule and overrides to the request`.
@@ -64,11 +82,12 @@ Os cinco casos que o design implica e que nenhum teste principal cobre. Cada um 
 **Arquivos:** criar `src/pygridplan/model/furniture.py`; testar em `tests/test_furniture_model.py`.
 
 **Interfaces:**
-- Consome: `Request` e `RoomRequest` (tarefa 1); `load_sources`, `check_sourced` e `DATA_DIR` (`model/sources.py`).
+- Consome: `Request`, `RoomRequest` e `FurnitureOverrides` (tarefa 1); `load_sources`, `check_sourced` e `DATA_DIR` (`model/sources.py`).
 - Produz:
   - `ItemSpec(id, name, w, d, wall: bool, zones: dict[str, int], side_zone: int | None, nightstand: bool, short_side_on_wall: bool, sleeps: int, seats: int)`. As folgas já vêm resolvidas em mm; o lado `side` fica em `side_zone`, e uma folga ausente na cadeia de perfis não entra no dicionário;
-  - `RoomSpec(items: tuple[ItemSpec, ...], min_width: int | None, door_width: int, door_depth: int, circulation: int, free_zones: tuple[FreeZone, ...])`, hashável (chave do cache da tarefa 5), com `FreeZone(w: int, d: int)` e o círculo convertido no quadrado do diâmetro;
+  - `RoomSpec(items: tuple[ItemSpec, ...], min_width: int | None, door_width: int, door_depth: int, circulation: int, free_zones: tuple[FreeZone, ...])`, congelado e hashável (chave de cache da tarefa 5 e comparação da tarefa 7), com `FreeZone(w: int, d: int)` e o círculo convertido no quadrado do diâmetro;
   - `load_furniture(path=DATA_DIR / "furniture.yaml") -> FurnitureData`;
+  - `set_spec(set_id: str, profile: str, data: FurnitureData, overrides: FurnitureOverrides = FurnitureOverrides()) -> RoomSpec`: os itens base do conjunto, sem as regras do programa (usado pela CLI da tarefa 5);
   - `room_specs(request: Request, data: FurnitureData) -> dict[str, RoomSpec]`, só para os cômodos com conjunto ou com lista explícita não vazia;
   - `profile_label(request, data) -> str`, ex.: `"ergonômico · impor · 2 valores personalizados"`.
 
@@ -77,18 +96,21 @@ Os cinco casos que o design implica e que nenhum teste principal cobre. Cada um 
   - `test_missing_clearance_means_no_zone`: no `nbr`, o box não tem zona `front`;
   - `test_mcmv_profile_uses_its_own_sizes_and_free_zones`: cama de solteiro com `w == 900`; banheiro com `min_width == 1500` e um `FreeZone(1500, 1500)`; quarto com `FreeZone(1200, 1500)`; varanda sem módulo;
   - `test_door_zone_depth_uses_door_front_or_circulation`: `mcmv` 1200, `ergonomico` 600, `nbr` 500; `door_width == 800`;
-  - `test_overrides_replace_profile_values`: `lateral_cama: 700` e `guarda_roupa_casal: {w: 2100, d: 600}` aparecem no `RoomSpec` do quarto;
+  - `test_overrides_replace_profile_values`: `lateral_cama: 700` e `guarda_roupa_casal: {w: 2100, d: 600}` aparecem no `RoomSpec` do 1.º quarto;
   - `test_unknown_ids_raise_portuguese_error`: folga, item ou conjunto inexistente levanta `ValueError` com o id na mensagem;
-  - `test_explicit_list_counts_repeats` (revisão 2): `["criado_mudo", "criado_mudo", "cama_casal"]` dá 3 itens;
+  - `test_explicit_list_counts_repeats`: `["criado_mudo", "criado_mudo", "cama_casal"]` dá 3 itens;
   - `test_empty_list_skips_the_room`: `[]` tira o cômodo do resultado;
-  - `test_seats_follow_beds`: 3 quartos de casal (6 leitos) dão sofá de 3 + poltrona + sofá de 2; 2 quartos (4 leitos) dão o conjunto base;
-  - `test_program_without_bedrooms_keeps_base_living_set` (revisão 3);
+  - `test_bedrooms_follow_nbr_order`: 4 cômodos `quarto` sem `furniture` recebem os itens de `quarto_casal`, `quarto_duplo`, `quarto_solteiro` e `quarto_solteiro`, nessa ordem; um cômodo `quarto_solteiro` no meio deles não muda a contagem;
+  - `test_explicit_set_overrides_bedroom_order`: com `"furniture": "quarto_duplo"` no 1.º quarto, ele é duplo e o 2.º continua duplo (a posição conta todos os `quarto`);
+  - `test_seats_follow_beds`: 3 quartos (casal 2 + duplo 2 + solteiro 1 = 5 leitos) dão sofá de 3 + poltrona + sofá de 2; 2 quartos (4 leitos) dão o conjunto base;
+  - `test_program_without_bedrooms_keeps_base_living_set`;
   - `test_dining_table_goes_to_living_room_without_dining_room`: a mesa de 4 está na sala sem `sala_jantar`/`copa` e não está quando há um dos dois;
   - `test_types_without_set_are_not_checked`: escritório sem lista não aparece; com `["mesa_4"]`, aparece.
-- [ ] **Rodar** `.venv/Scripts/python -m pytest tests/test_furniture_model.py -q`. Esperado: FALHA.
+- [ ] **Rodar** `tests/test_furniture_model.py`. Esperado: FALHA.
 - [ ] **Implementar.**
   - `load_furniture` valida com pydantic e chama `check_sourced` em cada medida.
   - O fallback segue `profiles.<p>.fallback`.
+  - Quartos: os cômodos `quarto`, na ordem do pedido, levam `quarto_casal`, `quarto_duplo` e, do 3.º em diante, `quarto_solteiro`, salvo `furniture` explícito (design 6, regra 4). A ordem fica numa constante do módulo, com comentário.
   - Os assentos seguem a ordem do design 6.1: sofá de 3 + poltrona, depois sofá de 2, depois poltronas.
   - Os leitos somam `sleeps` dos conjuntos **resolvidos** de todos os cômodos, inclusive das listas explícitas.
   - O `paired_side` vira `side_zone = max(lateral, entre_camas)` quando o conjunto tem 2 ou mais camas de solteiro.
@@ -100,20 +122,21 @@ Os cinco casos que o design implica e que nenhum teste principal cobre. Cada um 
 **Arquivos:** criar `src/pygridplan/validation/furniture.py`; testar em `tests/test_fits.py`.
 
 **Interfaces:**
-- Consome: `RoomSpec` e `ItemSpec` (tarefa 2); `Rect` (`model/plan.py`).
+- Consome: `RoomSpec`, `ItemSpec` e `set_spec` (tarefa 2); `Rect` (`model/plan.py`).
 - Produz:
   - `Placed(item: str, body: Rect, rotation: int, zones: tuple[Rect, ...])`, em coordenadas locais do cômodo, origem no canto inferior esquerdo;
-  - `fits(spec: RoomSpec, width: int, depth: int, door_walls: Sequence[Segment] | None = None) -> tuple[Placed, ...] | None`, onde `Segment = tuple[str, int, int]` é (lado `"left" | "right" | "bottom" | "top"`, início, fim) em mm locais; `None` libera qualquer parede;
+  - `Segment = tuple[str, int, int]`: (lado `"left" | "right" | "bottom" | "top"`, início, fim) em mm locais;
+  - `fits(spec: RoomSpec, width: int, depth: int, door_walls: Sequence[Segment] | None = None) -> tuple[Placed, ...] | None`; `None` em `door_walls` libera qualquer parede;
   - `arrangement_errors(spec, width, depth, placed) -> list[str]`, conferência independente das regras, sem CP-SAT.
 
 - [ ] **Testes que falham** (casos do design 5, conferidos à mão):
   - `test_double_bedroom_nbr_fits_240_by_290`;
   - `test_double_bedroom_nbr_does_not_fit_240_by_280`;
-  - `test_double_bedroom_nbr_needs_240_width`: 2300 × 3500 dá `None`;
+  - `test_double_bedroom_nbr_needs_240_width`: 2300 × 3500 dá `None` (cama com a cabeceira em qualquer parede pede 2400 numa direção);
   - `test_arrangement_respects_rules`: para cada caso que cabe, `arrangement_errors(...) == []`;
   - `test_nightstand_may_sit_in_bed_side_zone`: casal `nbr` em 2400 × 2900 cabe **só** com essa regra: com `nightstand=False`, dá `None`;
   - `test_table_short_side_may_touch_wall`: `RoomSpec` só com `mesa_4` no `nbr` cabe em 1950 × 2300 (1200 + 750 por 800 + 2 × 750); com `short_side_on_wall=False`, dá `None` (precisaria de 2700);
-  - `test_twin_beds_mcmv_width_at_least_260`: `quarto_duplo` no `mcmv` dá `None` com largura 2500, qualquer profundidade;
+  - `test_twin_beds_mcmv_side_by_side`: `quarto_duplo` no `mcmv` cabe em 2600 × 3600 (0,90 + 0,80 + 0,90, a conta da D2) e não cabe em 2500 × 3000. Se o oráculo discordar de um dos dois, refazer a conta à mão e relatar antes de mudar o teste;
   - `test_free_zone_blocks_bodies_not_zones`: no banheiro `mcmv`, o quadrado de 1500 não cruza corpo nenhum;
   - `test_door_zone_restricted_to_given_walls`: com `door_walls=[("left", 0, 900)]`, a zona da porta fica nesse trecho; com um trecho de 700 mm, dá `None`;
   - `test_fits_is_deterministic`: duas chamadas devolvem o mesmo arranjo.
@@ -139,13 +162,13 @@ Os cinco casos que o design implica e que nenhum teste principal cobre. Cada um 
 
 - [ ] **Testes que falham:**
   - `test_reachable_false_when_body_splits_room`: um corpo de parede a parede separa uma zona da porta;
-  - `test_reachable_respects_circulation_width`: uma passagem de 450 mm falha com `circulation=500` e passa com 400;
+  - `test_reachable_respects_circulation_width`: uma passagem de 450 mm falha com `circulation=500`; uma de 500 mm passa com `circulation=500`; a de 450 passa com `circulation=400`;
   - `test_fits_rejects_layout_without_reach`: um conjunto montado para que o único arranjo sem sobreposição deixe uma zona isolada dá `None`;
   - `test_round_limit_returns_none`: com `MAX_REACH_ROUNDS` reduzido a 0 por monkeypatch e um caso que precisa de corte, dá `None`.
 - [ ] **Rodar.** Esperado: FALHA.
 - [ ] **Implementar.**
   - Rasterizar em 50 mm.
-  - Erodir o espaço livre por `circulation // 2` e fazer o flood fill a partir da zona da porta. Toda zona de uso precisa tocar uma célula alcançada.
+  - Erodir o espaço livre por meia `circulation` e fazer o flood fill a partir da zona da porta. Toda zona de uso precisa tocar uma célula alcançada. Uma passagem com exatamente `circulation` de largura passa.
   - Laço: resolver → conferir → somar um corte. O corte é a cláusula que proíbe a combinação atual dos booleanos de giro, de lado e de separação; ele proíbe a configuração, não as coordenadas.
 - [ ] **Rodar de novo.** Esperado: PASSA, incluindo os testes da tarefa 3.
 - [ ] **Commit:** `feat: require reachable use zones in the fit oracle`.
@@ -155,26 +178,28 @@ Os cinco casos que o design implica e que nenhum teste principal cobre. Cada um 
 **Arquivos:**
 - modificar `src/pygridplan/validation/furniture.py` e `src/pygridplan/__main__.py`;
 - testar em `tests/test_staircase.py`;
-- relatório em `docs/plans/m1-2-furniture-sizing.md`, seção "Medições".
+- relatório na seção "Medições" deste plano.
 
 **Interfaces:**
-- Consome: `fits` e `RoomSpec`.
+- Consome: `fits`, `RoomSpec`, `set_spec`, `room_specs` e `load_furniture`.
 - Produz:
-  - `Staircase(min_depth: dict[int, int])`, de largura útil (mm) para a menor profundidade útil (mm), na grade `100k − wall_ext`;
+  - `Staircase(min_depth: dict[int, int])`, de largura útil (mm) para a menor profundidade útil (mm), na grade `grid·k − wall_ext`;
   - `staircase(spec: RoomSpec, grid: int, wall_ext: int, max_side: int) -> Staircase`, com `@lru_cache`;
-  - propriedades `Staircase.min_side` e `Staircase.min_area_mm2`;
-  - CLI `python -m pygridplan furniture-minimums [--profile P]`, que imprime `tipo  conjunto  largura mín.  área mín.`.
+  - propriedades `Staircase.min_side` (mm) e `Staircase.min_rect` (`(w, d)` em mm, o de menor área, com `w ≤ d`; empate: o menor `w`), as duas `None` quando a escada é vazia;
+  - `furniture_minimums(specs: Mapping[str, RoomSpec], wall_ext: int, max_side: int, grid: int = 100) -> dict[str, tuple[int, int]]`: o `min_rect` de cada cômodo com escada não vazia, para a checagem, o relatório e as mensagens;
+  - CLI `python -m pygridplan furniture-minimums [--profile P]`, que imprime uma linha por conjunto de `room_sets`: `tipo  conjunto  largura mín.  área mín.`, com `set_spec` e `max_side` de 8000 mm.
 
 - [ ] **Testes que falham:**
   - `test_staircase_is_monotone_and_symmetric`;
   - `test_staircase_matches_exhaustive_search`: num conjunto de 2 itens, compara com `fits` em toda a grade de 1,0 a 3,0 m;
-  - `test_override_grows_double_bedroom`: com `lateral_cama: 900`, o casal `nbr` tem `min_area_mm2` estritamente maior e `min_side` maior ou igual ao da escada sem personalização. Só monotonia: com a cabeceira na parede longa, o menor lado é cama + pé, e não 0,90 + 1,40 + 0,90;
+  - `test_override_grows_double_bedroom`: com `lateral_cama: 900`, o casal `nbr` tem área do `min_rect` estritamente maior e `min_side` maior ou igual ao da escada sem personalização. Só monotonia: com a cabeceira na parede longa, o menor lado é cama + pé, e não 0,90 + 1,40 + 0,90;
+  - `test_nbr_bathroom_is_narrower_than_mcmv`: o `min_side` do `banheiro` no `nbr` é menor que no `mcmv`, que é pelo menos 1500;
   - `test_cli_furniture_minimums_lists_types`: a saída tem `quarto`, `banheiro` e `cozinha`, com números positivos.
 - [ ] **Rodar.** Esperado: FALHA.
 - [ ] **Implementar** a varredura em escada (design 7.3), só na metade largura ≤ profundidade, espelhando o resto.
 - [ ] **Rodar de novo.** Esperado: PASSA.
-- [ ] **Medir** com um script no scratchpad os 9 conjuntos padrão × 4 perfis: tempo por escada, nº de chamadas a `fits` e voltas do laço de alcance. Registrar a tabela na seção "Medições" deste plano.
-  - **Portão:** se alguma escada passar de 2 s, parar e aplicar a saída da tabela 7.6 do design (grade de 20 mm ou cache em disco) antes da tarefa 7.
+- [ ] **Medir** com um script no scratchpad os 10 conjuntos × 4 perfis: tempo por escada, nº de chamadas a `fits` e voltas do laço de alcance. Registrar a tabela em "Medições".
+  - **Portão:** se alguma escada passar de 2 s, ou o pré-cálculo de um pedido da bancada passar de 5 s, parar e aplicar a saída da tabela 7.6 do design (grade de 20 mm ou cache em disco) antes da tarefa 7.
 - [ ] **Commit:** `feat: derive minimum room sizes from furniture (staircase and CLI)`.
 
 ### Tarefa 6: Arranjo no `Plan` e checagem exata (design 7.4, 8.1)
@@ -184,75 +209,80 @@ Os cinco casos que o design implica e que nenhum teste principal cobre. Cada um 
 - testar em `tests/test_plan.py` e `tests/test_fits.py`.
 
 **Interfaces:**
-- Consome: `fits` (tarefas 3 e 4); `useful_bounds` (`model/walls.py`); `passages` (`validation/access.py`).
+- Consome: `fits` (tarefas 3 e 4); `furniture_minimums` (tarefa 5); `useful_bounds` (`model/walls.py`); `passages` e `entrances` (`validation/access.py`).
 - Produz:
   - `PlacedItem(room_id: str, item: str, rect: Rect, rotation: Literal[0, 90, 180, 270], zones: tuple[Rect, ...] = ())`, em mm absolutos;
   - `Plan.furniture: tuple[PlacedItem, ...] = ()`;
-  - `door_walls(plan, room_id, catalog) -> list[Segment]`;
-  - `check_furniture(plan, specs: dict[str, RoomSpec], catalog) -> tuple[Plan, list[Issue]]`, que devolve o plano com `furniture` preenchido e um `Issue(code="furniture_no_fit", ...)` por cômodo que não cabe, com `recommended` e `actual` em mm.
+  - `door_walls(plan, room_id, catalog, defaults) -> list[Segment]`;
+  - `check_furniture(plan, specs: Mapping[str, RoomSpec], catalog, defaults, minimums: Mapping[str, tuple[int, int]]) -> tuple[Plan, list[Issue]]`: devolve o plano com `furniture` preenchido e um `Issue(code="furniture_no_fit", room_ids=(id,), recommended=área mínima em m², actual=área útil em m²)` por cômodo que não cabe. A mensagem diz o mínimo e o atual: "q1: o mobiliário não cabe em 2,50 × 3,20 m úteis (mínimo 2,40 × 2,90 m)".
 
 - [ ] **Testes que falham:**
-  - `test_old_plan_json_without_furniture_loads` (revisão 5): `tests/fixtures/plans/basic-house.json` carrega com `furniture == ()`;
+  - `test_old_plan_json_without_furniture_loads`: `tests/fixtures/plans/basic-house.json` carrega com `furniture == ()`;
   - `test_door_walls_follow_access_rules`: o quarto recebe só os trechos compartilhados com a circulação (≥ 900 mm), e não a parede com outro quarto;
+  - `test_door_walls_include_side_entrance`: numa planta à mão com a sala encostada no recuo lateral livre e na metade da frente (DEC-0169), a sala recebe o trecho dessa lateral, além da frente;
   - `test_check_furniture_fills_plan`: numa planta à mão com quarto de 2,60 × 3,10 útil, os itens ficam dentro de `useful_bounds`;
   - `test_check_furniture_reports_no_fit_with_sizes`: um quarto de 2,20 m dá `furniture_no_fit`, com o mínimo na mensagem.
 - [ ] **Rodar.** Esperado: FALHA.
-- [ ] **Implementar.** `door_walls` reaproveita a regra de vizinhança do `check_access` (atravessável, ou `suite_access` para privativo) e soma os trechos de fachada do cômodo de entrada.
+- [ ] **Implementar.** `door_walls` reaproveita a regra de vizinhança do `check_access` (atravessável, ou `suite_access` para privativo) e, num atravessável, soma os lados de `entrances(room, plan, defaults)` como trechos de parede externa. Os trechos são recortados ao retângulo útil e convertidos para coordenadas locais.
 - [ ] **Rodar de novo.** Esperado: PASSA.
 - [ ] **Commit:** `feat: store furniture arrangement in the plan and check it exactly`.
 
-### Tarefa 7: Gerador: restrição, checagem e mensagens (design 7.3–7.5)
+### Tarefa 7: Gerador: restrição, checagem e mensagens (design 7.3–7.6)
 
 **Arquivos:**
-- modificar `src/pygridplan/generators/cpsat.py`, `src/pygridplan/__main__.py` e `data/room_types.yaml` (só se a pergunta 2 for aprovada; versão 0.4);
-- testar em `tests/test_cpsat.py` e `tests/test_generate.py`.
+- modificar `src/pygridplan/generators/cpsat.py` e `src/pygridplan/scoring/diversity.py`;
+- testar em `tests/test_cpsat.py`, `tests/test_generate.py` e `tests/test_diversity.py`;
+- `data/room_types.yaml` **não muda** (DEC-0139, resposta 2).
 
 **Interfaces:**
-- Consome:
-  - `room_specs` e `load_furniture` (tarefa 2);
-  - `staircase` (tarefa 5);
-  - `check_furniture` (tarefa 6).
+- Consome: `room_specs` e `load_furniture` (tarefa 2); `staircase`, `Staircase` e `furniture_minimums` (tarefa 5); `check_furniture` (tarefa 6).
 - Produz:
-  - `generate_alternatives(..., furniture: FurnitureData | None = None)`, que carrega o padrão quando `None`;
+  - `generate_alternatives(..., furniture: FurnitureData | None = None)` e `solve_layout(..., furniture: FurnitureData | None = None)`, que carregam o padrão quando `None`;
+  - `room_floor(kind: RoomType, furnished: bool, stair: Staircase | None) -> tuple[int, int]`: (lado útil mínimo em mm, área útil mínima em mm²) que o modelo exige do cômodo, antes do lado mínimo universal;
+  - `interchangeable(request, specs: Mapping[str, RoomSpec] | None = None)`: com `specs`, só junta cômodos com o mesmo `RoomSpec` (ou os dois sem);
   - `Alternative.plan.furniture` preenchido;
   - avisos `furniture_no_fit` (modo `warn`) e `target_below_furniture`.
 
+**Regras** (design 7.3 a 7.5):
+1. **Piso** (`room_floor`): cômodo com conjunto em `enforce` → o `min_side` e a área do `min_rect` da escada; com conjunto em `warn` → `(0, 0)`; sem conjunto (tipo sem conjunto ou `[]`) → `min_width_mm` e `min_area_m2` do catálogo, como hoje. O aviso do catálogo (`check_recommendations`) não muda.
+2. **No modelo** (`_phase`), por cômodo com escada em `enforce`: `hk >= hmin[wk]` via `m.add_element`, com valor acima do domínio nas larguras inviáveis; `smallest` vem da escada. A escada é calculada uma vez por pedido, com `max_side = max(site.width_mm, site.depth_mm)`, e passa para `_phase` pronta. Vale em todas as tentativas de janela e de forma e no encosto automático, porque `wk` e `hk` são os mesmos.
+3. **Simetria:** a ordem fixa de `_phase` usa `interchangeable(request, specs)`. A diversidade de `generate_alternatives` (padrões proibidos, espelho) continua com `interchangeable(request)` [X, design 7.3].
+4. **Escada vazia** até o lote, ou só fora da proporção 2,5, em `enforce`: `GenerationError` antes de resolver, com o id do cômodo e os nomes dos itens; no 2º caso, a mensagem diz que só caberia mais alongado que 2,5 : 1. Em `warn`, o cômodo segue sem piso e recebe `furniture_no_fit`.
+5. **Checagem exata** logo depois de `check_access`: em `enforce`, falha = `continue`, como hoje; em `warn`, falha = aviso. O arranjo vai para o plano da alternativa.
+6. **`target_below_furniture`** só quando `target_area_m2` foi pedido e é menor que a área do `min_rect`.
+7. **`_no_fit_message`:** a área do `min_rect` nos cômodos com conjunto; o mínimo do catálogo nos demais.
+
 - [ ] **Testes que falham:**
   - rápidos:
-    - `test_empty_staircase_raises_named_error`: `cama_king` + guarda-roupa de 4000 mm num lote de 6 m levanta `GenerationError` com o id do cômodo;
-    - `test_target_below_furniture_warns` (revisão 4): um lavabo com alvo de 1 m² dá o aviso, e o retângulo resolvido tem área ≥ a mínima da escada;
+    - `test_room_floor_rule`: `banheiro` com conjunto e escada em `enforce` dá os valores da escada, e não 1500; com conjunto em `warn`, `(0, 0)`; `quarto` sem conjunto (`[]`), `(2400, 7_600_000)`;
+    - `test_interchangeable_requires_same_furniture` (`test_diversity.py`): no `small-lot`, `quarto1` e `quarto2` saem do grupo com os conjuntos (casal e duplo) e ficam juntos sem eles; dois quartos com o mesmo conjunto explícito ficam juntos;
+    - `test_empty_staircase_raises_named_error`: `["cama_king", "guarda_roupa_casal"]` com o guarda-roupa personalizado em 7000 × 500 mm, num lote de 6 × 6 m, levanta `GenerationError` com o id do cômodo;
   - lentos:
+    - `test_target_below_furniture_warns`: num pedido pequeno, um lavabo pedido com 1 m² dá o aviso, e o retângulo útil dele comporta o `min_rect`; um lavabo sem alvo não dá o aviso;
     - `test_benchmark_rooms_hold_their_furniture`: nos 5 pedidos, `ergonomico`, todo cômodo com conjunto tem itens em `plan.furniture` e nenhum `furniture_no_fit`;
-    - `test_nbr_allows_narrower_bathroom_than_mcmv`: o menor lado útil do banheiro em `one-bedroom` é menor com `nbr` que com `mcmv`;
-    - `test_warn_rule_never_rejects_for_furniture`.
+    - `test_mcmv_bathroom_holds_the_turning_square`: no `one-bedroom` com `mcmv`, o banheiro tem lado útil ≥ 1500 e os itens dele no plano;
+    - `test_warn_rule_keeps_plans_and_warns`: no `one-bedroom` com `warn` e o quarto pedido com 6 m² e `["cama_king", "guarda_roupa_casal", "guarda_roupa_casal"]`, sai planta, com `furniture_no_fit` no quarto.
+  - **Teste existente que muda:** `test_cpsat.py::test_respects_minimums` passa a exigir o aviso do catálogo só nos cômodos sem conjunto, e, nos com conjunto, lado útil ≥ o `min_side` da escada (DEC-0139, resposta 2).
 - [ ] **Rodar.** Esperado: FALHA.
-- [ ] **Implementar.**
-  - Em `_phase`, por cômodo com escada:
-    - `min_side` vem de `Staircase.min_side`;
-    - `smallest` vem de `min_area_mm2`;
-    - `hk >= hmin[wk]` via `m.add_element(wk - min_side_k, table, hmin)`, com o valor acima do domínio nas larguras inviáveis.
-  - Em `generate_alternatives`:
-    - `check_furniture` logo depois de `check_access`;
-    - no modo `enforce`, falha = `continue`, como hoje;
-    - no modo `warn`, falha = aviso.
-  - `_no_fit_message` soma as áreas mínimas derivadas.
-- [ ] **Rodar de novo.** Esperado: PASSA.
-  - **Medir** as 4 alternativas nos 5 pedidos (tempo e rejeições) e registrar em "Medições".
-  - **Portão** da tabela 7.6: ≤ +20 % de tempo e ≤ 1 rejeição em 4.
+- [ ] **Implementar** as regras 1 a 7.
+- [ ] **Rodar de novo** a suíte rápida e os lentos de `test_cpsat.py`, `test_generate.py`, `test_diversity.py`, `test_orientation.py` e `test_owner_rankings.py`. Esperado: PASSA. Um teste lento antigo que falhe passa por superpowers:systematic-debugging antes de qualquer mudança, e a mudança, se houver, é relatada com o motivo.
+- [ ] **Medir** as 4 alternativas nos 5 pedidos (tempo e rejeições da checagem exata) e registrar em "Medições".
+  - **Método da DEC-0149:** o lançador de `docs/research/notes/Bancada do gerador/raw-data/` (prioridade alta, carga antes de cada execução, nenhum outro Python), alternando a `main` (`e27c3b8`) e o branch na mesma rodada. Antes, perguntar à `pygridplan-3b` se outra conversa usa o solver. Dados brutos em `raw-data/m1-2/` (DEC-0141).
+  - **Portão** da tabela 7.6: ≤ +20 % de tempo total e ≤ 1 rejeição em 4 por pedido. Se passar, parar e relatar antes da tarefa 8.
 - [ ] **Commit:** `feat: generate only rooms that hold their minimum furniture`.
 
 ### Tarefa 8: Relatório HTML e SVG (design 8.2)
 
-**Arquivos:** modificar `src/pygridplan/export/svg.py` e `src/pygridplan/export/report.py`; testar em `tests/test_report.py`.
+**Arquivos:** modificar `src/pygridplan/export/svg.py`, `src/pygridplan/export/report.py` e `src/pygridplan/__main__.py`; testar em `tests/test_report.py`.
 
 **Interfaces:**
-- Consome: `Plan.furniture`, `profile_label` (tarefa 2) e os avisos da tarefa 7.
-- Produz: `write_report(alternatives, catalog, path, furniture_label: str = "")`.
+- Consome: `Plan.furniture`, `profile_label` (tarefa 2), `furniture_minimums` (tarefa 5) e os avisos da tarefa 7.
+- Produz: `write_report(alternatives, catalog, path, furniture_label: str = "", minimums: Mapping[str, tuple[int, int]] = {})`. A CLI `generate` passa o rótulo e os mínimos.
 
 - [ ] **Testes que falham:**
-  - `test_report_shows_profile_and_furniture_table`: o HTML tem `Perfil de mobiliário:` e uma linha `cabe` por cômodo com itens;
+  - `test_report_shows_profile_and_furniture_table`: o HTML tem `Perfil de mobiliário:` e uma linha por cômodo de `minimums`, com `cabe` quando o cômodo tem itens no plano e `não cabe` quando tem `furniture_no_fit`, o mínimo e as medidas úteis;
   - `test_svg_draws_furniture_with_titles`: um `<rect>` por `PlacedItem`, com `<title>` igual ao nome do item; zonas com `stroke-dasharray`;
-  - `test_report_without_furniture_is_unchanged`: um plano sem móveis não ganha a seção.
+  - `test_report_without_furniture_is_unchanged`: um plano sem móveis e sem `minimums` não ganha a seção.
 - [ ] **Rodar.** Esperado: FALHA.
 - [ ] **Implementar** seguindo o estilo de cores e fontes de `STYLE` e `CATEGORY_STYLE`; nada de JavaScript.
 - [ ] **Rodar de novo.** Esperado: PASSA.
@@ -278,15 +308,35 @@ Os cinco casos que o design implica e que nenhum teste principal cobre. Cada um 
 ### Tarefa 10: Fechamento do marco
 
 **Arquivos:**
-- modificar `README.md`, `data/README.md`, `docs/design/mvp.md` (seção 20.2: só a referência às decisões aprovadas) e `DECISOES.md`;
-- gerar `out/m1-2/<pedido>/` (fora do git).
+- modificar `README.md`, `data/README.md`, `docs/design/mvp.md` (seção 20.2: só a referência às decisões aprovadas), este plano e o design (status) e `DECISOES.md`;
+- gerar `out/m1-2/<perfil>/<pedido>/` (fora do git).
 
-- [ ] **Suíte completa:** `.venv/Scripts/python -m pytest -q` e `pyright`. Esperado: 0 falhas, 0 erros.
+- [ ] **Suíte completa** e `pyright`. Esperado: 0 falhas, 0 erros.
 - [ ] **Gerar** os 5 pedidos nos perfis `ergonomico` e `nbr` em `out/m1-2/` e montar a tabela de notas, áreas, tempos e rejeições em "Medições".
 - [ ] **Revisão final independente** (superpowers:requesting-code-review) e correção dos achados críticos e importantes.
-- [ ] **Conferência visual** pelo responsável (`out/m1-2/*/report.html`).
-- [ ] **Documentação e registro.** Atualizar README e `data/README.md` (o validador "cabe?" deixa de ser "M8" e passa a ser o M1.2) e registrar no DECISOES.md.
+- [ ] **Conferência visual** do relatório e do DXF pelo responsável (`out/m1-2/*/*/report.html` e um `alt-1.dxf`).
+- [ ] **Documentação e registro.** README e `data/README.md` (o validador "cabe?" deixa de ser "M8" e passa a ser o M1.2). O DECISOES.md e o README só na hora do commit, depois de perguntar à `pygridplan-3b` a ponta da fila; ela passa também as decisões aprovadas para registrar junto.
 - [ ] **Commit:** `docs: record M1.2 results, measurements and decisions`.
+
+## Fora do marco, no mesmo branch
+
+Commits próprios, antes da tarefa 1.
+
+### Tarefa 11: Pendência da DEC-0177 em `src/`
+
+**Arquivos:** modificar `src/pygridplan/validation/site.py`, `src/pygridplan/model/catalog.py` e `src/pygridplan/model/request.py` (só comentário); testar em `tests/test_site.py`.
+
+- [ ] **Teste que falha:** `test_permeability_warning_cites_the_curitiba_decree`: a mensagem do aviso `permeability` cita "Decreto 1733/2020" e não cita "15.511".
+- [ ] **Implementar:** a mensagem passa a "referência municipal de Curitiba, Decreto 1733/2020, art. 5º, II; confira a lei do seu município", como `site_defaults.yaml`. O comentário de `window_need` em `catalog.py` e o de `window_rule` em `request.py` deixam de dizer "fonte federal": a janela obrigatória é decisão de projeto apoiada no MCMV, cuja redação sugere edifício (DEC-0163, DEC-0176, pergunta 11), como o comentário de `room_types.yaml`.
+- [ ] **Rodar** a suíte rápida e o `pyright`. Esperado: PASSA.
+- [ ] **Commit:** `fix: cite the Curitiba decree in the permeability warning`.
+
+### Tarefa 12: Caminhos relativos no `err.log` da E0
+
+**Arquivo:** `docs/research/notes/Spikes do M1.3/raw-data/err.log`.
+
+- [ ] Trocar os prefixos absolutos da máquina do responsável (o worktree `docs-m1-3-e0-spikes` e a `main`) por caminhos relativos à raiz do repositório, sem mudar mais nada: separadores, quebras de linha (CRLF) e o resto do texto ficam iguais. Conferir com `git diff --stat` e um `diff` byte a byte em que só os prefixos mudam.
+- [ ] **Commit:** `docs: make paths in the E0 spike error log relative`.
 
 ## Medições
 
