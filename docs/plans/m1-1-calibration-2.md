@@ -1,6 +1,6 @@
 # M1.1 — Calibração 2: plano
 
-Versão: 1.1 · Criado em: 2026-11-24 · Atualizado em: 2026-11-25 · Status: **executado** (aprovado pelo responsável em 2026-11-24, opção A do gabarito e todas as recomendações da seção 1); resultado na seção 8; o M1.1 aguarda a conferência visual
+Versão: 1.2 · Criado em: 2026-11-24 · Atualizado em: 2026-12-06 · Status: **executado e aprovado** (plano aprovado pelo responsável em 2026-11-24, opção A do gabarito e todas as recomendações da seção 1; resultado na seção 8; conferência visual aprovada na S12, seção 9). **M1.1 concluído**
 
 > **Para agentes:** SUB-SKILL OBRIGATÓRIA: `superpowers:subagent-driven-development` ou `superpowers:executing-plans`, tarefa por tarefa, com `superpowers:test-driven-development` e `karpathy-guidelines` (CLAUDE.md).
 
@@ -252,3 +252,19 @@ Todos estão no DECISOES.md (S11):
 - a busca tem quebra de simetria, termos em degraus na fase 1 e 9 lotes;
 - a parede voltada para um recorte estreito não aceita janela (achado da revisão);
 - o peso da área passou de 2 para 3 (DEC-0172).
+
+## 9. Conferência visual e fechamento (S12)
+
+O responsável conferiu as 20 plantas de `out/calibration-2/` e aprovou os 5 pedidos:
+
+| Pedido | Leitura do responsável |
+|---|---|
+| Programa básico | tudo melhor |
+| Casa grande | valem a pena: numa casa grande, num terreno grande, não faz sentido espremer cômodos sem parede externa |
+| 1 quarto | ok |
+| Lote pequeno | todas boas; uma entrada pela sala, por baixo, e três pela lateral |
+| 3 quartos | todas boas, com notas condizentes |
+
+Com isso, ficam aceitas as decisões que aguardavam a conferência: a gradação da entrada lateral e a interpretação da alt-2 do lote pequeno (DEC-0169), a busca com 9 lotes, `DEFAULT_BATCHES = 9` (DEC-0171), e o peso 3 da área (DEC-0172). A área do lote pequeno (0,710, abaixo do critério de parada da seção 7) fica aceita, pela leitura do agente: a alt-4, com sala de 7,7 m², está entre as que o responsável chamou de boas, e ele disse que o tamanho de um cômodo é preferência de quem usa o programa. Os dados para essa preferência são o objeto da trilha D5, proposta na S12 (DECISOES.md).
+
+**Estado:** M1.1 **concluído**. Tarefas feitas, suíte completa e `pyright` sem falhas na S11, revisão independente com os importantes resolvidos, conferência visual aprovada. Os menores da revisão da S11 seguem listados no DECISOES.md e não bloqueiam o M1.2 nem a E0 do M1.3.

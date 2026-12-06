@@ -1,6 +1,6 @@
 # PyGridPlan — Documento de design do MVP
 
-Versão: 1.9 · Criado em: 2026-11-11 · Atualizado em: 2026-11-25 · Status: **conteúdo aprovado até a seção 22 (DEC-0144, com a 22.2 revista pela DEC-0146); seção 24 (calibração 2) com plano aprovado, à espera da nova conferência visual; os designs do M1.2 (Proposta) e do M1.3 (aprovado) estão em documentos próprios**
+Versão: 1.10 · Criado em: 2026-11-11 · Atualizado em: 2026-12-06 · Status: **conteúdo aprovado até a seção 22 (DEC-0144, com a 22.2 revista pela DEC-0146); seção 24 (calibração 2) aprovada na conferência visual da S12, que fecha o M1.1; 20.1 e 22.2 com as correções da trilha D4 (S12); os designs do M1.2 (Proposta) e do M1.3 (aprovado) estão em documentos próprios**
 Fonte: decisões DEC-0001 a DEC-0061 do [DECISOES.md](../../DECISOES.md). O histórico de versões deste arquivo está no git. Cada item abaixo cita a decisão de origem. O que não vem de decisão do responsável está marcado como **[decisão do Agente]** ou **[a cargo do construtor]**.
 
 ---
@@ -356,13 +356,15 @@ Contexto: as 4 plantas do M1 são válidas, mas têm silhueta recortada, vãos i
 5. **Lote pequeno: encostar na divisa.** Sem `attached_sides` no pedido, se o programa não couber com os afastamentos laterais e de fundo, o gerador tenta de novo permitindo encostar: uma lateral, depois as duas, depois o fundo. A escolha aparece como **aviso**. Lado a menos de 1,5 m da divisa fica marcado **"sem janela"** (Código Civil, art. 1.301), regra que o M4 vai aplicar às aberturas. Com interface (M2), isso vira a pergunta de implantação da seção 6.2.
 6. **Muro.** Todo o perímetro do lote recebe muro (frente, fundos e laterais), por dentro da divisa, com espessura padrão de 150 mm **[decisão do Agente; valor a confirmar numa trilha de dados]**. Layer DXF novo: `A-MURO`. O portão entra com as aberturas (M4).
 7. **Áreas externas e cores.** Toda área do lote vira uma de **4 categorias**, com uma cor cada (DXF por layer, SVG e interface):
-   - **interna seca** (salas, quartos, closet, circulação, escritório…);
+   - **interna seca** (salas, quartos, closet, circulação, escritório, garagem fechada…);
    - **interna molhada** (banheiro, lavabo, cozinha, lavanderia), útil para a hidráulica;
-   - **externa construída** (varanda, garagem, área gourmet, calçadas, pátio);
+   - **externa construída** (varanda, área gourmet, calçadas, pátio; no M1.3, o abrigo de carro aberto);
    - **externa verde** (quintal, jardim, o que sobra dentro do muro).
 
    A zona (social, íntima, serviço) continua aparecendo no grafo de bolhas, não na cor da planta.
-8. **Permeabilidade.** Aviso quando a área verde ficar abaixo de 25% do lote. É a referência mais comum da D1 (Curitiba, ZR); a lei local manda.
+
+   **[Corrigido na S12 (trilha D4, DEC-0162, pergunta 5):** a garagem saía na lista de externa construída, mas o catálogo nunca a marcou como `exterior`, e o código a pinta de interna seca. Nenhuma lei lida chama a garagem de área externa: a lei separa garagem fechada, abrigo aberto e vaga descoberta. A garagem do catálogo é a fechada; o abrigo aberto (`exterior`) é um tipo novo, previsto para a E3 do M1.3.]
+8. **Permeabilidade.** Aviso quando a área verde ficar abaixo de 25% do lote. É uma referência municipal (Curitiba, Decreto 1733/2020, art. 5º, II); a lei local manda. As zonas urbanas comuns lidas na D4 pedem de 10 a 30 %. **[Corrigido na S12 (DEC-0163): a frase dizia "a referência mais comum da D1", mas a D1 tinha uma cidade só com 25 %.]**
 
 ### 20.2 M1.2 — Dimensionamento pelo mobiliário
 
@@ -455,6 +457,8 @@ O catálogo diz, com fonte, quanto cada tipo precisa de janela para o exterior (
   - `default`: a tabela acima;
   - `strict`: toda janela pedida vira restrição;
   - `relaxed`: nenhuma vira, e o usuário assume a solução.
+
+**[Escopo da fonte, corrigido na S12 (trilha D4, DEC-0163):** o item do MCMV obriga só o programa, e a 1ª frase dele é incondicional, mas o fim fala em área comum do edifício: a redação **sugere edifício** (inferência, não fato). Fora do programa, vários códigos municipais aceitam pátio ou poço com dimensão mínima. Na casa, a janela obrigatória de sala e quarto é decisão de projeto, apoiada no MCMV e nos códigos municipais que pedem janela para sala e quarto [L-mun]. O nível e a fonte no catálogo não mudam (DEC-0162, pergunta 11).]
 
 **[Revisto na calibração 2 (DEC-0146): a janela preferida também é tentada como restrição antes de relaxar, o peso de `ventilation` passa a 3, só conta a parede onde a lei permite janela e a claraboia vem antes do duto. Ver a seção 24.2.]**
 
@@ -577,7 +581,7 @@ Contexto: na conferência da S08, o responsável aprovou parte das 16 plantas e 
 ### 24.3 Entrada principal (DEC-0148)
 
 - **Por onde se entra:** a frente, ou uma lateral não encostada, com recuo em que cabem o muro (150 mm) e uma passagem (900 mm), se a parede do cômodo começar na **metade da frente** da casa. Mais para trás é entrada pelos fundos e não vale.
-- **Quanto vale (`entry`, peso 2):** o `access_hub` do cômodo (sala 1, cozinha 0,5; fora da zona íntima), vezes (1 − distância da fachada ÷ fundo da casa) quando se entra pela lateral. **[A gradação é do Agente, a confirmar: com a lateral valendo cheio, o gerador propunha a sala a 7,9 m da rua.]**
+- **Quanto vale (`entry`, peso 2):** o `access_hub` do cômodo (sala 1, cozinha 0,5; fora da zona íntima), vezes (1 − distância da fachada ÷ fundo da casa) quando se entra pela lateral. **[A gradação é do Agente: com a lateral valendo cheio, o gerador propunha a sala a 7,9 m da rua. Confirmada pelo responsável na S12, com a interpretação da alt-2 do lote pequeno.]**
 - **Restrição:** nunca pela circulação nem por cômodo de serviço que não dá acesso (lavanderia, garagem), se houver outro atravessável.
 - **Avisos:** `kitchen_entrance` (só pela cozinha: alternativa) e `no_main_entrance`.
 - `check_access` aceita a entrada pela lateral, com a mesma regra.
@@ -595,8 +599,8 @@ Contexto: na conferência da S08, o responsável aprovou parte das 16 plantas e 
 ### 24.6 Busca
 
 - Na fase 1, os termos novos são combinatórios (degraus de sobra, faixas da malha até a entrada lateral, quartos atravessados por índices). Com eles em milímetros, a busca gastava o orçamento em microajustes, a patologia da seção 21.1. A fase 2 usa os valores exatos.
-- **Peso da área 2 → 3 [decisão do Agente, a confirmar]:** os quatro critérios novos tinham diluído a área de 2/14,5 para 2/21,5 da nota, e a 1ª planta da casa grande saiu com área 0,72, abaixo do piso de 0,75 da calibração da S05. Com 3, a participação volta a ≈ 13 %, e o gabarito não muda.
-- O orçamento da fase 1 passou de 6 para 9 lotes. Na casa grande, com 6 lotes, a nota da 1ª planta ia de 0,89 a 0,92 conforme a semente (3 sementes, degraus por ponta); com 9 lotes e os degraus atuais, de 0,91 a 0,95 (6 sementes). As duas medidas são de antes do peso 3 da área.
+- **Peso da área 2 → 3 [decisão do Agente, confirmada pelo responsável na S12]:** os quatro critérios novos tinham diluído a área de 2/14,5 para 2/21,5 da nota, e a 1ª planta da casa grande saiu com área 0,72, abaixo do piso de 0,75 da calibração da S05. Com 3, a participação volta a ≈ 13 %, e o gabarito não muda.
+- O orçamento da fase 1 passou de 6 para 9 lotes (`DEFAULT_BATCHES`, confirmado na S12). Na casa grande, com 6 lotes, a nota da 1ª planta ia de 0,89 a 0,92 conforme a semente (3 sementes, degraus por ponta); com 9 lotes e os degraus atuais, de 0,91 a 0,95 (6 sementes). As duas medidas são de antes do peso 3 da área.
 
 ### 24.7 Gabarito do responsável
 

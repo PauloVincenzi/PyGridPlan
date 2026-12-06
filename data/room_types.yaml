@@ -4,10 +4,12 @@
 # Não há área mínima nacional por cômodo (a NBR não fixa): `min_area_m2` só existe quando há fonte;
 # `comfort_area_m2` alimenta a área-alvo do gerador. Pesquisa: docs/research/Dados de referência para plantas.md
 # `window_need` (D2): required só com fonte federal (MCMV: sala e dormitórios não ventilam por poço);
+#   o item do MCMV obriga só o programa e a redação dele sugere edifício (inferência, D4/DEC-0163):
+#   na casa, required é decisão de projeto com esse apoio (DEC-0162, pergunta 11);
 # preferred = código municipal pede janela, mas duto, poço ou claraboia são aceitos em algum lugar (DEC-0106).
 # `access_hub` é preferência de projeto [X] (DEC-0107), não dado de norma.
 version: "0.3"
-updated: "2026-11-21"
+updated: "2026-12-06"
 types:
   # --- social ---
   - id: sala
@@ -71,6 +73,7 @@ types:
     sources: {stay: poa-lc284, window_need: poa-lc284}
   - id: varanda
     name: Varanda
+    description: Os mínimos (0,80 m e 1,5 m²) são do item "Varanda – em apartamentos" do MCMV; na casa, valem como referência.
     zone: social
     passage: traversable
     exterior: true
@@ -197,7 +200,11 @@ types:
     sources: {stay: df-seduh}
   - id: garagem
     name: Garagem (por vaga)
-    description: Vaga de projeto 2,50 × 5,00 m; códigos municipais pedem de 2,30 × 4,60 (POA) a 2,40 × 5,00 (Curitiba).
+    description: >-
+      Garagem fechada, por vaga (o abrigo aberto será outro tipo, na E3 do M1.3). Vaga de projeto 2,50 × 5,00 m;
+      Indaiatuba e Anápolis pedem 2,50 m e 12,50 m² na garagem de habitação. Medida da vaga de casa, onde há regra:
+      Goiânia 2,40 × 5,00 (vaga exigida) e Curitiba 2,20 × 4,50 (vaga facultada). Referências, nunca padrão:
+      indaiatuba-4608-2004, anapolis-lc120-2006, goiania-lc364-2023 e curitiba-2397-2023 (sources.yaml).
     zone: servico
     passage: traversable
     stay: transient

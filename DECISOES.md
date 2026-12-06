@@ -2731,3 +2731,160 @@ Status: Proposta.
   - os textos de `relaxed` e de `no_main_entrance` estão incompletos;
   - o eixo do corredor quase quadrado é aproximado no solver.
 - **Estado da tarefa:** calibração 2 **concluída**: tarefas feitas, suíte e `pyright` sem falhas, revisão com os importantes resolvidos e documentos atualizados. O **M1.1 continua em andamento** até a conferência visual. O M1.2 e a E0 do M1.3 podem começar depois do merge.
+
+## Sessão S12 — 2026-12-06
+
+### Log da sessão (prompts e ações, em resumo)
+
+1. **Responsável (pela conversa orquestradora):** conferiu as 20 plantas da calibração 2 (`out/calibration-2/`):
+   - **programa básico:** tudo melhor;
+   - **casa grande:** valem a pena; numa casa grande, num terreno grande, não faz sentido espremer cômodos sem parede externa;
+   - **1 quarto:** ok;
+   - **lote pequeno:** todas boas; uma entrada pela sala, por baixo, e três pela lateral;
+   - **3 quartos:** todas boas, com notas condizentes.
+
+   Aceitou as DEC-0169, DEC-0171 (com `DEFAULT_BATCHES` 9) e DEC-0172. Sobre a sala de 7,7 m² do lote pequeno, disse que o tamanho de um cômodo é preferência de quem usa o programa, e que o papel das trilhas D é coletar mínimo, média e faixa por cômodo. Aceitou as 12 recomendações da D4, com uma mudança na garagem, e as recomendações sobre a entrada pela varanda e a ventilação cruzada.
+
+   **Agente (orquestradora, antes desta conversa):** mediu o potencial de ventilação cruzada nas plantas e fez o inventário de fontes de áreas por cômodo; as duas notas ficaram sem commit no branch `docs/s12-prep`.
+2. **Responsável:** pediu, numa conversa própria, o registro da S12 e as correções de dados aprovadas, só em documentos e `data/`, sem mudar o gerador; incluir as duas notas depois de conferir os números da ventilação; aplicar as respostas da D4 no `data/`, no mvp.md e no design do M1.3; acrescentar a ventilação cruzada ao design. Autorizou os commits, com o plano mostrado antes, sem push nem PR.
+
+   **Agente:**
+   - **Branch:** `docs/s12-prep`, no worktree que já existia, a partir da `main` (`2eae499`); última decisão, DEC-0172.
+   - **Conferência da ventilação:** rodou de novo o script sobre `out/calibration-2/`, `out/calibration/` e as plantas congeladas da S08 (`tests/fixtures/plans/s08-calibration/`). As três saídas têm o mesmo conteúdo dos dados guardados, que só diferem por começar com a marca BOM do UTF-8. Recalculou a tabela a partir deles: 34 de 56 (60,7 %) → 29 de 56 (51,8 %), as opostas, os tipos e as fachadas da casa conferem. Acrescentou um README em `raw-data/` (DEC-0141).
+   - **`data/`:** correções da DEC-0163 (DEC-0177).
+   - **mvp.md** (versão 1.10): 20.1, itens 7 e 8; 22.2; marcas "a confirmar" da seção 24 resolvidas pela conferência.
+   - **Design do M1.3** (versão 1.1): respostas da D4, garagem em dois tipos, entrada pela varanda, critério e medição da ventilação cruzada (DEC-0178).
+   - **Plano da calibração 2** (versão 1.2): seção 9, conferência e fechamento do M1.1.
+   - **O que o prompt deixou em aberto:** o campo "Respostas do responsável" da ventilação cruzada veio vazio (`<colar>`). O agente registrou como respostas as quatro recomendações que o prompt marcava como aceitas; a pergunta 5 da nota (preferências específicas) fica sem resposta.
+   - **Revisão independente** dos documentos e de `data/`, por um agente que não os escreveu: nenhum achado crítico, 10 importantes e cerca de 20 menores. Recalculou a tabela da ventilação e testou o limite dos 4 cantos nas 36 plantas (nenhuma passa de 4 cômodos com duas fachadas adjacentes). Corrigidos:
+     - no design do M1.3: a 7.1 contradizia a 10 sobre o recorte estreito; faltavam o lugar do abrigo de carro nas etapas e o acesso de carro no modelo (6.2 e 8.2); a entrada pela varanda não era calculável sem portas; o MCMV aparecia como atendido, quando só o potencial foi medido; a 8.1 contradizia os valores sugeridos da 4.5;
+     - na nota da D5: faltavam a média e o intervalo de confiança dela;
+     - em `data/`: a descrição da `garagem` citava leis não registradas e chamava de exigida uma vaga facultada;
+     - quase todos os menores: marcas [X] e [R: D4], churrasqueira por analogia ao art. 1.308, gatilho forte do `porch_depth`, "byte a byte" (os arquivos guardados têm BOM), legenda de rótulos, frase invertida no mvp.md 22.2.
+
+     Ficaram para o responsável: onde entra a informação de ventilação no relatório (I5) e a confirmação da área do lote pequeno. Ficaram como pendência: a mensagem do aviso de permeabilidade em `src/` e as correções da D4 dentro dos relatórios da D1 e da D3.
+   - **Verificação:** suíte rápida (`pytest -m "not slow"`) com 211 testes passando e 3 falhas esperadas (gabarito), testes de registro de `data/` passando e `pyright` com 0 erros, todos contra o código e os dados do worktree. O gerador não mudou, então a suíte completa não foi rodada.
+3. **Responsável:** sugeriu o ECC (Everything Claude Code) e depois aprovou o registro da avaliação. **Agente (orquestradora `pygridplan-3b`):** pesquisou o repositório e recomendou não adotar (DEC-0181). A orquestradora informou a ponta da fila (`main`, `2eae499`, DEC-0172) e passou a decisão para esta conversa registrar.
+
+### Decisões
+
+**DEC-0173 — Conferência visual da calibração 2 aprovada; M1.1 concluído**
+Data: 2026-12-06 · Sessão: S12 · Autor: Responsável · Categoria: Produto
+Decisão:
+- as 20 plantas da calibração 2 estão aprovadas, com as leituras do item 1 do log;
+- a DEC-0169 fica aprovada: a gradação da entrada lateral e a interpretação da alt-2 do lote pequeno;
+- a DEC-0171 fica aprovada, com `DEFAULT_BATCHES` 9 e o custo de tempo medido (+27 %);
+- a DEC-0172 (peso 3 da área) fica aprovada;
+- **área do lote pequeno (pendência da S11), leitura do agente:** a alt-4, com sala de 7,7 m², está entre as que o responsável chamou de boas, e ele tratou o tamanho do cômodo como preferência (DEC-0174). A área média de 0,710, abaixo do critério de parada do plano, fica aceita, e o corredor de ponta a ponta não volta.
+
+Consequências: o **M1.1 está concluído**. O README e o plano [docs/plans/m1-1-calibration-2.md](docs/plans/m1-1-calibration-2.md) (versão 1.2, seção 9) dizem isso; as marcas "a confirmar" das seções 24.3 e 24.6 do mvp.md foram resolvidas. O M1.2 e a E0 do M1.3 podem começar.
+Status: Aprovada.
+
+**DEC-0174 — Área de cômodo é preferência de quem usa o programa**
+Data: 2026-12-06 · Sessão: S12 · Autor: Responsável · Categoria: Produto / Dados
+Contexto: a sala de 7,7 m² da alt-4 do lote pequeno.
+Decisão: o tamanho de um cômodo é preferência de quem usa o programa. O papel das trilhas D é coletar os dados para essa escolha: **mínimo, média e faixa** de área por cômodo, por renda e por função, com **intervalo de confiança** e atenção maior ao **mínimo**.
+Consequências: os mínimos normativos do catálogo continuam separados das áreas praticadas, que nunca viram piso (DEC-0108).
+Status: Aprovada.
+
+**DEC-0175 — Trilha D5: áreas por cômodo**
+Data: 2026-12-06 · Sessão: S12 · Autor: Agente (proposta da orquestradora) · Categoria: Dados
+Decisão proposta: abrir a trilha D5 para a DEC-0174, no processo de `data/README.md`. O passo 1, o inventário, já está em [docs/research/notes/Áreas por cômodo/inventario-de-fontes.md](<docs/research/notes/Áreas por cômodo/inventario-de-fontes.md>): 13 fontes candidatas, nenhuma aberta, e as lacunas (casa térrea quase ausente; renda ligada à área só no MCMV e na NBR 12721; nenhuma fonte com intervalo por cômodo). O método proposto no fim da nota (recortes por tipo, padrão e casa ou apartamento; `n`, mínimo, P10, mediana, P90 e máximo; intervalo do P10 por bootstrap) espera a aprovação do responsável no início da trilha.
+Consequências: só documentos até a promoção. Não bloqueia o M1.2 nem o M1.3.
+Status: Proposta.
+
+**DEC-0176 — D4: recomendações aceitas, garagem em dois tipos e abrigo no recuo frontal**
+Data: 2026-12-06 · Sessão: S12 · Autor: Responsável (recomendações do Agente) · Categoria: Produto / Dados
+Decisão:
+- a DEC-0161 (relatório da D4) e a DEC-0163 (correções) ficam aprovadas;
+- as perguntas 1 a 4 e 6 a 11 da DEC-0162 ficam respondidas com a recomendação do agente;
+- **pergunta 5, sem recomendação do agente:** a garagem tem **dois tipos**, a **fechada** (interna, o `garagem` de hoje) e o **abrigo aberto** (externo, `exterior: true`). O abrigo no recuo frontal é **permitido por padrão** ("é comum"), e não só como opção.
+
+Consequências: responde à pendência da S09 sobre a cor da garagem no mvp.md 20.1. A garagem destacável da DEC-0152 fica liberada, com o acesso de carro reto de 2,75 m [X]. A aplicação está nas DEC-0177 e DEC-0178.
+Status: Aprovada.
+
+**DEC-0177 — Correções da DEC-0163 aplicadas em `data/` e no mvp.md; abrigo de carro fica para a E3**
+Data: 2026-12-06 · Sessão: S12 · Autor: Agente (aplicação da DEC-0176) · Categoria: Dados
+Decisão:
+- **fonte dos 25 %:** nova fonte `curitiba-1733-2020` (Decreto 1733/2020, art. 5º, II), citada em `site_defaults.yaml`. A `curitiba-15511-2019` fica para histórico, com o motivo na nota;
+- **fontes de referência da garagem:** `indaiatuba-4608-2004`, `anapolis-lc120-2006`, `goiania-lc364-2023` e `curitiba-2397-2023`, todas `L-mun`, citadas só na descrição (regra 4: nunca padrão);
+- **`df-seduh`:** nota de que a D4 registra o Decreto 39.272/2018 como sucedido pelo 43.056/2022;
+- **`mcmv-725-2023`:** nota de escopo (a redação sugere edifício, inferência). O nível da janela e a fonte no catálogo não mudam (pergunta 11);
+- **catálogo:** o comentário de `window_need` diz o escopo; a `varanda` ganha descrição ("em apartamentos"); a descrição da `garagem` diz que é a fechada e troca POA e Curitiba 2,40 × 5,00 por Indaiatuba e Anápolis (2,50 m e 12,50 m²), Goiânia (2,40 × 5,00, vaga exigida) e Curitiba (2,20 × 4,50, vaga facultada). Nenhum valor numérico mudou;
+- **versão do catálogo:** fica em 0.3, com a data atualizada. `tests/test_catalog.py` fixa a versão, e esta tarefa não mexe em `tests/`; só mudaram descrições e comentários;
+- **mvp.md 20.1:** a garagem sai da lista de externa construída e entra na interna seca (como o código já fazia); o abrigo aberto do M1.3 será externa construída. O item 8 diz "uma referência municipal (Curitiba, Decreto 1733/2020)";
+- **mvp.md 22.2:** nota de escopo da fonte da janela obrigatória;
+- **abrigo de carro fora do catálogo agora:** o tipo caberia no arquivo, mas não no gerador de hoje. Ele seria tratado como uma varanda: dentro dos recuos e tapando a fachada de quem está atrás, o contrário do decidido. Entra na E3 do M1.3, com o recuo frontal e o aviso de profundidade.
+
+Consequências: a mensagem do aviso de permeabilidade no código (`validation/site.py`) e o comentário de `window_need` em `model/catalog.py` ainda citam a Lei 15.511/2019 e "fonte federal". Ficam para a próxima tarefa que mexer em `src/`.
+Status: Aprovada na DEC-0176; os detalhes são do Agente.
+
+**DEC-0178 — Design do M1.3, versão 1.1: respostas da D4**
+Data: 2026-12-06 · Sessão: S12 · Autor: Agente (aplicação da DEC-0176) · Categoria: Produto
+Decisão: [docs/design/m1-3-free-form-and-blocks.md](docs/design/m1-3-free-form-and-blocks.md) passa à versão 1.1:
+- **4.1:** garagem destacável com acesso reto de 2,75 m; área gourmet destacável com área informada ou valor sugerido confirmado;
+- **4.2:** presets [P] de piscina e horta, depois quadras, na E2; vaga descoberta como área com medida;
+- **4.3:** anexo solto a 0 m ou a pelo menos 1,50 m da divisa, o meio com aviso; aviso de churrasqueira ou forno na parede divisória (Código Civil, art. 1.308); recuo frontal para todos os blocos, menos o abrigo aberto;
+- **4.4:** caminho de 0,90 m, 1,20 m como opção; definição da passagem coberta;
+- **4.5:** valores sugeridos e rotulados de oficina, área gourmet e academia; rancho com lavabo; aviso da edícula completa sem dizer "a lei proíbe";
+- **6.2 e 8.2:** acesso de carro como variável, restrição e `Path` (`kind: "car"`); preferência de 1,50 m entre blocos no objetivo; o abrigo pode ocupar o recuo frontal;
+- **7.1:** recorte estreito não dá janela (é poço), mas não é inútil por definição;
+- **8.1 e 8.3:** `site_rules` com as chaves novas; valores sugeridos no lugar do erro para oficina, área gourmet e academia; garagem em dois tipos, com o abrigo como cômodo da casa que pode ocupar o recuo frontal, na E3; `window_need: preferred` em oficina e academia;
+- **9:** a fachada não é tapada pelo abrigo aberto; pátio fechado pedido como opção do usuário, desligada; permeabilidade com a fonte nova; `porch_depth` em dois níveis;
+- **10:** tabela refeita com a fonte da D4 e a resposta de cada linha;
+- **11 e 12:** cores do acesso de carro, da vaga descoberta e do abrigo; abrigo e acesso de carro na E3, com teste;
+- **17:** os números da D4 marcados como respondidos.
+
+Proposta do agente, a confirmar: o abrigo no recuo frontal leva o aviso "confira a lei do seu município", porque a única dispensa lida para casa é a do Rio.
+Status: Aprovada na DEC-0176; o aviso do abrigo no recuo é proposta do Agente.
+
+**DEC-0179 — Entrada pela varanda**
+Data: 2026-12-06 · Sessão: S12 · Autor: Responsável (proposta do Agente) · Categoria: Produto
+Contexto: achado da revisão da S11. Com a casa encostada dos dois lados, uma varanda na frente da sala vale 0 em `entry` e dá o aviso `no_main_entrance`.
+Decisão: a varanda herda, para a entrada, o `access_hub` do cômodo vizinho. Entra na E1 do M1.3, junto com "varanda não tapa a fachada".
+Formulação do agente, porque não há portas até o M4: o maior `access_hub` entre os cômodos atravessáveis, fora da zona íntima, com que a varanda divide parede onde cabe uma porta de 0,90 m.
+Consequências: está no design do M1.3 (seções 9, 12 e 14, com teste na E1).
+Status: Aprovada; a formulação é do Agente.
+
+**DEC-0180 — Ventilação cruzada: critério de nota na E1, medição na E0**
+Data: 2026-12-06 · Sessão: S12 · Autor: Responsável (recomendações da orquestradora) · Categoria: Produto / Algoritmo
+Contexto: o responsável pediu uma conversa sobre ventilação cruzada. A orquestradora mediu o potencial nas plantas (sala e quartos com parede onde a lei permite janela em duas fachadas), com nota e dados em [docs/research/notes/Ventilação cruzada/](<docs/research/notes/Ventilação cruzada/medicao-do-potencial.md>), conferidos nesta sessão:
+- nos 4 pedidos comparáveis, **34 de 56 (61 %) nas plantas da S08 e 29 de 56 (52 %) na calibração 2**; as plantas não são as mesmas, então é efeito do conjunto de mudanças;
+- fachadas opostas são raras (1 caso nos 4 pedidos na calibração 2);
+- **limite dos 4 cantos:** um bloco retangular tem só 4 cômodos com duas fachadas adjacentes; os outros precisam atravessar a casa;
+- a casa inteira tem parede onde a lei permite janela em 3 ou 4 fachadas em todas as plantas: o **potencial** para a exigência do MCMV para casa existe; a conferência real, com janelas e portas, é do M4;
+- hipótese não testada: banheiros e lavabos, com a janela antes de tudo, passaram a ocupar cantos.
+
+Decisão:
+- é **critério de nota** (`cross_ventilation`), não restrição; virar exigência fica para um futuro perfil MCMV;
+- contam **sala e quartos**;
+- **E0:** medição no spike S5, com a hipótese dos cantos, e a contagem no relatório como informação. **E1:** o critério;
+- **trilha de dados de vento e zona bioclimática por cidade:** aberta para o M4, sem pressa. Proposta de número do agente: D6.
+
+Consequências: está no design do M1.3 (7.3, 11, 12, 13 e 13.1, 17). Fachadas opostas valem mais que adjacentes [X], porque costumam ventilar melhor (nota da D1); o quanto, e o peso, se calibram na E1. Num futuro perfil MCMV, a exigência seria uma checagem da casa inteira, não a fração por cômodo. **Choque a resolver:** a E0 só tem código descartável, e o relatório é código de produto; a pergunta foi ao responsável.
+Status: Aprovada; o número D6 e a forma do critério são propostas do Agente.
+
+**DEC-0181 — ECC (Everything Claude Code) avaliado e não adotado**
+Data: 2026-12-06 · Sessão: S12 · Autor: Responsável (proposta do Agente) · Categoria: Ferramentas
+Contexto: o responsável sugeriu o ECC (github.com/affaan-m/ECC), achando que fosse validado pela Anthropic.
+Decisão: não instalar o ECC.
+Justificativa: é um projeto da comunidade (MIT, um mantenedor), não validado pela Anthropic: não aparece na primeira página do diretório oficial de plugins, onde o superpowers tem o selo "Anthropic verified". Repete o superpowers, a karpathy-guidelines e o processo da DEC-0136 e da DEC-0143. Instala hooks globais em ~/.claude que rodam em toda chamada de ferramenta e no fim de cada resposta: Prettier automático, bloqueio de commit, bloqueio de servidor de desenvolvimento fora do tmux (que não existe nativo no Windows) e exigência de Node. A instalação global afetaria as conversas em andamento e as medições da E0.
+Consequências: se um recurso específico interessar, ler o código dessa parte e avaliar trazer só ela, no escopo do projeto.
+Status: Aprovada.
+
+### Pendências abertas (S12)
+
+- **Responsável:**
+  - aprovar o método da trilha D5 (DEC-0175) quando ela começar;
+  - confirmar o aviso do abrigo no recuo frontal (DEC-0178) e o número D6 (DEC-0180);
+  - preferências específicas sobre ventilação cruzada (pergunta 5 da nota), se houver: o campo do prompt veio vazio;
+  - **onde entra a informação de ventilação no relatório:** na E0, como exceção ao código descartável, ou no começo da E1 (DEC-0180);
+  - confirmar a leitura do agente sobre a área do lote pequeno (DEC-0173), em uma linha.
+- **Agente:**
+  - na próxima tarefa que mexer em `src/`: a mensagem do aviso de permeabilidade e o comentário de `window_need` em `catalog.py` (DEC-0177);
+  - E0 do M1.3, com o S5 ampliado; depois, o M1.2;
+  - lacunas altas da D4 (vigência de textos de SP, Fortaleza e Rio; Anexo IV do DF; LC 739/2023 de Florianópolis);
+  - as correções da D4 dentro dos relatórios e das notas da D1 e da D3 (BH multifamiliar, Decreto 2.397/2023, Rio art. 31, BH art. 61) continuam só no relatório da D4; aplicar uma nota de cabeçalho neles na próxima rodada de dados;
+  - a fonte `codigo-civil` cobre só os arts. 1.299 a 1.303; estender ao 1.308 quando o aviso da parede divisória for implementado (E3).
+  - os menores da revisão da S11 continuam.
+- **Estado:** **M1.1 concluído** (DEC-0173): tarefas, suíte e `pyright` sem falhas na S11, revisão com os importantes resolvidos, conferência visual aprovada. A **tarefa desta conversa** (registro e correções) está **concluída**: as correções aprovadas estão em `data/` e nos documentos; suíte rápida, testes de registro e `pyright` sem falhas; revisão independente sem críticos e com os importantes de documento corrigidos. Nada aqui bloqueia o M1.2 nem a E0.
