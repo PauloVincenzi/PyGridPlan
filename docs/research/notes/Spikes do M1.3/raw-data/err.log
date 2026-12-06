@@ -1,42 +1,42 @@
 Traceback (most recent call last):
-  File "C:\Users\paulo\AREA_DE_TRABALHO\PyGridPlan-worktrees\docs-m1-3-e0-spikes\docs\research\notes\Bancada do gerador\raw-data\high_priority.py", line 10, in <module>
+  File "docs\research\notes\Bancada do gerador\raw-data\high_priority.py", line 10, in <module>
     runpy.run_path(sys.argv[0], run_name="__main__")
     ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
   File "<frozen runpy>", line 294, in run_path
   File "<frozen runpy>", line 98, in _run_module_code
   File "<frozen runpy>", line 88, in _run_code
-  File "C:/Users/paulo/AREA_DE_TRABALHO/PyGridPlan-worktrees/docs-m1-3-e0-spikes/docs/research/notes/Spikes do M1.3/raw-data/siting.py", line 201, in <module>
+  File "docs/research/notes/Spikes do M1.3/raw-data/siting.py", line 201, in <module>
     main()
     ~~~~^^
-  File "C:/Users/paulo/AREA_DE_TRABALHO/PyGridPlan-worktrees/docs-m1-3-e0-spikes/docs/research/notes/Spikes do M1.3/raw-data/siting.py", line 176, in main
+  File "docs/research/notes/Spikes do M1.3/raw-data/siting.py", line 176, in main
     m, signature, boxes = model(family)
                           ~~~~~^^^^^^^^
-  File "C:/Users/paulo/AREA_DE_TRABALHO/PyGridPlan-worktrees/docs-m1-3-e0-spikes/docs/research/notes/Spikes do M1.3/raw-data/siting.py", line 98, in model
+  File "docs/research/notes/Spikes do M1.3/raw-data/siting.py", line 98, in model
     house = Box(m, "casa", (40, W - SB["left"] - SB["right"]), (40, D - SB["front"] - SB["back"]))
-  File "C:/Users/paulo/AREA_DE_TRABALHO/PyGridPlan-worktrees/docs-m1-3-e0-spikes/docs/research/notes/Spikes do M1.3/raw-data/siting.py", line 41, in __init__
+  File "docs/research/notes/Spikes do M1.3/raw-data/siting.py", line 41, in __init__
     self.ix = m.new_interval_var(self.x, self.w, self.x2, f"ix_{name}")
               ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "C:\Users\paulo\AREA_DE_TRABALHO\PyGridPlan\.venv\Lib\site-packages\ortools\sat\python\cp_model.py", line 1116, in new_interval_var
+  File ".venv\Lib\site-packages\ortools\sat\python\cp_model.py", line 1116, in new_interval_var
     return self._new_interval_var(name, start, size, end, [])
            ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 TypeError: cp_model.new_interval_var: end must be affine or constant.
 Traceback (most recent call last):
-  File "C:\Users\paulo\AREA_DE_TRABALHO\PyGridPlan-worktrees\docs-m1-3-e0-spikes\docs\research\notes\Bancada do gerador\raw-data\high_priority.py", line 10, in <module>
+  File "docs\research\notes\Bancada do gerador\raw-data\high_priority.py", line 10, in <module>
     runpy.run_path(sys.argv[0], run_name="__main__")
     ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
   File "<frozen runpy>", line 294, in run_path
   File "<frozen runpy>", line 98, in _run_module_code
   File "<frozen runpy>", line 88, in _run_code
-  File "C:/Users/paulo/AREA_DE_TRABALHO/PyGridPlan-worktrees/docs-m1-3-e0-spikes/docs/research/notes/Spikes do M1.3/raw-data/siting.py", line 201, in <module>
+  File "docs/research/notes/Spikes do M1.3/raw-data/siting.py", line 201, in <module>
     main()
     ~~~~^^
-  File "C:/Users/paulo/AREA_DE_TRABALHO/PyGridPlan-worktrees/docs-m1-3-e0-spikes/docs/research/notes/Spikes do M1.3/raw-data/siting.py", line 176, in main
+  File "docs/research/notes/Spikes do M1.3/raw-data/siting.py", line 176, in main
     m, signature, boxes = model(family)
                           ~~~~~^^^^^^^^
-  File "C:/Users/paulo/AREA_DE_TRABALHO/PyGridPlan-worktrees/docs-m1-3-e0-spikes/docs/research/notes/Spikes do M1.3/raw-data/siting.py", line 146, in model
+  File "docs/research/notes/Spikes do M1.3/raw-data/siting.py", line 146, in model
     m.add_bool_or([a.x2 + GAP <= b.x, b.x2 + GAP <= a.x, a.y2 + GAP <= b.y, b.y2 + GAP <= a.y])
     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "C:\Users\paulo\AREA_DE_TRABALHO\PyGridPlan\.venv\Lib\site-packages\ortools\sat\python\cp_model.py", line 939, in add_bool_or
+  File ".venv\Lib\site-packages\ortools\sat\python\cp_model.py", line 939, in add_bool_or
     return self._add_bool_argument_constraint(
            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
         cmh.BoolArgumentConstraint.bool_or, *literals
