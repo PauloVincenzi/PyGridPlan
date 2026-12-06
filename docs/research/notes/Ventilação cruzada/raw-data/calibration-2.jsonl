@@ -1,0 +1,84 @@
+﻿{"request": "basic-program", "plan": "alt-1", "room": "sala", "type": "sala", "window_sides": ["front", "left"], "two_facades": true, "opposite": false}
+{"request": "basic-program", "plan": "alt-1", "room": "quarto1", "type": "quarto", "window_sides": ["back", "left"], "two_facades": true, "opposite": false}
+{"request": "basic-program", "plan": "alt-1", "room": "quarto2", "type": "quarto", "window_sides": ["back", "right"], "two_facades": true, "opposite": false}
+{"request": "basic-program", "plan": "alt-1", "room": null, "house_facades": ["back", "front", "left", "right"]}
+{"request": "basic-program", "plan": "alt-2", "room": "sala", "type": "sala", "window_sides": ["front", "left"], "two_facades": true, "opposite": false}
+{"request": "basic-program", "plan": "alt-2", "room": "quarto1", "type": "quarto", "window_sides": ["back", "right"], "two_facades": true, "opposite": false}
+{"request": "basic-program", "plan": "alt-2", "room": "quarto2", "type": "quarto", "window_sides": ["back", "left"], "two_facades": true, "opposite": false}
+{"request": "basic-program", "plan": "alt-2", "room": null, "house_facades": ["back", "front", "left", "right"]}
+{"request": "basic-program", "plan": "alt-3", "room": "sala", "type": "sala", "window_sides": ["front", "right"], "two_facades": true, "opposite": false}
+{"request": "basic-program", "plan": "alt-3", "room": "quarto1", "type": "quarto", "window_sides": ["back", "left"], "two_facades": true, "opposite": false}
+{"request": "basic-program", "plan": "alt-3", "room": "quarto2", "type": "quarto", "window_sides": ["right"], "two_facades": false, "opposite": false}
+{"request": "basic-program", "plan": "alt-3", "room": null, "house_facades": ["back", "front", "left", "right"]}
+{"request": "basic-program", "plan": "alt-4", "room": "sala", "type": "sala", "window_sides": ["front", "right"], "two_facades": true, "opposite": false}
+{"request": "basic-program", "plan": "alt-4", "room": "quarto1", "type": "quarto", "window_sides": ["left"], "two_facades": false, "opposite": false}
+{"request": "basic-program", "plan": "alt-4", "room": "quarto2", "type": "quarto", "window_sides": ["back", "left"], "two_facades": true, "opposite": false}
+{"request": "basic-program", "plan": "alt-4", "room": null, "house_facades": ["back", "front", "left", "right"]}
+{"request": "large-house", "plan": "alt-1", "room": "sala", "type": "sala", "window_sides": ["front"], "two_facades": false, "opposite": false}
+{"request": "large-house", "plan": "alt-1", "room": "suite", "type": "quarto", "window_sides": ["back"], "two_facades": false, "opposite": false}
+{"request": "large-house", "plan": "alt-1", "room": "quarto2", "type": "quarto", "window_sides": ["front", "left"], "two_facades": true, "opposite": false}
+{"request": "large-house", "plan": "alt-1", "room": "quarto3", "type": "quarto", "window_sides": ["back", "left"], "two_facades": true, "opposite": false}
+{"request": "large-house", "plan": "alt-1", "room": null, "house_facades": ["back", "front", "left", "right"]}
+{"request": "large-house", "plan": "alt-2", "room": "sala", "type": "sala", "window_sides": ["front", "right"], "two_facades": true, "opposite": false}
+{"request": "large-house", "plan": "alt-2", "room": "suite", "type": "quarto", "window_sides": ["back", "left"], "two_facades": true, "opposite": false}
+{"request": "large-house", "plan": "alt-2", "room": "quarto2", "type": "quarto", "window_sides": ["right"], "two_facades": false, "opposite": false}
+{"request": "large-house", "plan": "alt-2", "room": "quarto3", "type": "quarto", "window_sides": ["right"], "two_facades": false, "opposite": false}
+{"request": "large-house", "plan": "alt-2", "room": null, "house_facades": ["back", "front", "left", "right"]}
+{"request": "large-house", "plan": "alt-3", "room": "sala", "type": "sala", "window_sides": ["front"], "two_facades": false, "opposite": false}
+{"request": "large-house", "plan": "alt-3", "room": "suite", "type": "quarto", "window_sides": ["back"], "two_facades": false, "opposite": false}
+{"request": "large-house", "plan": "alt-3", "room": "quarto2", "type": "quarto", "window_sides": ["back"], "two_facades": false, "opposite": false}
+{"request": "large-house", "plan": "alt-3", "room": "quarto3", "type": "quarto", "window_sides": ["back", "right"], "two_facades": true, "opposite": false}
+{"request": "large-house", "plan": "alt-3", "room": null, "house_facades": ["back", "front", "left", "right"]}
+{"request": "large-house", "plan": "alt-4", "room": "sala", "type": "sala", "window_sides": ["front", "left"], "two_facades": true, "opposite": false}
+{"request": "large-house", "plan": "alt-4", "room": "suite", "type": "quarto", "window_sides": ["back", "left"], "two_facades": true, "opposite": false}
+{"request": "large-house", "plan": "alt-4", "room": "quarto2", "type": "quarto", "window_sides": ["back"], "two_facades": false, "opposite": false}
+{"request": "large-house", "plan": "alt-4", "room": "quarto3", "type": "quarto", "window_sides": ["back"], "two_facades": false, "opposite": false}
+{"request": "large-house", "plan": "alt-4", "room": null, "house_facades": ["back", "front", "left", "right"]}
+{"request": "one-bedroom", "plan": "alt-1", "room": "sala", "type": "sala", "window_sides": ["front", "right"], "two_facades": true, "opposite": false}
+{"request": "one-bedroom", "plan": "alt-1", "room": "quarto", "type": "quarto", "window_sides": ["back", "left", "right"], "two_facades": true, "opposite": true}
+{"request": "one-bedroom", "plan": "alt-1", "room": null, "house_facades": ["back", "front", "left", "right"]}
+{"request": "one-bedroom", "plan": "alt-2", "room": "sala", "type": "sala", "window_sides": ["front", "right"], "two_facades": true, "opposite": false}
+{"request": "one-bedroom", "plan": "alt-2", "room": "quarto", "type": "quarto", "window_sides": ["back", "left", "right"], "two_facades": true, "opposite": true}
+{"request": "one-bedroom", "plan": "alt-2", "room": null, "house_facades": ["back", "front", "left", "right"]}
+{"request": "one-bedroom", "plan": "alt-3", "room": "sala", "type": "sala", "window_sides": ["front", "left", "right"], "two_facades": true, "opposite": true}
+{"request": "one-bedroom", "plan": "alt-3", "room": "quarto", "type": "quarto", "window_sides": ["back", "right"], "two_facades": true, "opposite": false}
+{"request": "one-bedroom", "plan": "alt-3", "room": null, "house_facades": ["back", "front", "left", "right"]}
+{"request": "one-bedroom", "plan": "alt-4", "room": "sala", "type": "sala", "window_sides": ["front", "left", "right"], "two_facades": true, "opposite": true}
+{"request": "one-bedroom", "plan": "alt-4", "room": "quarto", "type": "quarto", "window_sides": ["back", "left", "right"], "two_facades": true, "opposite": true}
+{"request": "one-bedroom", "plan": "alt-4", "room": null, "house_facades": ["back", "front", "left", "right"]}
+{"request": "small-lot", "plan": "alt-1", "room": "sala", "type": "sala", "window_sides": ["front"], "two_facades": false, "opposite": false}
+{"request": "small-lot", "plan": "alt-1", "room": "quarto1", "type": "quarto", "window_sides": ["back", "right"], "two_facades": true, "opposite": false}
+{"request": "small-lot", "plan": "alt-1", "room": "quarto2", "type": "quarto", "window_sides": ["right"], "two_facades": false, "opposite": false}
+{"request": "small-lot", "plan": "alt-1", "room": null, "house_facades": ["back", "front", "right"]}
+{"request": "small-lot", "plan": "alt-2", "room": "sala", "type": "sala", "window_sides": ["right"], "two_facades": false, "opposite": false}
+{"request": "small-lot", "plan": "alt-2", "room": "quarto1", "type": "quarto", "window_sides": ["back"], "two_facades": false, "opposite": false}
+{"request": "small-lot", "plan": "alt-2", "room": "quarto2", "type": "quarto", "window_sides": ["front", "right"], "two_facades": true, "opposite": false}
+{"request": "small-lot", "plan": "alt-2", "room": null, "house_facades": ["back", "front", "right"]}
+{"request": "small-lot", "plan": "alt-3", "room": "sala", "type": "sala", "window_sides": ["right"], "two_facades": false, "opposite": false}
+{"request": "small-lot", "plan": "alt-3", "room": "quarto1", "type": "quarto", "window_sides": ["front"], "two_facades": false, "opposite": false}
+{"request": "small-lot", "plan": "alt-3", "room": "quarto2", "type": "quarto", "window_sides": ["back", "right"], "two_facades": true, "opposite": false}
+{"request": "small-lot", "plan": "alt-3", "room": null, "house_facades": ["back", "front", "right"]}
+{"request": "small-lot", "plan": "alt-4", "room": "sala", "type": "sala", "window_sides": ["right"], "two_facades": false, "opposite": false}
+{"request": "small-lot", "plan": "alt-4", "room": "quarto1", "type": "quarto", "window_sides": ["front"], "two_facades": false, "opposite": false}
+{"request": "small-lot", "plan": "alt-4", "room": "quarto2", "type": "quarto", "window_sides": ["back"], "two_facades": false, "opposite": false}
+{"request": "small-lot", "plan": "alt-4", "room": null, "house_facades": ["back", "front", "right"]}
+{"request": "three-bedroom", "plan": "alt-1", "room": "sala", "type": "sala", "window_sides": ["front", "left"], "two_facades": true, "opposite": false}
+{"request": "three-bedroom", "plan": "alt-1", "room": "suite", "type": "quarto", "window_sides": ["back", "left", "right"], "two_facades": true, "opposite": true}
+{"request": "three-bedroom", "plan": "alt-1", "room": "quarto2", "type": "quarto", "window_sides": ["left"], "two_facades": false, "opposite": false}
+{"request": "three-bedroom", "plan": "alt-1", "room": "quarto3", "type": "quarto", "window_sides": ["left"], "two_facades": false, "opposite": false}
+{"request": "three-bedroom", "plan": "alt-1", "room": null, "house_facades": ["back", "front", "left", "right"]}
+{"request": "three-bedroom", "plan": "alt-2", "room": "sala", "type": "sala", "window_sides": ["front", "left"], "two_facades": true, "opposite": false}
+{"request": "three-bedroom", "plan": "alt-2", "room": "suite", "type": "quarto", "window_sides": ["right"], "two_facades": false, "opposite": false}
+{"request": "three-bedroom", "plan": "alt-2", "room": "quarto2", "type": "quarto", "window_sides": ["back", "left"], "two_facades": true, "opposite": false}
+{"request": "three-bedroom", "plan": "alt-2", "room": "quarto3", "type": "quarto", "window_sides": ["back", "right"], "two_facades": true, "opposite": false}
+{"request": "three-bedroom", "plan": "alt-2", "room": null, "house_facades": ["back", "front", "left", "right"]}
+{"request": "three-bedroom", "plan": "alt-3", "room": "sala", "type": "sala", "window_sides": ["front"], "two_facades": false, "opposite": false}
+{"request": "three-bedroom", "plan": "alt-3", "room": "suite", "type": "quarto", "window_sides": ["back"], "two_facades": false, "opposite": false}
+{"request": "three-bedroom", "plan": "alt-3", "room": "quarto2", "type": "quarto", "window_sides": ["front", "left"], "two_facades": true, "opposite": false}
+{"request": "three-bedroom", "plan": "alt-3", "room": "quarto3", "type": "quarto", "window_sides": ["back", "left"], "two_facades": true, "opposite": false}
+{"request": "three-bedroom", "plan": "alt-3", "room": null, "house_facades": ["back", "front", "left", "right"]}
+{"request": "three-bedroom", "plan": "alt-4", "room": "sala", "type": "sala", "window_sides": ["front", "left"], "two_facades": true, "opposite": false}
+{"request": "three-bedroom", "plan": "alt-4", "room": "suite", "type": "quarto", "window_sides": ["back"], "two_facades": false, "opposite": false}
+{"request": "three-bedroom", "plan": "alt-4", "room": "quarto2", "type": "quarto", "window_sides": ["back", "left"], "two_facades": true, "opposite": false}
+{"request": "three-bedroom", "plan": "alt-4", "room": "quarto3", "type": "quarto", "window_sides": ["right"], "two_facades": false, "opposite": false}
+{"request": "three-bedroom", "plan": "alt-4", "room": null, "house_facades": ["back", "front", "left", "right"]}
