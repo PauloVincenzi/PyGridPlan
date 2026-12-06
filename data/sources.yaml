@@ -20,7 +20,7 @@ sources:
     url: https://www.gov.br/cidades/pt-br/acesso-a-informacao/institucional/base-juridica/portarias/2023/Port.MCIDn725_2023COMPILADA.pdf
     kind: F
     accessed: "2026-11-19"
-    note: "Obrigatória só para empreendimentos do programa. Anexo III: mobiliário por cômodo (item 2.I.c), módulos de manobra e 1,20 m livres na frente das portas (2.I.c.vii), portas 0,80 × 2,10 e duas portas de acesso na casa (4.b); Anexo II 4.III.b: janelas de sala e dormitório não podem dar para poço (trilha D2)."
+    note: "Obrigatória só para empreendimentos do programa. Anexo III: mobiliário por cômodo (item 2.I.c), módulos de manobra e 1,20 m livres na frente das portas (2.I.c.vii), portas 0,80 × 2,10 e duas portas de acesso na casa (4.b); Anexo II 4.III.b: janelas de sala e dormitório não podem dar para poço (trilha D2). Escopo (trilha D4, DEC-0163): a 1ª frase do item é incondicional, mas o fim dele fala em área comum do edifício, e a redação sugere edifício (inferência do agente, não fato). O catálogo mantém esta fonte e o nível `required` da janela de sala e quarto, como decisão de projeto com este apoio (DEC-0162, pergunta 11)."
   - id: mcmv-espec-2017
     title: "Especificação Mínima CAIXA para UH PMCMV, versão 07"
     org: CAIXA
@@ -51,7 +51,7 @@ sources:
     url: https://www.seduh.df.gov.br/documents/8133848/9838674/ANEXOS-Lei-n%25C2%25BA-6138-e-Decreto-n%25C2%25BA-39.272-2.pdf
     kind: L-mun
     accessed: "2026-11-11"
-    note: "Define permanência prolongada vs. transitória. Sala, dormitórios e cozinha: abertura 1/8 do piso; área de serviço, banheiro e lavabo: 1/10, admitindo ventilação mecânica (trilha D2)."
+    note: "Define permanência prolongada vs. transitória. Sala, dormitórios e cozinha: abertura 1/8 do piso; área de serviço, banheiro e lavabo: 1/10, admitindo ventilação mecânica (trilha D2). A trilha D4 registra o Decreto 39.272/2018 como sucedido pelo Decreto 43.056/2022, sem conferir a vigência item a item; o decreto novo também classifica a guarda de veículos como permanência transitória."
   - id: codigo-civil
     title: "Código Civil (Lei 10.406/2002), arts. 1.299–1.303"
     org: Presidência da República
@@ -182,13 +182,53 @@ sources:
     kind: P
     accessed: "2026-11-11"
   - id: curitiba-15511-2019
-    title: "Lei municipal de Curitiba nº 15.511/2019 (zoneamento) — taxa de permeabilidade mínima"
+    title: "Lei municipal de Curitiba nº 15.511/2019 (zoneamento, uso e ocupação do solo)"
     org: Prefeitura de Curitiba
     year: 2019
     url: https://www.migalhas.com.br/arquivos/2020/7/29773EB9160F0E_PDF_Apresentacao.pdf
     kind: L-mun
     accessed: "2026-11-11"
-    note: "Referência municipal; usada só como aviso, nunca como regra nacional."
+    note: "Mantida para histórico. Deixou de ser a fonte dos 25 % de permeabilidade (trilha D4, DEC-0163): o PDF citado não traz os quadros por zona, e nele 25 % aparece só no art. 122, IV, do setor desportivo. A fonte dos 25 % passou a ser `curitiba-1733-2020`."
+  - id: curitiba-1733-2020
+    title: "Decreto municipal de Curitiba nº 1733/2020 (mecanismos de contenção de cheias) — taxa de permeabilidade"
+    org: Prefeitura de Curitiba
+    year: 2020
+    url: https://mid.curitiba.pr.gov.br/2021/00328242.pdf
+    kind: L-mun
+    accessed: "2026-11-24"
+    note: "Art. 5º, II: obriga contenção quem reduzir a 'taxa de permeabilidade de 25 %, estabelecida no artigo 201' da Lei 15.511/2019; § 1º: há zonas com 50 %. Data do decreto, no PDF: 18/12/2020 (trilha D4). Referência municipal: usada só como aviso, nunca como regra nacional."
+  - id: indaiatuba-4608-2004
+    title: "Lei municipal de Indaiatuba nº 4.608/2004 (Código de Obras), consolidada em 12/11/2021"
+    org: Prefeitura de Indaiatuba
+    year: 2021
+    url: https://indaiatuba.sp.gov.br/download/36/
+    kind: L-mun
+    accessed: "2026-11-24"
+    note: "Arts. 80–81: garagem com 2,50 m de largura e 12,50 m², pé-direito 2,30 m (compartimento, alcança a casa). Só referência citada na descrição da garagem (trilha D4)."
+  - id: anapolis-lc120-2006
+    title: "Lei Complementar de Anápolis nº 120/2006 (Código de Edificações), alterada até 2020"
+    org: Prefeitura de Anápolis
+    year: 2006
+    url: https://www.anapolis.go.gov.br/wp-content/uploads/2025/10/Codigo-de-Edificacoes-_-LC-120-2006.pdf
+    kind: L-mun
+    accessed: "2026-11-24"
+    note: "Anexo II, Tabela I (habitação): garagem de 12,50 m², círculo de 2,50 m e pé-direito de 2,50 m. Só referência citada na descrição da garagem (trilha D4)."
+  - id: goiania-lc364-2023
+    title: "Lei Complementar de Goiânia nº 364/2023 (Código de Obras e Edificações)"
+    org: Prefeitura de Goiânia
+    year: 2023
+    url: https://www.goiania.go.gov.br/Download/legislacao/diariooficial/2023/do_20230113_000007964_suplemento.pdf
+    kind: L-mun
+    accessed: "2026-11-24"
+    note: "Arts. 105, 110 e 112: na casa unifamiliar, 1 vaga exigida, tipo M, 2,40 × 5,00 m. Só referência citada na descrição da garagem (trilha D4)."
+  - id: curitiba-2397-2023
+    title: "Decreto municipal de Curitiba nº 2.397/2023 (normas de edificação)"
+    org: Prefeitura de Curitiba
+    year: 2023
+    url: https://mid.curitiba.pr.gov.br/2024/00427509.pdf
+    kind: L-mun
+    accessed: "2026-11-24"
+    note: "De 19/12/2023, vigente desde 03/01/2024. Arts. 73, I e 74, I: vaga da habitação unifamiliar de 2,20 × 4,50 m, facultada; 2,40 × 5,00 m é das demais vagas. Só referência citada na descrição da garagem (trilha D4)."
   - id: mendonca-2015
     title: "Mendonça — Apartamentos mínimos contemporâneos (dissertação, PPGAU-UFU)"
     org: Universidade Federal de Uberlândia
