@@ -1,0 +1,150 @@
+{
+  "site": {
+    "width_mm": 15000,
+    "depth_mm": 30000,
+    "setbacks": {
+      "front": 5000,
+      "back": 3000,
+      "left": 1500,
+      "right": 1500
+    },
+    "attached_sides": [],
+    "north": "back"
+  },
+  "rooms": [
+    {
+      "id": "sala",
+      "type": "sala",
+      "rect": {
+        "x": 4500,
+        "y": 5100,
+        "w": 2600,
+        "h": 5900
+      },
+      "floor": 0
+    },
+    {
+      "id": "jantar",
+      "type": "sala_jantar",
+      "rect": {
+        "x": 4500,
+        "y": 17700,
+        "w": 2600,
+        "h": 4500
+      },
+      "floor": 0
+    },
+    {
+      "id": "cozinha",
+      "type": "cozinha",
+      "rect": {
+        "x": 4500,
+        "y": 13100,
+        "w": 2600,
+        "h": 4600
+      },
+      "floor": 0
+    },
+    {
+      "id": "lavanderia",
+      "type": "lavanderia",
+      "rect": {
+        "x": 4500,
+        "y": 11000,
+        "w": 2600,
+        "h": 2100
+      },
+      "floor": 0
+    },
+    {
+      "id": "escritorio",
+      "type": "escritorio",
+      "rect": {
+        "x": 8600,
+        "y": 17700,
+        "w": 1800,
+        "h": 4500
+      },
+      "floor": 0
+    },
+    {
+      "id": "circulacao",
+      "type": "circulacao",
+      "rect": {
+        "x": 7100,
+        "y": 17700,
+        "w": 1500,
+        "h": 6600
+      },
+      "floor": 0
+    },
+    {
+      "id": "suite",
+      "type": "quarto",
+      "rect": {
+        "x": 7100,
+        "y": 13100,
+        "w": 3300,
+        "h": 4600
+      },
+      "floor": 0
+    },
+    {
+      "id": "closet",
+      "type": "closet",
+      "rect": {
+        "x": 7100,
+        "y": 11000,
+        "w": 1500,
+        "h": 2100
+      },
+      "floor": 0
+    },
+    {
+      "id": "banho_suite",
+      "type": "banheiro",
+      "rect": {
+        "x": 8600,
+        "y": 11000,
+        "w": 1800,
+        "h": 2100
+      },
+      "floor": 0
+    },
+    {
+      "id": "quarto2",
+      "type": "quarto",
+      "rect": {
+        "x": 4500,
+        "y": 22200,
+        "w": 2600,
+        "h": 4700
+      },
+      "floor": 0
+    },
+    {
+      "id": "quarto3",
+      "type": "quarto",
+      "rect": {
+        "x": 7100,
+        "y": 24300,
+        "w": 3300,
+        "h": 2600
+      },
+      "floor": 0
+    },
+    {
+      "id": "banheiro",
+      "type": "banheiro",
+      "rect": {
+        "x": 8600,
+        "y": 22200,
+        "w": 1800,
+        "h": 2100
+      },
+      "floor": 0
+    }
+  ],
+  "wall_ext_mm": 150,
+  "wall_int_mm": 100
+}

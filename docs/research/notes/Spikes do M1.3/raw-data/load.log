@@ -1,0 +1,108 @@
+hoje large-house load=36 python=0 freeMB=776
+hoje three-bedroom load=35 python=0 freeMB=790
+s1 large-house comprido-6x6 b9 load=2 python=0 freeMB=782
+s1 three-bedroom comprido-6x6 b9 load=36 python=0 freeMB=860
+s1 large-house comprido-4x8 b9 load=23 python=0 freeMB=845
+s1 three-bedroom comprido-4x8 b9 load=33 python=0 freeMB=830
+s1 large-house largo-6x6 b9 load= python=2 freeMB=702
+s1 three-bedroom largo-6x6 b9 load=34 python=0 freeMB=820
+s2 large-house L-fixo-6x6 b9 load=39 python=0 freeMB=797
+  depois: python=0
+s2 three-bedroom L-fixo-6x6 b9 load=64 python=0 freeMB=875
+  depois: python=0
+s2 large-house livre2-6x6 b9 load=0 python=0 freeMB=893
+  depois: python=0
+s2 three-bedroom livre2-6x6 b9 load=37 python=0 freeMB=790
+  depois: python=0
+s2 large-house L-canto-6x6 b9 load=48 python=0 freeMB=747
+  depois: python=0
+s2 three-bedroom L-canto-6x6 b9 load=64 python=0 freeMB=1029
+  depois: python=0
+s3 large-house U-8x8 b9 load=97 python=0 freeMB=796
+  depois: python=0
+s3 three-bedroom U-8x8 b9 load=25 python=0 freeMB=936
+  depois: python=0
+s1-repeat large-house largo-6x6 b9 load=47 python=0 freeMB=821
+  depois: python=0
+s6 large-house comprido-6x6 b2 load=12 python=0 freeMB=985
+  depois: python=0
+s6 three-bedroom comprido-6x6 b2 load=3 python=0 freeMB=691
+  depois: python=0
+s6 large-house comprido-4x8 b2 load=44 python=0 freeMB=785
+  depois: python=0
+s6 three-bedroom comprido-4x8 b2 load=33 python=0 freeMB=852
+  depois: python=0
+s6 large-house largo-6x6 b2 load=31 python=0 freeMB=795
+  depois: python=0
+s6 three-bedroom largo-6x6 b2 load=28 python=0 freeMB=847
+  depois: python=0
+s6 large-house L-fixo-6x6 b2 load=23 python=0 freeMB=888
+  depois: python=0
+s6 three-bedroom L-fixo-6x6 b2 load=23 python=0 freeMB=937
+  depois: python=0
+s6 large-house livre2-6x6 b2 load=45 python=0 freeMB=850
+  depois: python=0
+s6 three-bedroom livre2-6x6 b2 load=29 python=0 freeMB=871
+  depois: python=0
+s6 large-house L-canto-6x6 b2 load=24 python=0 freeMB=900
+  depois: python=0
+s6 three-bedroom L-canto-6x6 b2 load=21 python=0 freeMB=871
+  depois: python=0
+s6 large-house U-8x8 b2 load=23 python=0 freeMB=875
+  depois: python=0
+s6 three-bedroom U-8x8 b2 load=20 python=0 freeMB=884
+  depois: python=0
+s4 load=30 python=0 freeMB=851
+  depois: python=0
+s4 load=41 python=0 freeMB=691
+  depois: python=0
+seeds large-house comprido-6x6 b9 load=27 python=0 freeMB=701
+  depois: python=2
+seeds three-bedroom comprido-6x6 b9 load=47 python=0 freeMB=561
+  depois: python=0
+seeds large-house comprido-4x8 b9 load=28 python=0 freeMB=806
+  depois: python=0
+seeds three-bedroom comprido-4x8 b9 load=33 python=0 freeMB=893
+  depois: python=0
+seeds large-house L-fixo-6x6 b9 load=43 python=0 freeMB=922
+  depois: python=0
+seeds three-bedroom L-fixo-6x6 b9 load= python=0 freeMB=911
+  depois: python=0
+seeds large-house livre2-6x6 b9 load=27 python=0 freeMB=924
+  depois: python=0
+seeds three-bedroom livre2-6x6 b9 load=26 python=0 freeMB=798
+  depois: python=0
+seeds large-house comprido-6x6 b9 load=34 python=0 freeMB=705
+  depois: python=0
+seeds three-bedroom comprido-6x6 b9 load=48 python=0 freeMB=658
+  depois: python=0
+seeds large-house comprido-4x8 b9 load=36 python=0 freeMB=778
+  depois: python=0
+seeds three-bedroom comprido-4x8 b9 load=51 python=0 freeMB=806
+  depois: python=0
+seeds large-house L-fixo-6x6 b9 load=22 python=0 freeMB=899
+  depois: python=0
+seeds three-bedroom L-fixo-6x6 b9 load=36 python=0 freeMB=839
+  depois: python=0
+seeds large-house livre2-6x6 b9 load=24 python=0 freeMB=863
+  depois: python=0
+seeds three-bedroom livre2-6x6 b9 load=27 python=0 freeMB=809
+  depois: python=0
+s4 load=82 python=0 freeMB=695
+  depois: python=0
+s4 10 rep load=34 python=0 freeMB=793
+  depois: python=0
+s4 2 rep load=43 python=0 freeMB=780
+  depois: python=0
+s4 10 padrao load=17 python=0 freeMB=872
+  depois: python=0
+s3 large-house U-raso-8x8 b9 load=31 python=0 freeMB=786
+  depois: python=0
+s3 three-bedroom U-raso-8x8 b9 load=36 python=0 freeMB=840
+  depois: python=0
+s4 10 rep load=31 python=0 freeMB=813
+  depois: python=0
+s4 2 rep load=30 python=0 freeMB=880
+  depois: python=0
+s4 10 padrao load=59 python=0 freeMB=845
+  depois: python=0

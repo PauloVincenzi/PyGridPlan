@@ -1,0 +1,117 @@
+{
+  "site": {
+    "width_mm": 12000,
+    "depth_mm": 30000,
+    "setbacks": {
+      "front": 5000,
+      "back": 2000,
+      "left": 1500,
+      "right": 1500
+    },
+    "attached_sides": [],
+    "north": "left"
+  },
+  "rooms": [
+    {
+      "id": "sala",
+      "type": "sala",
+      "rect": {
+        "x": 1600,
+        "y": 7100,
+        "w": 2700,
+        "h": 6700
+      },
+      "floor": 0
+    },
+    {
+      "id": "cozinha",
+      "type": "cozinha",
+      "rect": {
+        "x": 1600,
+        "y": 5100,
+        "w": 4200,
+        "h": 2000
+      },
+      "floor": 0
+    },
+    {
+      "id": "lavanderia",
+      "type": "lavanderia",
+      "rect": {
+        "x": 1600,
+        "y": 13800,
+        "w": 2700,
+        "h": 2000
+      },
+      "floor": 0
+    },
+    {
+      "id": "circulacao",
+      "type": "circulacao",
+      "rect": {
+        "x": 5800,
+        "y": 5100,
+        "w": 1100,
+        "h": 7600
+      },
+      "floor": 0
+    },
+    {
+      "id": "suite",
+      "type": "quarto",
+      "rect": {
+        "x": 5800,
+        "y": 12700,
+        "w": 4500,
+        "h": 3100
+      },
+      "floor": 0
+    },
+    {
+      "id": "banho_suite",
+      "type": "banheiro",
+      "rect": {
+        "x": 6900,
+        "y": 5100,
+        "w": 1700,
+        "h": 2000
+      },
+      "floor": 0
+    },
+    {
+      "id": "quarto2",
+      "type": "quarto",
+      "rect": {
+        "x": 6900,
+        "y": 7100,
+        "w": 3400,
+        "h": 2800
+      },
+      "floor": 0
+    },
+    {
+      "id": "quarto3",
+      "type": "quarto",
+      "rect": {
+        "x": 6900,
+        "y": 9900,
+        "w": 3400,
+        "h": 2800
+      },
+      "floor": 0
+    },
+    {
+      "id": "banheiro",
+      "type": "banheiro",
+      "rect": {
+        "x": 8600,
+        "y": 5100,
+        "w": 1700,
+        "h": 2000
+      },
+      "floor": 0
+    }
+  ],
+  "wall_ext_mm": 150,
+  "wall_int_mm": 100
+}
