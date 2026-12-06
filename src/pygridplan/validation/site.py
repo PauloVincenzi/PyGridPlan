@@ -29,8 +29,8 @@ def check_site(plan: Plan, defaults: SiteDefaults) -> list[Issue]:
     if ratio < defaults.permeability_min:
         issues.append(Issue(
             code="permeability", recommended=defaults.permeability_min, actual=round(ratio, 3),
-            message=f"área verde {ratio:.0%} < {defaults.permeability_min:.0%} (referência de Curitiba, "
-                    "Lei 15.511/2019; confira a lei do seu município)".replace("%", " %"),
+            message=f"área verde {ratio:.0%} < {defaults.permeability_min:.0%} (referência municipal de Curitiba, "
+                    "Decreto 1733/2020, art. 5º, II; confira a lei do seu município)".replace("%", " %"),
         ))
     for room in plan.rooms:
         distance = side_clearance_mm(room.rect, plan)
