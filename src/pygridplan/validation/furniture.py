@@ -1,0 +1,331 @@
+"""Oráculo "cabe?": o mobiliário de um cômodo, com as zonas de uso, num retângulo W × D (design 5 e 7.2).
+
+Coordenadas locais do cômodo: origem no canto inferior esquerdo, x ao longo da largura, y ao longo da profundidade.
+No giro 0, as costas do móvel olham para -y (a parede de baixo) e a frente para +y; `w` corre em x e `d` em y;
+`left` é o lado -x e `right` o lado +x. O giro r ∈ {0, 90, 180, 270} roda o móvel r graus no sentido anti-horário
+(o mesmo ângulo do INSERT no DXF). Zona de uso: retângulo colado a um lado do corpo, com o comprimento desse lado e a
+profundidade da folga. O alcance (regra 6) fica fora daqui.
+"""
+
+from collections.abc import Sequence
+from dataclasses import dataclass
+
+from ortools.sat.python import cp_model
+
+from pygridplan.model.furniture import RoomSpec
+from pygridplan.model.plan import Rect
+
+# Unidade do modelo CP-SAT, em mm (design 7.2). Os dados são múltiplos dela; fora disso, o cômodo é arredondado para
+# baixo e os móveis, folgas e zonas para cima (o lado conservador). O resultado volta em mm, nessa grade.
+UNIT = 10
+DOOR_ZONE = "zona_porta"
+FREE_ZONE = "area_livre"
+ROTATIONS = (0, 90, 180, 270)
+# Direções (graus anti-horários a partir de +x): para onde olha cada lado do móvel no giro 0; onde fica cada parede.
+SIDE_ANGLE = {"right": 0, "front": 90, "left": 180, "back": 270}
+WALL_ANGLE = {"right": 0, "top": 90, "left": 180, "bottom": 270}
+LATERAL = ("left", "right")  # lados longos da cama e lados menores da mesa
+
+Segment = tuple[str, int, int]  # (parede, início, fim) em mm locais: ao longo de x em bottom/top, de y em left/right
+
+
+@dataclass(frozen=True)
+class Placed:
+    item: str
+    body: Rect
+    rotation: int
+    zones: tuple[Rect, ...]
+
+
+def _down(mm: int) -> int:
+    return mm // UNIT
+
+
+def _up(mm: int) -> int:
+    return -(-mm // UNIT)
+
+
+def _angle(side: str, rotation: int) -> int:
+    return (SIDE_ANGLE[side] + rotation) % 360
+
+
+def _glue(x1, x2, y1, y2, angle: int, depth: int):
+    """Cantos (x1, x2, y1, y2) da faixa de profundidade `depth` colada ao lado do retângulo que olha para `angle`."""
+    return {
+        0: (x2, x2 + depth, y1, y2),
+        90: (x1, x2, y2, y2 + depth),
+        180: (x1 - depth, x1, y1, y2),
+        270: (x1, x2, y1 - depth, y1),
+    }[angle]
+
+
+def _sized(zones: tuple[tuple[str, int], ...]) -> list[tuple[str, int]]:
+    """Folga 0 (personalização) = sem zona."""
+    return [(side, mm) for side, mm in zones if mm > 0]
+
+
+def _edge(x1, x2, y1, y2, angle: int, width: int, depth: int):
+    """(coordenada do lado que olha para `angle`, coordenada da parede desse lado)."""
+    return {0: (x2, width), 90: (y2, depth), 180: (x1, 0), 270: (y1, 0)}[angle]
+
+
+@dataclass
+class _Vars:
+    x1: cp_model.IntVar
+    x2: cp_model.IntVar
+    y1: cp_model.IntVar
+    y2: cp_model.IntVar
+
+    def corners(self):
+        return self.x1, self.x2, self.y1, self.y2
+
+
+@dataclass
+class _Box(_Vars):
+    rotations: tuple[int, ...]
+    rot: list[cp_model.IntVar]  # um literal por giro
+    ix: cp_model.IntervalVar
+    iy: cp_model.IntervalVar
+
+
+def fits(
+    spec: RoomSpec, width: int, depth: int, door_walls: Sequence[Segment] | None = None
+) -> tuple[Placed, ...] | None:
+    """Um arranjo que cumpre as regras de composição, ou None. Ordem: os itens do conjunto, a zona da porta e as
+    áreas livres. `door_walls=None` libera a porta em qualquer parede."""
+    if spec.min_width is not None and min(width, depth) < spec.min_width:
+        return None
+    W, D = _down(width), _down(depth)
+    m = cp_model.CpModel()
+
+    def rect_vars() -> _Vars:
+        return _Vars(m.new_int_var(0, W, ""), m.new_int_var(0, W, ""), m.new_int_var(0, D, ""), m.new_int_var(0, D, ""))
+
+    def flush(b: _Vars, angle: int, enforce: list) -> None:
+        coord, wall = _edge(*b.corners(), angle, W, D)
+        m.add(coord == wall).only_enforce_if(enforce)
+
+    def box(w: int, d: int, rotations: tuple[int, ...], wall: bool) -> _Box:
+        rot = [m.new_bool_var("") for _ in rotations]
+        m.add_exactly_one(rot)
+        turned = m.new_bool_var("")
+        m.add(turned == sum(lit for lit, r in zip(rot, rotations) if r % 180))
+        v = rect_vars()
+        b = _Box(*v.corners(), rotations, rot,
+                 m.new_interval_var(v.x1, w + (d - w) * turned, v.x2, ""),
+                 m.new_interval_var(v.y1, d + (w - d) * turned, v.y2, ""))
+        if wall:
+            for lit, r in zip(rot, rotations):
+                flush(b, _angle("back", r), [lit])
+        return b
+
+    def glued(b: _Box, side: str, depth_u: int, active) -> _Vars:
+        z = rect_vars()
+        for lit, r in zip(b.rot, b.rotations):
+            when = [lit] if active is None else [lit, active]
+            for var, value in zip(z.corners(), _glue(*b.corners(), _angle(side, r), depth_u)):
+                m.add(var == value).only_enforce_if(when)
+        return z
+
+    def apart(b: _Vars, z: _Vars, active=None, unless: Sequence = ()) -> None:
+        lits = [m.new_bool_var("") for _ in range(4)]
+        for lit, (lo, hi) in zip(lits, ((b.x2, z.x1), (z.x2, b.x1), (b.y2, z.y1), (z.y2, b.y1))):
+            m.add(lo <= hi).only_enforce_if(lit)
+        clause = m.add_bool_or(lits + list(unless))
+        if active is not None:
+            clause.only_enforce_if(active)
+
+    bodies: list[_Box] = []
+    zones: list[list[tuple[str, _Vars, cp_model.LiteralT | None]]] = []  # por item: (lado, zona, literal de ativa)
+    for item in spec.items:
+        b = box(_up(item.w), _up(item.d), ROTATIONS, item.wall)
+        own: list[tuple[str, _Vars, cp_model.LiteralT | None]] = []
+        drops: dict[str, cp_model.IntVar] = {}
+        if item.short_side_on_wall:  # um lado menor pode encostar na parede, e aí perde a zona (regra 4)
+            drops = {side: m.new_bool_var("") for side in LATERAL}
+            m.add_at_most_one(drops.values())
+            for side, drop in drops.items():
+                for lit, r in zip(b.rot, b.rotations):
+                    flush(b, _angle(side, r), [drop, lit])
+        for side, mm in _sized(item.zones):
+            active = ~drops[side] if side in drops else None
+            own.append((side, glued(b, side, _up(mm), active), active))
+        if item.side_zone:  # um dos lados longos, à escolha (regra 4)
+            right = m.new_bool_var("")
+            for side, active in (("left", ~right), ("right", right)):
+                own.append((side, glued(b, side, _up(item.side_zone), active), active))
+        bodies.append(b)
+        zones.append(own)
+
+    door = box(_up(spec.door_width), _up(spec.door_depth), ROTATIONS, wall=True)
+    if door_walls is not None:
+        chosen = []
+        for wall, start, end in door_walls:
+            lit = m.new_bool_var("")
+            facing = ROTATIONS.index((WALL_ANGLE[wall] - SIDE_ANGLE["back"]) % 360)  # o giro com as costas nessa parede
+            m.add_implication(lit, door.rot[facing])
+            lo, hi = (door.x1, door.x2) if wall in ("bottom", "top") else (door.y1, door.y2)
+            m.add(lo >= _up(start)).only_enforce_if(lit)
+            m.add(hi <= _down(end)).only_enforce_if(lit)
+            chosen.append(lit)
+        m.add_bool_or(chosen)
+    free = [box(_up(f.w), _up(f.d), (0, 90), wall=False) for f in spec.free_zones]
+
+    m.add_no_overlap_2d([b.ix for b in bodies], [b.iy for b in bodies])
+    same_wall: dict[tuple[int, int], cp_model.IntVar] = {}
+    for k, (item, b) in enumerate(zip(spec.items, bodies)):
+        for j, own in enumerate(zones):
+            if j == k:
+                continue
+            bed = spec.items[j]
+            for side, z, active in own:
+                unless = []
+                if item.nightstand and item.wall and bed.sleeps > 0 and bed.wall and side in LATERAL:  # regra 7
+                    if (k, j) not in same_wall:
+                        same_wall[k, j] = m.new_bool_var("")
+                        for a, c in zip(b.rot, bodies[j].rot):
+                            m.add(a == c).only_enforce_if(same_wall[k, j])
+                    unless = [same_wall[k, j]]
+                apart(b, z, active, unless)
+        for z in [door, *free]:
+            apart(b, z)
+
+    solver = cp_model.CpSolver()
+    solver.parameters.num_workers = 1
+    solver.parameters.random_seed = 0
+    status = solver.solve(m)
+    if status == cp_model.MODEL_INVALID:  # erro de programação
+        raise RuntimeError(f"modelo CP-SAT inválido: {m.validate()}")
+    if status not in (cp_model.OPTIMAL, cp_model.FEASIBLE):
+        return None
+
+    def rect(v: _Vars) -> Rect:
+        x1, x2, y1, y2 = (solver.value(c) * UNIT for c in v.corners())
+        return Rect(x=x1, y=y1, w=x2 - x1, h=y2 - y1)
+
+    def rotation(b: _Box) -> int:
+        return next(r for lit, r in zip(b.rot, b.rotations) if solver.boolean_value(lit))
+
+    def on(active) -> bool:
+        return active is None or solver.boolean_value(active)
+
+    placed = [
+        Placed(item.id, rect(b), rotation(b), tuple(rect(z) for _, z, active in own if on(active)))
+        for item, b, own in zip(spec.items, bodies, zones)
+    ]
+    placed.append(Placed(DOOR_ZONE, rect(door), rotation(door), ()))
+    placed += [Placed(FREE_ZONE, rect(f), rotation(f), ()) for f in free]
+    return tuple(placed)
+
+
+def arrangement_errors(
+    spec: RoomSpec, width: int, depth: int, placed: Sequence[Placed], door_walls: Sequence[Segment] | None = None
+) -> list[str]:
+    """Confere um arranjo contra as regras, sem o CP-SAT. Lista vazia = válido. Usa a grade de `fits`."""
+    errors: list[str] = []
+    shorter = min(width, depth)
+    if spec.min_width is not None and shorter < spec.min_width:
+        errors.append(f"o lado menor do cômodo ({shorter} mm) é menor que a largura mínima ({spec.min_width} mm)")
+    expected = [i.id for i in spec.items] + [DOOR_ZONE] + [FREE_ZONE] * len(spec.free_zones)
+    if [p.item for p in placed] != expected:
+        return errors + [f"o arranjo traz {[p.item for p in placed]}, e não {expected}"]
+    W, D = _down(width) * UNIT, _down(depth) * UNIT
+    room = Rect(x=0, y=0, w=W, h=D)
+    n = len(spec.items)
+
+    def flush(r: Rect, angle: int) -> bool:
+        coord, wall = _edge(r.x, r.x2, r.y, r.y2, angle, W, D)
+        return coord == wall
+
+    def strip(r: Rect, angle: int, mm: int) -> Rect:
+        x1, x2, y1, y2 = _glue(r.x, r.x2, r.y, r.y2, angle, _up(mm) * UNIT)
+        return Rect(x=x1, y=y1, w=x2 - x1, h=y2 - y1)
+
+    def shape_ok(p: Placed, w: int, d: int, rotations: tuple[int, ...], label: str) -> bool:
+        if p.rotation not in rotations:
+            errors.append(f"{label}: giro {p.rotation} inválido")
+            return False
+        w, d = _up(w) * UNIT, _up(d) * UNIT
+        size = (w, d) if p.rotation % 180 == 0 else (d, w)
+        if (p.body.w, p.body.h) != size:
+            errors.append(f"{label}: corpo de {p.body.w} × {p.body.h} mm, e não {size[0]} × {size[1]} mm")
+            return False
+        if not room.contains(p.body):
+            errors.append(f"{label}: fora do cômodo")
+        return True
+
+    labeled: list[list[tuple[str, Rect]]] = []  # zonas de uso de cada item, com o lado
+    for item, p in zip(spec.items, placed):
+        own: list[tuple[str, Rect]] = []
+        labeled.append(own)
+        if not shape_ok(p, item.w, item.d, ROTATIONS, item.name):
+            continue
+        if item.wall and not flush(p.body, _angle("back", p.rotation)):
+            errors.append(f"{item.name}: as costas não encostam numa parede")
+        left = list(p.zones)
+
+        def take(side: str, mm: int) -> bool:
+            z = strip(p.body, _angle(side, p.rotation), mm)
+            if z in left:
+                left.remove(z)
+                own.append((side, z))
+                return True
+            return False
+
+        dropped = 0
+        for side, mm in _sized(item.zones):
+            if take(side, mm):
+                continue
+            if item.short_side_on_wall and side in LATERAL and flush(p.body, _angle(side, p.rotation)):
+                dropped += 1
+            else:
+                errors.append(f"{item.name}: falta a zona de uso do lado {side}")
+        if dropped > 1:
+            errors.append(f"{item.name}: só um lado menor pode encostar na parede sem zona")
+        if item.side_zone and sum(take(side, item.side_zone) for side in LATERAL) != 1:
+            errors.append(f"{item.name}: precisa de zona de uso em um, e só um, dos lados longos")
+        if left:
+            errors.append(f"{item.name}: zona de uso que nenhuma regra pede")
+        if any(not room.contains(z) for _, z in own):
+            errors.append(f"{item.name}: zona de uso fora do cômodo")
+
+    for a in range(n):
+        for b in range(a + 1, n):
+            if placed[a].body.overlaps_interior(placed[b].body):
+                errors.append(f"{spec.items[a].name} e {spec.items[b].name} se sobrepõem")
+
+    def same_wall(k: int, j: int) -> bool:  # costas de k e cabeceira de j na mesma parede
+        back = _angle("back", placed[k].rotation)
+        same = back == _angle("back", placed[j].rotation)
+        return same and flush(placed[k].body, back) and flush(placed[j].body, back)
+
+    for k, item in enumerate(spec.items):
+        body = placed[k].body
+        for j, own in enumerate(labeled):
+            if j == k:
+                continue
+            bed = spec.items[j]
+            for side, z in own:
+                nightstand = item.nightstand and bed.sleeps > 0 and side in LATERAL and same_wall(k, j)  # regra 7
+                if body.overlaps_interior(z) and not nightstand:
+                    errors.append(f"{item.name} invade a zona de uso de {bed.name}")
+
+    door = placed[n]
+    if shape_ok(door, spec.door_width, spec.door_depth, ROTATIONS, "zona da porta"):
+        back = _angle("back", door.rotation)
+        if not flush(door.body, back):
+            errors.append("zona da porta: não encosta numa parede")
+        elif door_walls is not None:
+            wall = next(w for w, a in WALL_ANGLE.items() if a == back)
+            lo, hi = (door.body.x, door.body.x2) if wall in ("bottom", "top") else (door.body.y, door.body.y2)
+            if not any(w == wall and start <= lo and hi <= end for w, start, end in door_walls):
+                errors.append(f"zona da porta: fora dos trechos de parede permitidos ({wall}, {lo}–{hi} mm)")
+
+    for f, p in zip(spec.free_zones, placed[n + 1:]):
+        shape_ok(p, f.w, f.d, (0, 90), "área livre")
+    for z in placed[n:]:
+        label = "zona da porta" if z.item == DOOR_ZONE else "área livre"
+        for item, p in zip(spec.items, placed):
+            if p.body.overlaps_interior(z.body):
+                errors.append(f"{item.name} invade a {label}")
+    return errors
