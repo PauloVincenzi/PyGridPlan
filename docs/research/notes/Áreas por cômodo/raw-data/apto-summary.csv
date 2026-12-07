@@ -1,0 +1,52 @@
+source_id,housing,standard,city,years,room_type,stat,value,locator,reading
+silva-2024-ufpa,apartamento,indefinido,Belém-PA,2005-2017,setor_social,n,137,p. 50-51 (137 apartamentos de 137 edifícios) e Tabela 1 p. 67,prim
+silva-2024-ufpa,apartamento,indefinido,Belém-PA,2005-2017,setor_social,mean,45.01,Tabela 1 p. 67,prim
+silva-2024-ufpa,apartamento,indefinido,Belém-PA,2005-2017,setor_social,sd,24.99,Tabela 1 p. 67,prim
+silva-2024-ufpa,apartamento,indefinido,Belém-PA,2005-2017,setor_social,min,13.85,Tabela 1 p. 67,prim
+silva-2024-ufpa,apartamento,indefinido,Belém-PA,2005-2017,setor_social,max,135.17,Tabela 1 p. 67,prim
+silva-2024-ufpa,apartamento,indefinido,Belém-PA,2005-2017,setor_intimo,n,137,p. 50-51 e Tabela 1 p. 67,prim
+silva-2024-ufpa,apartamento,indefinido,Belém-PA,2005-2017,setor_intimo,mean,48.54,Tabela 1 p. 67,prim
+silva-2024-ufpa,apartamento,indefinido,Belém-PA,2005-2017,setor_intimo,sd,20.23,Tabela 1 p. 67,prim
+silva-2024-ufpa,apartamento,indefinido,Belém-PA,2005-2017,setor_intimo,min,15.69,Tabela 1 p. 67,prim
+silva-2024-ufpa,apartamento,indefinido,Belém-PA,2005-2017,setor_intimo,max,123.83,Tabela 1 p. 67,prim
+silva-2024-ufpa,apartamento,indefinido,Belém-PA,2005-2017,setor_servico,n,137,p. 50-51 e Tabela 1 p. 67,prim
+silva-2024-ufpa,apartamento,indefinido,Belém-PA,2005-2017,setor_servico,mean,17.50,Tabela 1 p. 67,prim
+silva-2024-ufpa,apartamento,indefinido,Belém-PA,2005-2017,setor_servico,sd,8.39,Tabela 1 p. 67,prim
+silva-2024-ufpa,apartamento,indefinido,Belém-PA,2005-2017,setor_servico,min,5.59,Tabela 1 p. 67,prim
+silva-2024-ufpa,apartamento,indefinido,Belém-PA,2005-2017,setor_servico,max,43.85,Tabela 1 p. 67,prim
+silva-2024-ufpa,apartamento,indefinido,Belém-PA,2017,setor_social,mean,77.67,texto e Gráfico 8 p. 63 (n do ano não informado),prim
+silva-2024-ufpa,apartamento,indefinido,Belém-PA,2012,setor_social,mean,60.99,texto e Gráfico 8 p. 63 (n do ano não informado),prim
+silva-2024-ufpa,apartamento,indefinido,Belém-PA,2015,setor_social,mean,58.43,texto e Gráfico 8 p. 63 (n do ano não informado),prim
+silva-2024-ufpa,apartamento,indefinido,Belém-PA,2008,setor_social,mean,49.31,texto e Gráfico 8 p. 63 (n do ano não informado),prim
+silva-2024-ufpa,apartamento,indefinido,Belém-PA,2006,setor_social,mean,47.41,texto e Gráfico 8 p. 63 (n do ano não informado),prim
+silva-2024-ufpa,apartamento,indefinido,Belém-PA,2017,setor_intimo,mean,61.53,texto e Gráfico 9 p. 64 (n do ano não informado),prim
+silva-2024-ufpa,apartamento,indefinido,Belém-PA,2006,setor_intimo,mean,55.97,texto e Gráfico 9 p. 64 (n do ano não informado),prim
+silva-2024-ufpa,apartamento,indefinido,Belém-PA,2008,setor_intimo,mean,53.91,texto e Gráfico 9 p. 64 (n do ano não informado),prim
+silva-2024-ufpa,apartamento,indefinido,Belém-PA,2012,setor_intimo,mean,53.48,texto e Gráfico 9 p. 64 (n do ano não informado),prim
+silva-2024-ufpa,apartamento,indefinido,Belém-PA,2005,setor_intimo,mean,52.85,texto e Gráfico 9 p. 64 (n do ano não informado),prim
+silva-2024-ufpa,apartamento,indefinido,Belém-PA,2017,setor_servico,mean,22.39,texto e Gráfico 10 p. 64-65 (n do ano não informado),prim
+silva-2024-ufpa,apartamento,indefinido,Belém-PA,2006,setor_servico,mean,20.62,texto e Gráfico 10 p. 64-65 (n do ano não informado),prim
+silva-2024-ufpa,apartamento,indefinido,Belém-PA,2008,setor_servico,mean,20.02,texto e Gráfico 10 p. 64-65 (n do ano não informado),prim
+silva-2024-ufpa,apartamento,indefinido,Belém-PA,2015,setor_servico,mean,19.56,texto e Gráfico 10 p. 64-65 (n do ano não informado),prim
+silva-2024-ufpa,apartamento,indefinido,Belém-PA,2012,setor_servico,mean,18.86,texto e Gráfico 10 p. 64-65 (n do ano não informado),prim
+carolino-2018-ufpb,apartamento,indefinido,João Pessoa-PB,1979-1988,setor_servico,n,8,p. 85-87 (8 plantas tipo de 5 edifícios em Tambaú),prim
+carolino-2018-ufpb,apartamento,indefinido,João Pessoa-PB,1979-1988,setor_servico,mean,33.75,p. 86,prim
+carolino-2018-ufpb,apartamento,indefinido,João Pessoa-PB,1979-1988,cozinha,mean,14,p. 86 ('cerca de 14m²'; aproximado),prim
+carolino-2018-ufpb,apartamento,indefinido,João Pessoa-PB,1979-1988,setor_social,mean,52,p. 86,prim
+carolino-2018-ufpb,apartamento,indefinido,João Pessoa-PB,1979-1988,sala,mean,17,p. 87 (sala de estar; 'área média de 17 e 20m²'),prim
+carolino-2018-ufpb,apartamento,indefinido,João Pessoa-PB,1979-1988,sala_jantar,mean,20,p. 87 (sala de jantar),prim
+carolino-2018-ufpb,apartamento,indefinido,João Pessoa-PB,1990-1999,setor_servico,min,8,p. 90 (grupo 1: 4 plantas de 51 a 84 m²; cozinha + área de serviço),prim
+carolino-2018-ufpb,apartamento,indefinido,João Pessoa-PB,1990-1999,setor_servico,max,14,p. 90 (grupo 1: 4 plantas de 51 a 84 m²),prim
+carolino-2018-ufpb,apartamento,indefinido,João Pessoa-PB,1990-1999,quarto,mean,13,p. 91 (grupo 1; suíte 'aproximadamente 13m²'),prim
+carolino-2018-ufpb,apartamento,indefinido,João Pessoa-PB,1990-1999,setor_servico,mean,22,p. 93 (grupo 2: 6 plantas de 89 a 116 m² com DCE),prim
+carolino-2018-ufpb,apartamento,indefinido,João Pessoa-PB,1990-1999,cozinha,min,8,p. 93 (grupo 2),prim
+carolino-2018-ufpb,apartamento,indefinido,João Pessoa-PB,1990-1999,cozinha,max,11,p. 93 (grupo 2),prim
+carolino-2018-ufpb,apartamento,indefinido,João Pessoa-PB,1990-1999,setor_social,mean,28,p. 93 (grupo 2),prim
+carolino-2018-ufpb,apartamento,indefinido,João Pessoa-PB,1990-1999,sala,min,6,p. 93 (grupo 2; 'salas de estar e jantar ... entre 6 e 14m²'),prim
+carolino-2018-ufpb,apartamento,indefinido,João Pessoa-PB,1990-1999,sala,max,14,p. 93 (grupo 2),prim
+carolino-2018-ufpb,apartamento,indefinido,João Pessoa-PB,1990-1999,sala_jantar,min,6,p. 93 (grupo 2; mesma frase),prim
+carolino-2018-ufpb,apartamento,indefinido,João Pessoa-PB,1990-1999,sala_jantar,max,14,p. 93 (grupo 2),prim
+carolino-2018-ufpb,apartamento,indefinido,João Pessoa-PB,1990-1999,setor_intimo,min,44,p. 94 (grupo 2),prim
+carolino-2018-ufpb,apartamento,indefinido,João Pessoa-PB,1990-1999,setor_intimo,max,65,p. 94 (grupo 2),prim
+carolino-2018-ufpb,apartamento,indefinido,João Pessoa-PB,2000-2009,setor_social,min,19,p. 103 (grupo 3: 11 plantas de 60 a 82 m²),prim
+carolino-2018-ufpb,apartamento,indefinido,João Pessoa-PB,2000-2009,setor_social,max,30,p. 103 (grupo 3),prim

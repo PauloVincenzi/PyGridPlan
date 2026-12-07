@@ -1,0 +1,7 @@
+source_id,unit_id,housing,standard,city,year,room_label_original,room_type,area_m2,locator,reading
+ibape-maia,IBAPE-EX,casa,indefinido,indefinido,2020,QUARTO,quarto,7.40,"slide 30 (Planta baixa), após slide 29 Condomínio residencial",prim
+ibape-maia,IBAPE-EX,casa,indefinido,indefinido,2020,QUARTO,quarto_solteiro,6.93,"slide 30 (Planta baixa), após slide 29 Condomínio residencial",prim
+ibape-maia,IBAPE-EX,casa,indefinido,indefinido,2020,BANHEIRO,banheiro,2.09,"slide 30 (Planta baixa), após slide 29 Condomínio residencial",prim
+ibape-maia,IBAPE-EX,casa,indefinido,indefinido,2020,CIRCULAÇÃO,circulacao,0.99,"slide 30 (Planta baixa), após slide 29 Condomínio residencial",prim
+ibape-maia,IBAPE-EX,casa,indefinido,indefinido,2020,SALA,sala,9.88,"slide 30 (Planta baixa), após slide 29 Condomínio residencial",prim
+ibape-maia,IBAPE-EX,casa,indefinido,indefinido,2020,COZINHA,cozinha,5.31,"slide 30 (Planta baixa), após slide 29 Condomínio residencial",prim

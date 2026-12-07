@@ -1,0 +1,8 @@
+source_id,unit_id,housing,standard,city,year,room_label_original,room_type,area_m2,locator,reading
+ba-car-mcmvr-2025,BA-MCMV-Rural-casa-2Q,casa,baixo,Bahia (zona rural),2025,"01 quarto com 8,76 m2",quarto,8.76,"Memorial descritivo, p. 1 (lista do programa mínimo) · casal = maior quarto [X]",prim
+ba-car-mcmvr-2025,BA-MCMV-Rural-casa-2Q,casa,baixo,Bahia (zona rural),2025,"01 quarto com 8,32 m2",quarto_solteiro,8.32,"Memorial descritivo, p. 1 (lista do programa mínimo)",prim
+ba-car-mcmvr-2025,BA-MCMV-Rural-casa-2Q,casa,baixo,Bahia (zona rural),2025,"01 sala de estar e jantar com 13,34 m²",sala,13.34,"Memorial descritivo, p. 1 (lista do programa mínimo)",prim
+ba-car-mcmvr-2025,BA-MCMV-Rural-casa-2Q,casa,baixo,Bahia (zona rural),2025,"01 sanitário adaptável a PCD com 4,52 m²",banheiro,4.52,"Memorial descritivo, p. 1 (lista do programa mínimo)",prim
+ba-car-mcmvr-2025,BA-MCMV-Rural-casa-2Q,casa,baixo,Bahia (zona rural),2025,"01 cozinha com 5,07 m²",cozinha,5.07,"Memorial descritivo, p. 1 (lista do programa mínimo)",prim
+ba-car-mcmvr-2025,BA-MCMV-Rural-casa-2Q,casa,baixo,Bahia (zona rural),2025,"01 área de serviço coberta com 2,13 m²",lavanderia,2.13,"Memorial descritivo, p. 1 (lista do programa mínimo)",prim
+ba-car-mcmvr-2025,BA-MCMV-Rural-casa-2Q,casa,baixo,Bahia (zona rural),2025,"01 varanda coberta com 4,90 m²",varanda,4.9,"Memorial descritivo, p. 1 (lista do programa mínimo)",prim

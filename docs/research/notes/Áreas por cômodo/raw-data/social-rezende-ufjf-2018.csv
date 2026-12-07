@@ -1,0 +1,7 @@
+source_id,unit_id,housing,standard,city,year,room_label_original,room_type,area_m2,locator,reading
+rezende-ufjf-2018,JF-MiguelMarinho-UH-sobrado4UH-faixa1,apartamento,baixo,Juiz de Fora-MG,,"Sala, aproximadamente 10,00 m²",sala,10.0,"seção 6.3.3.1, p. 91 (valor aproximado no texto)",prim
+rezende-ufjf-2018,JF-MiguelMarinho-UH-sobrado4UH-faixa1,apartamento,baixo,Juiz de Fora-MG,,"Cozinha integrada à sala, aproximadamente 6,50 m²",cozinha,6.5,"seção 6.3.3.2, p. 96 (valor aproximado no texto)",prim
+rezende-ufjf-2018,JF-MiguelMarinho-UH-sobrado4UH-faixa1,apartamento,baixo,Juiz de Fora-MG,,"Área de serviço (1,60m²)",lavanderia,1.6,"seção 6.3.3.2, p. 96-97",prim
+rezende-ufjf-2018,JF-MiguelMarinho-UH-sobrado4UH-faixa1,apartamento,baixo,Juiz de Fora-MG,,"Banheiro (2,26 m²)",banheiro,2.26,"seção 6.3.3.2, p. 97",prim
+rezende-ufjf-2018,JF-MiguelMarinho-UH-sobrado4UH-faixa1,apartamento,baixo,Juiz de Fora-MG,,"Quarto 7,95 m²",quarto,7.95,"seção 6.3.3.3 (""dois quartos com áreas de 7,70 m² e 7,95 m²""); qual é o de casal não é dito · casal = maior quarto [X]",prim
+rezende-ufjf-2018,JF-MiguelMarinho-UH-sobrado4UH-faixa1,apartamento,baixo,Juiz de Fora-MG,,"Quarto 7,70 m²",quarto_solteiro,7.7,seção 6.3.3.3; qual é o de casal não é dito,prim

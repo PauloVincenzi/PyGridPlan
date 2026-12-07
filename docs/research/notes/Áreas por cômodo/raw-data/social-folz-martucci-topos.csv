@@ -1,0 +1,7 @@
+source_id,unit_id,housing,standard,city,year,room_label_original,room_type,area_m2,locator,reading
+folz-martucci-topos,CDHU-VI-22F-apto,apartamento,baixo,Estado de São Paulo (Caderno de Tipologias CDHU),,Dormitório 1,quarto,8.18,"Figura 6 (VI-22F) / Figura 7 (VI-22K), p. 35; cotas da planta: 3,135 x 2,61 = 8,182",derivado
+folz-martucci-topos,CDHU-VI-22F-apto,apartamento,baixo,Estado de São Paulo (Caderno de Tipologias CDHU),,Dormitório 2,quarto_solteiro,8.18,"Figura 6 (VI-22F) / Figura 7 (VI-22K), p. 35; cotas da planta: 3,135 x 2,61 = 8,182",derivado
+folz-martucci-topos,CDHU-VI-22F-apto,apartamento,baixo,Estado de São Paulo (Caderno de Tipologias CDHU),,Sala,sala,11.79,"Figura 6 (VI-22F) / Figura 7 (VI-22K), p. 35; cotas da planta: 3,135 x 3,76 = 11,788 (supõe sala retangular)",derivado
+folz-martucci-topos,CDHU-VI-22K-apto,apartamento,baixo,Estado de São Paulo (Caderno de Tipologias CDHU),,Dormitório 1,quarto,8.06,"Figura 6 (VI-22F) / Figura 7 (VI-22K), p. 35; cotas da planta: 3,21 x 2,51 = 8,057",derivado
+folz-martucci-topos,CDHU-VI-22K-apto,apartamento,baixo,Estado de São Paulo (Caderno de Tipologias CDHU),,Dormitório 2,quarto_solteiro,7.74,"Figura 6 (VI-22F) / Figura 7 (VI-22K), p. 35; cotas da planta: 3,21 x 2,41 = 7,736",derivado
+folz-martucci-topos,CDHU-VI-22K-apto,apartamento,baixo,Estado de São Paulo (Caderno de Tipologias CDHU),,Sala,sala,12.93,"Figura 6 (VI-22F) / Figura 7 (VI-22K), p. 35; cotas da planta: 2,51 x 5,15 = 12,927 (supõe sala retangular)",derivado

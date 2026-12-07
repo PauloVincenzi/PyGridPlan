@@ -1,0 +1,211 @@
+source_id,unit_id,housing,standard,city,year,room_label_original,room_type,area_m2,locator,reading
+construindocasas-projetopronto,CC3Q-02-83m2,casa,normal,indefinido,2021,Quarto 3,quarto,13.10,"artigo 19 plantas 3 quartos, planta 2, imagem Planta-de-casa-terrea-com-3-quartos-1-min.jpg",prim
+construindocasas-projetopronto,CC3Q-02-83m2,casa,normal,indefinido,2021,Bwc,banheiro,3.88,"artigo 19 plantas 3 quartos, planta 2, imagem Planta-de-casa-terrea-com-3-quartos-1-min.jpg",prim
+construindocasas-projetopronto,CC3Q-02-83m2,casa,normal,indefinido,2021,Cozinha,cozinha,5.15,"artigo 19 plantas 3 quartos, planta 2, imagem Planta-de-casa-terrea-com-3-quartos-1-min.jpg",prim
+construindocasas-projetopronto,CC3Q-02-83m2,casa,normal,indefinido,2021,Sala Estar/Jantar,sala,17.39,"artigo 19 plantas 3 quartos, planta 2, imagem Planta-de-casa-terrea-com-3-quartos-1-min.jpg",prim
+construindocasas-projetopronto,CC3Q-02-83m2,casa,normal,indefinido,2021,Circ.,circulacao,3.83,"artigo 19 plantas 3 quartos, planta 2, imagem Planta-de-casa-terrea-com-3-quartos-1-min.jpg",prim
+construindocasas-projetopronto,CC3Q-02-83m2,casa,normal,indefinido,2021,Quarto 2,quarto_solteiro,8.54,"artigo 19 plantas 3 quartos, planta 2, imagem Planta-de-casa-terrea-com-3-quartos-1-min.jpg",prim
+construindocasas-projetopronto,CC3Q-02-83m2,casa,normal,indefinido,2021,Quarto 1,quarto_solteiro,8.28,"artigo 19 plantas 3 quartos, planta 2, imagem Planta-de-casa-terrea-com-3-quartos-1-min.jpg",prim
+construindocasas-projetopronto,CC3Q-02-83m2,casa,normal,indefinido,2021,Garagem,garagem,14.21,"artigo 19 plantas 3 quartos, planta 2, imagem Planta-de-casa-terrea-com-3-quartos-1-min.jpg",prim
+construindocasas-projetopronto,CC3Q-03-107m2,casa,normal,indefinido,2021,Suite,quarto,10.29,"artigo 19 plantas 3 quartos, planta 3, imagem Planta-de-casa-terrea-com-3-quartos-2-min.jpg",prim
+construindocasas-projetopronto,CC3Q-03-107m2,casa,normal,indefinido,2021,Bwc,banheiro,2.40,"artigo 19 plantas 3 quartos, planta 3, imagem Planta-de-casa-terrea-com-3-quartos-2-min.jpg",prim
+construindocasas-projetopronto,CC3Q-03-107m2,casa,normal,indefinido,2021,Quarto1,quarto_solteiro,10.58,"artigo 19 plantas 3 quartos, planta 3, imagem Planta-de-casa-terrea-com-3-quartos-2-min.jpg",prim
+construindocasas-projetopronto,CC3Q-03-107m2,casa,normal,indefinido,2021,Quarto 2,quarto_solteiro,8.27,"artigo 19 plantas 3 quartos, planta 3, imagem Planta-de-casa-terrea-com-3-quartos-2-min.jpg",prim
+construindocasas-projetopronto,CC3Q-03-107m2,casa,normal,indefinido,2021,Circ.,circulacao,3.00,"artigo 19 plantas 3 quartos, planta 3, imagem Planta-de-casa-terrea-com-3-quartos-2-min.jpg",prim
+construindocasas-projetopronto,CC3Q-03-107m2,casa,normal,indefinido,2021,Bwc,banheiro,4.35,"artigo 19 plantas 3 quartos, planta 3, imagem Planta-de-casa-terrea-com-3-quartos-2-min.jpg",prim
+construindocasas-projetopronto,CC3Q-03-107m2,casa,normal,indefinido,2021,Cozinha/Jantar,outro,13.11,"artigo 19 plantas 3 quartos, planta 3, imagem Planta-de-casa-terrea-com-3-quartos-2-min.jpg",prim
+construindocasas-projetopronto,CC3Q-03-107m2,casa,normal,indefinido,2021,Sala Estar,sala,7.91,"artigo 19 plantas 3 quartos, planta 3, imagem Planta-de-casa-terrea-com-3-quartos-2-min.jpg",prim
+construindocasas-projetopronto,CC3Q-03-107m2,casa,normal,indefinido,2021,Varanda,varanda,7.71,"artigo 19 plantas 3 quartos, planta 3, imagem Planta-de-casa-terrea-com-3-quartos-2-min.jpg",prim
+construindocasas-projetopronto,CC3Q-03-107m2,casa,normal,indefinido,2021,Área Serv.,lavanderia,4.98,"artigo 19 plantas 3 quartos, planta 3, imagem Planta-de-casa-terrea-com-3-quartos-2-min.jpg",prim
+construindocasas-projetopronto,CC3Q-03-107m2,casa,normal,indefinido,2021,Garagem,garagem,20.09,"artigo 19 plantas 3 quartos, planta 3, imagem Planta-de-casa-terrea-com-3-quartos-2-min.jpg",prim
+construindocasas-projetopronto,CC3Q-04-119m2,casa,normal,indefinido,2021,Garagem,garagem,13.44,"artigo 19 plantas 3 quartos, planta 4, imagem Planta-de-casa-terrea-com-3-quartos-3-min.jpg",prim
+construindocasas-projetopronto,CC3Q-04-119m2,casa,normal,indefinido,2021,Cozinha,cozinha,11.31,"artigo 19 plantas 3 quartos, planta 4, imagem Planta-de-casa-terrea-com-3-quartos-3-min.jpg",prim
+construindocasas-projetopronto,CC3Q-04-119m2,casa,normal,indefinido,2021,Sala Jantar,sala_jantar,12.96,"artigo 19 plantas 3 quartos, planta 4, imagem Planta-de-casa-terrea-com-3-quartos-3-min.jpg",prim
+construindocasas-projetopronto,CC3Q-04-119m2,casa,normal,indefinido,2021,Bwc,banheiro,2.40,"artigo 19 plantas 3 quartos, planta 4, imagem Planta-de-casa-terrea-com-3-quartos-3-min.jpg",prim
+construindocasas-projetopronto,CC3Q-04-119m2,casa,normal,indefinido,2021,Sala Estar,sala,11.94,"artigo 19 plantas 3 quartos, planta 4, imagem Planta-de-casa-terrea-com-3-quartos-3-min.jpg",prim
+construindocasas-projetopronto,CC3Q-04-119m2,casa,normal,indefinido,2021,Suite,quarto,8.05,"artigo 19 plantas 3 quartos, planta 4, imagem Planta-de-casa-terrea-com-3-quartos-3-min.jpg",prim
+construindocasas-projetopronto,CC3Q-04-119m2,casa,normal,indefinido,2021,Quarto 2,quarto_solteiro,8.54,"artigo 19 plantas 3 quartos, planta 4, imagem Planta-de-casa-terrea-com-3-quartos-3-min.jpg",prim
+construindocasas-projetopronto,CC3Q-04-119m2,casa,normal,indefinido,2021,Circ.,circulacao,2.90,"artigo 19 plantas 3 quartos, planta 4, imagem Planta-de-casa-terrea-com-3-quartos-3-min.jpg",prim
+construindocasas-projetopronto,CC3Q-04-119m2,casa,normal,indefinido,2021,Quarto 1,quarto_solteiro,8.12,"artigo 19 plantas 3 quartos, planta 4, imagem Planta-de-casa-terrea-com-3-quartos-3-min.jpg",prim
+construindocasas-projetopronto,CC3Q-04-119m2,casa,normal,indefinido,2021,Bwc,banheiro,4.17,"artigo 19 plantas 3 quartos, planta 4, imagem Planta-de-casa-terrea-com-3-quartos-3-min.jpg",prim
+construindocasas-projetopronto,CC3Q-05-121m2,casa,normal,indefinido,2021,Closet,closet,3.87,"artigo 19 plantas 3 quartos, planta 5, imagem Planta-de-casa-terrea-com-3-quartos-4-min.jpg",prim
+construindocasas-projetopronto,CC3Q-05-121m2,casa,normal,indefinido,2021,Bwc,banheiro,4.05,"artigo 19 plantas 3 quartos, planta 5, imagem Planta-de-casa-terrea-com-3-quartos-4-min.jpg",prim
+construindocasas-projetopronto,CC3Q-05-121m2,casa,normal,indefinido,2021,Bwc,banheiro,4.05,"artigo 19 plantas 3 quartos, planta 5, imagem Planta-de-casa-terrea-com-3-quartos-4-min.jpg",prim
+construindocasas-projetopronto,CC3Q-05-121m2,casa,normal,indefinido,2021,Cozinha,cozinha,8.00,"artigo 19 plantas 3 quartos, planta 5, imagem Planta-de-casa-terrea-com-3-quartos-4-min.jpg",prim
+construindocasas-projetopronto,CC3Q-05-121m2,casa,normal,indefinido,2021,Garagem,garagem,26.47,"artigo 19 plantas 3 quartos, planta 5, imagem Planta-de-casa-terrea-com-3-quartos-4-min.jpg",prim
+construindocasas-projetopronto,CC3Q-05-121m2,casa,normal,indefinido,2021,Suíte,quarto,10.38,"artigo 19 plantas 3 quartos, planta 5, imagem Planta-de-casa-terrea-com-3-quartos-4-min.jpg",prim
+construindocasas-projetopronto,CC3Q-05-121m2,casa,normal,indefinido,2021,Circ.,circulacao,4.20,"artigo 19 plantas 3 quartos, planta 5, imagem Planta-de-casa-terrea-com-3-quartos-4-min.jpg",prim
+construindocasas-projetopronto,CC3Q-05-121m2,casa,normal,indefinido,2021,Sala Estar/Jantar,sala,22.00,"artigo 19 plantas 3 quartos, planta 5, imagem Planta-de-casa-terrea-com-3-quartos-4-min.jpg",prim
+construindocasas-projetopronto,CC3Q-05-121m2,casa,normal,indefinido,2021,Quarto 2,quarto_solteiro,11.22,"artigo 19 plantas 3 quartos, planta 5, imagem Planta-de-casa-terrea-com-3-quartos-4-min.jpg",prim
+construindocasas-projetopronto,CC3Q-05-121m2,casa,normal,indefinido,2021,Quarto 1,quarto_solteiro,9.52,"artigo 19 plantas 3 quartos, planta 5, imagem Planta-de-casa-terrea-com-3-quartos-4-min.jpg",prim
+construindocasas-projetopronto,CC3Q-06-123m2,casa,normal,indefinido,2021,Quarto 2,quarto_solteiro,9.40,"artigo 19 plantas 3 quartos, planta 6, imagem Planta-de-casa-terrea-com-3-quartos-5-min.jpg",prim
+construindocasas-projetopronto,CC3Q-06-123m2,casa,normal,indefinido,2021,Quarto 1,quarto_solteiro,8.04,"artigo 19 plantas 3 quartos, planta 6, imagem Planta-de-casa-terrea-com-3-quartos-5-min.jpg",prim
+construindocasas-projetopronto,CC3Q-06-123m2,casa,normal,indefinido,2021,Bwc,banheiro,3.31,"artigo 19 plantas 3 quartos, planta 6, imagem Planta-de-casa-terrea-com-3-quartos-5-min.jpg",prim
+construindocasas-projetopronto,CC3Q-06-123m2,casa,normal,indefinido,2021,Suíte,quarto,18.03,"artigo 19 plantas 3 quartos, planta 6, imagem Planta-de-casa-terrea-com-3-quartos-5-min.jpg",prim
+construindocasas-projetopronto,CC3Q-06-123m2,casa,normal,indefinido,2021,Bwc,banheiro,4.77,"artigo 19 plantas 3 quartos, planta 6, imagem Planta-de-casa-terrea-com-3-quartos-5-min.jpg",prim
+construindocasas-projetopronto,CC3Q-06-123m2,casa,normal,indefinido,2021,Circ.,circulacao,3.05,"artigo 19 plantas 3 quartos, planta 6, imagem Planta-de-casa-terrea-com-3-quartos-5-min.jpg",prim
+construindocasas-projetopronto,CC3Q-06-123m2,casa,normal,indefinido,2021,Hall Ext.,outro,5.29,"artigo 19 plantas 3 quartos, planta 6, imagem Planta-de-casa-terrea-com-3-quartos-5-min.jpg",prim
+construindocasas-projetopronto,CC3Q-06-123m2,casa,normal,indefinido,2021,Cozinha,cozinha,11.28,"artigo 19 plantas 3 quartos, planta 6, imagem Planta-de-casa-terrea-com-3-quartos-5-min.jpg",prim
+construindocasas-projetopronto,CC3Q-06-123m2,casa,normal,indefinido,2021,Sala Estar/Jantar,sala,22.37,"artigo 19 plantas 3 quartos, planta 6, imagem Planta-de-casa-terrea-com-3-quartos-5-min.jpg",prim
+construindocasas-projetopronto,CC3Q-06-123m2,casa,normal,indefinido,2021,Garagem,garagem,17.13,"artigo 19 plantas 3 quartos, planta 6, imagem Planta-de-casa-terrea-com-3-quartos-5-min.jpg",prim
+construindocasas-projetopronto,CC3Q-07-130m2,casa,normal,indefinido,2021,Quarto 1,quarto_solteiro,8.50,"artigo 19 plantas 3 quartos, planta 7, imagem Planta-de-casa-terrea-com-3-quartos-6-min.jpg",prim
+construindocasas-projetopronto,CC3Q-07-130m2,casa,normal,indefinido,2021,Quarto 2,quarto_solteiro,8.21,"artigo 19 plantas 3 quartos, planta 7, imagem Planta-de-casa-terrea-com-3-quartos-6-min.jpg",prim
+construindocasas-projetopronto,CC3Q-07-130m2,casa,normal,indefinido,2021,Bwc,banheiro,3.37,"artigo 19 plantas 3 quartos, planta 7, imagem Planta-de-casa-terrea-com-3-quartos-6-min.jpg",prim
+construindocasas-projetopronto,CC3Q-07-130m2,casa,normal,indefinido,2021,Bwc,banheiro,3.37,"artigo 19 plantas 3 quartos, planta 7, imagem Planta-de-casa-terrea-com-3-quartos-6-min.jpg",prim
+construindocasas-projetopronto,CC3Q-07-130m2,casa,normal,indefinido,2021,Suite,quarto,11.48,"artigo 19 plantas 3 quartos, planta 7, imagem Planta-de-casa-terrea-com-3-quartos-6-min.jpg",prim
+construindocasas-projetopronto,CC3Q-07-130m2,casa,normal,indefinido,2021,Circ.,circulacao,6.09,"artigo 19 plantas 3 quartos, planta 7, imagem Planta-de-casa-terrea-com-3-quartos-6-min.jpg",prim
+construindocasas-projetopronto,CC3Q-07-130m2,casa,normal,indefinido,2021,Hall Ext.,outro,2.08,"artigo 19 plantas 3 quartos, planta 7, imagem Planta-de-casa-terrea-com-3-quartos-6-min.jpg",prim
+construindocasas-projetopronto,CC3Q-07-130m2,casa,normal,indefinido,2021,Varanda,varanda,9.42,"artigo 19 plantas 3 quartos, planta 7, imagem Planta-de-casa-terrea-com-3-quartos-6-min.jpg",prim
+construindocasas-projetopronto,CC3Q-07-130m2,casa,normal,indefinido,2021,Sala Estar/Jantar,sala,29.60,"artigo 19 plantas 3 quartos, planta 7, imagem Planta-de-casa-terrea-com-3-quartos-6-min.jpg",prim
+construindocasas-projetopronto,CC3Q-07-130m2,casa,normal,indefinido,2021,Garagem,garagem,15.25,"artigo 19 plantas 3 quartos, planta 7, imagem Planta-de-casa-terrea-com-3-quartos-6-min.jpg",prim
+construindocasas-projetopronto,CC3Q-07-130m2,casa,normal,indefinido,2021,Cozinha,cozinha,9.97,"artigo 19 plantas 3 quartos, planta 7, imagem Planta-de-casa-terrea-com-3-quartos-6-min.jpg",prim
+construindocasas-projetopronto,CC3Q-08-133m2,casa,normal,indefinido,2021,Bwc,banheiro,4.80,"artigo 19 plantas 3 quartos, planta 8, imagem Planta-de-casa-terrea-com-3-quartos-7-min.jpg",prim
+construindocasas-projetopronto,CC3Q-08-133m2,casa,normal,indefinido,2021,Suite,quarto,10.91,"artigo 19 plantas 3 quartos, planta 8, imagem Planta-de-casa-terrea-com-3-quartos-7-min.jpg",prim
+construindocasas-projetopronto,CC3Q-08-133m2,casa,normal,indefinido,2021,Quarto1,quarto_solteiro,9.60,"artigo 19 plantas 3 quartos, planta 8, imagem Planta-de-casa-terrea-com-3-quartos-7-min.jpg",prim
+construindocasas-projetopronto,CC3Q-08-133m2,casa,normal,indefinido,2021,Bwc,banheiro,5.85,"artigo 19 plantas 3 quartos, planta 8, imagem Planta-de-casa-terrea-com-3-quartos-7-min.jpg",prim
+construindocasas-projetopronto,CC3Q-08-133m2,casa,normal,indefinido,2021,Garagem,garagem,20.67,"artigo 19 plantas 3 quartos, planta 8, imagem Planta-de-casa-terrea-com-3-quartos-7-min.jpg",prim
+construindocasas-projetopronto,CC3Q-08-133m2,casa,normal,indefinido,2021,Circ.,circulacao,4.04,"artigo 19 plantas 3 quartos, planta 8, imagem Planta-de-casa-terrea-com-3-quartos-7-min.jpg",prim
+construindocasas-projetopronto,CC3Q-08-133m2,casa,normal,indefinido,2021,Hall Ext.,outro,3.28,"artigo 19 plantas 3 quartos, planta 8, imagem Planta-de-casa-terrea-com-3-quartos-7-min.jpg",prim
+construindocasas-projetopronto,CC3Q-08-133m2,casa,normal,indefinido,2021,Quarto2,quarto_solteiro,9.12,"artigo 19 plantas 3 quartos, planta 8, imagem Planta-de-casa-terrea-com-3-quartos-7-min.jpg",prim
+construindocasas-projetopronto,CC3Q-08-133m2,casa,normal,indefinido,2021,Sala Estar,sala,12.42,"artigo 19 plantas 3 quartos, planta 8, imagem Planta-de-casa-terrea-com-3-quartos-7-min.jpg",prim
+construindocasas-projetopronto,CC3Q-08-133m2,casa,normal,indefinido,2021,Lav.,lavabo,1.91,"artigo 19 plantas 3 quartos, planta 8, imagem Planta-de-casa-terrea-com-3-quartos-7-min.jpg",prim
+construindocasas-projetopronto,CC3Q-08-133m2,casa,normal,indefinido,2021,WC (compartimento do vaso do lavabo),outro,1.84,"artigo 19 plantas 3 quartos, planta 8, imagem Planta-de-casa-terrea-com-3-quartos-7-min.jpg",prim
+construindocasas-projetopronto,CC3Q-08-133m2,casa,normal,indefinido,2021,Cozinha,cozinha,14.74,"artigo 19 plantas 3 quartos, planta 8, imagem Planta-de-casa-terrea-com-3-quartos-7-min.jpg",prim
+construindocasas-projetopronto,CC3Q-08-133m2,casa,normal,indefinido,2021,Sala Jantar,sala_jantar,15.75,"artigo 19 plantas 3 quartos, planta 8, imagem Planta-de-casa-terrea-com-3-quartos-7-min.jpg",prim
+construindocasas-projetopronto,CC3Q-09-135m2,casa,normal,indefinido,2021,Cozinha/Jantar,outro,14.80,"artigo 19 plantas 3 quartos, planta 9, imagem Planta-de-casa-terrea-com-3-quartos-8-min.jpg",prim
+construindocasas-projetopronto,CC3Q-09-135m2,casa,normal,indefinido,2021,Sala Estar,sala,13.60,"artigo 19 plantas 3 quartos, planta 9, imagem Planta-de-casa-terrea-com-3-quartos-8-min.jpg",prim
+construindocasas-projetopronto,CC3Q-09-135m2,casa,normal,indefinido,2021,Bwc,banheiro,4.33,"artigo 19 plantas 3 quartos, planta 9, imagem Planta-de-casa-terrea-com-3-quartos-8-min.jpg",prim
+construindocasas-projetopronto,CC3Q-09-135m2,casa,normal,indefinido,2021,A. Serv.,lavanderia,4.20,"artigo 19 plantas 3 quartos, planta 9, imagem Planta-de-casa-terrea-com-3-quartos-8-min.jpg",prim
+construindocasas-projetopronto,CC3Q-09-135m2,casa,normal,indefinido,2021,Bwc,banheiro,3.44,"artigo 19 plantas 3 quartos, planta 9, imagem Planta-de-casa-terrea-com-3-quartos-8-min.jpg",prim
+construindocasas-projetopronto,CC3Q-09-135m2,casa,normal,indefinido,2021,Circ.,circulacao,5.85,"artigo 19 plantas 3 quartos, planta 9, imagem Planta-de-casa-terrea-com-3-quartos-8-min.jpg",prim
+construindocasas-projetopronto,CC3Q-09-135m2,casa,normal,indefinido,2021,Circ.,circulacao,4.59,"artigo 19 plantas 3 quartos, planta 9, imagem Planta-de-casa-terrea-com-3-quartos-8-min.jpg",prim
+construindocasas-projetopronto,CC3Q-09-135m2,casa,normal,indefinido,2021,Hall Int.,hall,1.35,"artigo 19 plantas 3 quartos, planta 9, imagem Planta-de-casa-terrea-com-3-quartos-8-min.jpg",prim
+construindocasas-projetopronto,CC3Q-09-135m2,casa,normal,indefinido,2021,Hall Ext.,outro,2.14,"artigo 19 plantas 3 quartos, planta 9, imagem Planta-de-casa-terrea-com-3-quartos-8-min.jpg",prim
+construindocasas-projetopronto,CC3Q-09-135m2,casa,normal,indefinido,2021,Suite,quarto,13.47,"artigo 19 plantas 3 quartos, planta 9, imagem Planta-de-casa-terrea-com-3-quartos-8-min.jpg",prim
+construindocasas-projetopronto,CC3Q-09-135m2,casa,normal,indefinido,2021,Quarto 2,quarto_solteiro,9.30,"artigo 19 plantas 3 quartos, planta 9, imagem Planta-de-casa-terrea-com-3-quartos-8-min.jpg",prim
+construindocasas-projetopronto,CC3Q-09-135m2,casa,normal,indefinido,2021,Quarto 1,quarto_solteiro,11.49,"artigo 19 plantas 3 quartos, planta 9, imagem Planta-de-casa-terrea-com-3-quartos-8-min.jpg",prim
+construindocasas-projetopronto,CC3Q-09-135m2,casa,normal,indefinido,2021,Garagem,garagem,33.05,"artigo 19 plantas 3 quartos, planta 9, imagem Planta-de-casa-terrea-com-3-quartos-8-min.jpg",prim
+construindocasas-projetopronto,CC3Q-10-139m2,casa,normal,indefinido,2021,Bwc,banheiro,3.82,"artigo 19 plantas 3 quartos, planta 10, imagem Planta-de-casa-terrea-com-3-quartos-9-min.jpg",prim
+construindocasas-projetopronto,CC3Q-10-139m2,casa,normal,indefinido,2021,Suite,quarto,11.25,"artigo 19 plantas 3 quartos, planta 10, imagem Planta-de-casa-terrea-com-3-quartos-9-min.jpg",prim
+construindocasas-projetopronto,CC3Q-10-139m2,casa,normal,indefinido,2021,Quarto 2,quarto_solteiro,8.12,"artigo 19 plantas 3 quartos, planta 10, imagem Planta-de-casa-terrea-com-3-quartos-9-min.jpg",prim
+construindocasas-projetopronto,CC3Q-10-139m2,casa,normal,indefinido,2021,Bwc,banheiro,3.82,"artigo 19 plantas 3 quartos, planta 10, imagem Planta-de-casa-terrea-com-3-quartos-9-min.jpg",prim
+construindocasas-projetopronto,CC3Q-10-139m2,casa,normal,indefinido,2021,Quarto 1,quarto_solteiro,11.25,"artigo 19 plantas 3 quartos, planta 10, imagem Planta-de-casa-terrea-com-3-quartos-9-min.jpg",prim
+construindocasas-projetopronto,CC3Q-10-139m2,casa,normal,indefinido,2021,Circ.,circulacao,3.36,"artigo 19 plantas 3 quartos, planta 10, imagem Planta-de-casa-terrea-com-3-quartos-9-min.jpg",prim
+construindocasas-projetopronto,CC3Q-10-139m2,casa,normal,indefinido,2021,Garagem,garagem,33.46,"artigo 19 plantas 3 quartos, planta 10, imagem Planta-de-casa-terrea-com-3-quartos-9-min.jpg",prim
+construindocasas-projetopronto,CC3Q-10-139m2,casa,normal,indefinido,2021,Cozinha/Jantar,outro,28.56,"artigo 19 plantas 3 quartos, planta 10, imagem Planta-de-casa-terrea-com-3-quartos-9-min.jpg",prim
+construindocasas-projetopronto,CC3Q-10-139m2,casa,normal,indefinido,2021,Sala Estar,sala,18.90,"artigo 19 plantas 3 quartos, planta 10, imagem Planta-de-casa-terrea-com-3-quartos-9-min.jpg",prim
+construindocasas-projetopronto,CC3Q-12-146m2,casa,normal,indefinido,2021,Quarto 1,quarto_solteiro,12.73,"artigo 19 plantas 3 quartos, planta 12, imagem Planta-de-casa-terrea-com-3-quartos-11-min.jpg",prim
+construindocasas-projetopronto,CC3Q-12-146m2,casa,normal,indefinido,2021,Quarto 2,quarto_solteiro,8.72,"artigo 19 plantas 3 quartos, planta 12, imagem Planta-de-casa-terrea-com-3-quartos-11-min.jpg",prim
+construindocasas-projetopronto,CC3Q-12-146m2,casa,normal,indefinido,2021,Bwc,banheiro,3.70,"artigo 19 plantas 3 quartos, planta 12, imagem Planta-de-casa-terrea-com-3-quartos-11-min.jpg",prim
+construindocasas-projetopronto,CC3Q-12-146m2,casa,normal,indefinido,2021,Bwc,banheiro,3.67,"artigo 19 plantas 3 quartos, planta 12, imagem Planta-de-casa-terrea-com-3-quartos-11-min.jpg",prim
+construindocasas-projetopronto,CC3Q-12-146m2,casa,normal,indefinido,2021,Suite,quarto,15.12,"artigo 19 plantas 3 quartos, planta 12, imagem Planta-de-casa-terrea-com-3-quartos-11-min.jpg",prim
+construindocasas-projetopronto,CC3Q-12-146m2,casa,normal,indefinido,2021,Circ.,circulacao,4.08,"artigo 19 plantas 3 quartos, planta 12, imagem Planta-de-casa-terrea-com-3-quartos-11-min.jpg",prim
+construindocasas-projetopronto,CC3Q-12-146m2,casa,normal,indefinido,2021,Cozinha,cozinha,17.90,"artigo 19 plantas 3 quartos, planta 12, imagem Planta-de-casa-terrea-com-3-quartos-11-min.jpg",prim
+construindocasas-projetopronto,CC3Q-12-146m2,casa,normal,indefinido,2021,Sala Estar/Jantar,sala,25.80,"artigo 19 plantas 3 quartos, planta 12, imagem Planta-de-casa-terrea-com-3-quartos-11-min.jpg",prim
+construindocasas-projetopronto,CC3Q-12-146m2,casa,normal,indefinido,2021,Hall,hall,3.87,"artigo 19 plantas 3 quartos, planta 12, imagem Planta-de-casa-terrea-com-3-quartos-11-min.jpg",prim
+construindocasas-projetopronto,CC3Q-12-146m2,casa,normal,indefinido,2021,Garagem,garagem,36.35,"artigo 19 plantas 3 quartos, planta 12, imagem Planta-de-casa-terrea-com-3-quartos-11-min.jpg",prim
+construindocasas-projetopronto,CC3Q-13-157m2,casa,normal,indefinido,2021,Sala Jantar,sala_jantar,14.45,"artigo 19 plantas 3 quartos, planta 13, imagem Planta-de-casa-terrea-com-3-quartos-12-min.jpg",prim
+construindocasas-projetopronto,CC3Q-13-157m2,casa,normal,indefinido,2021,Sala Estar,sala,17.80,"artigo 19 plantas 3 quartos, planta 13, imagem Planta-de-casa-terrea-com-3-quartos-12-min.jpg",prim
+construindocasas-projetopronto,CC3Q-13-157m2,casa,normal,indefinido,2021,Cozinha,cozinha,13.42,"artigo 19 plantas 3 quartos, planta 13, imagem Planta-de-casa-terrea-com-3-quartos-12-min.jpg",prim
+construindocasas-projetopronto,CC3Q-13-157m2,casa,normal,indefinido,2021,Hall Int.,hall,6.24,"artigo 19 plantas 3 quartos, planta 13, imagem Planta-de-casa-terrea-com-3-quartos-12-min.jpg",prim
+construindocasas-projetopronto,CC3Q-13-157m2,casa,normal,indefinido,2021,Hall Ext.,outro,3.99,"artigo 19 plantas 3 quartos, planta 13, imagem Planta-de-casa-terrea-com-3-quartos-12-min.jpg",prim
+construindocasas-projetopronto,CC3Q-13-157m2,casa,normal,indefinido,2021,Quarto 2,quarto_solteiro,12.50,"artigo 19 plantas 3 quartos, planta 13, imagem Planta-de-casa-terrea-com-3-quartos-12-min.jpg",prim
+construindocasas-projetopronto,CC3Q-13-157m2,casa,normal,indefinido,2021,Circ.,circulacao,9.79,"artigo 19 plantas 3 quartos, planta 13, imagem Planta-de-casa-terrea-com-3-quartos-12-min.jpg",prim
+construindocasas-projetopronto,CC3Q-13-157m2,casa,normal,indefinido,2021,Suite,quarto,13.36,"artigo 19 plantas 3 quartos, planta 13, imagem Planta-de-casa-terrea-com-3-quartos-12-min.jpg",prim
+construindocasas-projetopronto,CC3Q-13-157m2,casa,normal,indefinido,2021,Quarto 1,quarto_solteiro,11.31,"artigo 19 plantas 3 quartos, planta 13, imagem Planta-de-casa-terrea-com-3-quartos-12-min.jpg",prim
+construindocasas-projetopronto,CC3Q-13-157m2,casa,normal,indefinido,2021,Bwc,banheiro,4.27,"artigo 19 plantas 3 quartos, planta 13, imagem Planta-de-casa-terrea-com-3-quartos-12-min.jpg",prim
+construindocasas-projetopronto,CC3Q-13-157m2,casa,normal,indefinido,2021,Bwc,banheiro,4.27,"artigo 19 plantas 3 quartos, planta 13, imagem Planta-de-casa-terrea-com-3-quartos-12-min.jpg",prim
+construindocasas-projetopronto,CC3Q-13-157m2,casa,normal,indefinido,2021,Garagem,garagem,23.75,"artigo 19 plantas 3 quartos, planta 13, imagem Planta-de-casa-terrea-com-3-quartos-12-min.jpg",prim
+construindocasas-projetopronto,CC3Q-14-159m2,casa,normal,indefinido,2021,Garagem,garagem,27.25,"artigo 19 plantas 3 quartos, planta 14, imagem Planta-de-casa-terrea-com-3-quartos-13-min.jpg",prim
+construindocasas-projetopronto,CC3Q-14-159m2,casa,normal,indefinido,2021,Sala Jantar/Cozinha,outro,32.96,"artigo 19 plantas 3 quartos, planta 14, imagem Planta-de-casa-terrea-com-3-quartos-13-min.jpg",prim
+construindocasas-projetopronto,CC3Q-14-159m2,casa,normal,indefinido,2021,Quarto 1,quarto_solteiro,11.25,"artigo 19 plantas 3 quartos, planta 14, imagem Planta-de-casa-terrea-com-3-quartos-13-min.jpg",prim
+construindocasas-projetopronto,CC3Q-14-159m2,casa,normal,indefinido,2021,Hall Int.,hall,3.65,"artigo 19 plantas 3 quartos, planta 14, imagem Planta-de-casa-terrea-com-3-quartos-13-min.jpg",prim
+construindocasas-projetopronto,CC3Q-14-159m2,casa,normal,indefinido,2021,Hall Ext.,outro,4.18,"artigo 19 plantas 3 quartos, planta 14, imagem Planta-de-casa-terrea-com-3-quartos-13-min.jpg",prim
+construindocasas-projetopronto,CC3Q-14-159m2,casa,normal,indefinido,2021,Circ.,circulacao,3.35,"artigo 19 plantas 3 quartos, planta 14, imagem Planta-de-casa-terrea-com-3-quartos-13-min.jpg",prim
+construindocasas-projetopronto,CC3Q-14-159m2,casa,normal,indefinido,2021,Quarto 2,quarto_solteiro,8.82,"artigo 19 plantas 3 quartos, planta 14, imagem Planta-de-casa-terrea-com-3-quartos-13-min.jpg",prim
+construindocasas-projetopronto,CC3Q-14-159m2,casa,normal,indefinido,2021,Bwc,banheiro,4.18,"artigo 19 plantas 3 quartos, planta 14, imagem Planta-de-casa-terrea-com-3-quartos-13-min.jpg",prim
+construindocasas-projetopronto,CC3Q-14-159m2,casa,normal,indefinido,2021,Suite,quarto,11.54,"artigo 19 plantas 3 quartos, planta 14, imagem Planta-de-casa-terrea-com-3-quartos-13-min.jpg",prim
+construindocasas-projetopronto,CC3Q-14-159m2,casa,normal,indefinido,2021,Bwc (rótulo parcialmente encoberto),banheiro,3.37,"artigo 19 plantas 3 quartos, planta 14, imagem Planta-de-casa-terrea-com-3-quartos-13-min.jpg",prim
+construindocasas-projetopronto,CC3Q-14-159m2,casa,normal,indefinido,2021,Sala Estar,sala,18.35,"artigo 19 plantas 3 quartos, planta 14, imagem Planta-de-casa-terrea-com-3-quartos-13-min.jpg",prim
+construindocasas-projetopronto,CC3Q-15-165m2,casa,normal,indefinido,2021,Cozinha,cozinha,21.84,"artigo 19 plantas 3 quartos, planta 15, imagem Planta-de-casa-terrea-com-3-quartos-14-min.jpg",prim
+construindocasas-projetopronto,CC3Q-15-165m2,casa,normal,indefinido,2021,Sala Jantar,sala_jantar,16.68,"artigo 19 plantas 3 quartos, planta 15, imagem Planta-de-casa-terrea-com-3-quartos-14-min.jpg",prim
+construindocasas-projetopronto,CC3Q-15-165m2,casa,normal,indefinido,2021,Sala Estar,sala,15.24,"artigo 19 plantas 3 quartos, planta 15, imagem Planta-de-casa-terrea-com-3-quartos-14-min.jpg",prim
+construindocasas-projetopronto,CC3Q-15-165m2,casa,normal,indefinido,2021,Lavabo,lavabo,1.80,"artigo 19 plantas 3 quartos, planta 15, imagem Planta-de-casa-terrea-com-3-quartos-14-min.jpg",prim
+construindocasas-projetopronto,CC3Q-15-165m2,casa,normal,indefinido,2021,A. Serv.,lavanderia,4.32,"artigo 19 plantas 3 quartos, planta 15, imagem Planta-de-casa-terrea-com-3-quartos-14-min.jpg",prim
+construindocasas-projetopronto,CC3Q-15-165m2,casa,normal,indefinido,2021,Hall Int.,hall,1.08,"artigo 19 plantas 3 quartos, planta 15, imagem Planta-de-casa-terrea-com-3-quartos-14-min.jpg",prim
+construindocasas-projetopronto,CC3Q-15-165m2,casa,normal,indefinido,2021,Circ.,circulacao,11.64,"artigo 19 plantas 3 quartos, planta 15, imagem Planta-de-casa-terrea-com-3-quartos-14-min.jpg",prim
+construindocasas-projetopronto,CC3Q-15-165m2,casa,normal,indefinido,2021,Suite,quarto,10.08,"artigo 19 plantas 3 quartos, planta 15, imagem Planta-de-casa-terrea-com-3-quartos-14-min.jpg",prim
+construindocasas-projetopronto,CC3Q-15-165m2,casa,normal,indefinido,2021,Quarto 2,quarto_solteiro,9.97,"artigo 19 plantas 3 quartos, planta 15, imagem Planta-de-casa-terrea-com-3-quartos-14-min.jpg",prim
+construindocasas-projetopronto,CC3Q-15-165m2,casa,normal,indefinido,2021,Bwc,banheiro,5.59,"artigo 19 plantas 3 quartos, planta 15, imagem Planta-de-casa-terrea-com-3-quartos-14-min.jpg",prim
+construindocasas-projetopronto,CC3Q-15-165m2,casa,normal,indefinido,2021,Quarto 1,quarto_solteiro,9.97,"artigo 19 plantas 3 quartos, planta 15, imagem Planta-de-casa-terrea-com-3-quartos-14-min.jpg",prim
+construindocasas-projetopronto,CC3Q-15-165m2,casa,normal,indefinido,2021,Garagem,garagem,31.29,"artigo 19 plantas 3 quartos, planta 15, imagem Planta-de-casa-terrea-com-3-quartos-14-min.jpg",prim
+construindocasas-projetopronto,CC3Q-15-165m2,casa,normal,indefinido,2021,Bwc,banheiro,3.24,"artigo 19 plantas 3 quartos, planta 15, imagem Planta-de-casa-terrea-com-3-quartos-14-min.jpg",prim
+construindocasas-projetopronto,CC3Q-16-196m2,casa,alto,indefinido,2021,A. Lazer,outro,18.42,"artigo 19 plantas 3 quartos, planta 16, imagem Planta-de-casa-terrea-com-3-quartos-15-min.jpg",prim
+construindocasas-projetopronto,CC3Q-16-196m2,casa,alto,indefinido,2021,Cozinha,cozinha,19.35,"artigo 19 plantas 3 quartos, planta 16, imagem Planta-de-casa-terrea-com-3-quartos-15-min.jpg",prim
+construindocasas-projetopronto,CC3Q-16-196m2,casa,alto,indefinido,2021,Sala Estar,sala,16.45,"artigo 19 plantas 3 quartos, planta 16, imagem Planta-de-casa-terrea-com-3-quartos-15-min.jpg",prim
+construindocasas-projetopronto,CC3Q-16-196m2,casa,alto,indefinido,2021,Lavanderia,lavanderia,3.81,"artigo 19 plantas 3 quartos, planta 16, imagem Planta-de-casa-terrea-com-3-quartos-15-min.jpg",prim
+construindocasas-projetopronto,CC3Q-16-196m2,casa,alto,indefinido,2021,Circ.,circulacao,8.59,"artigo 19 plantas 3 quartos, planta 16, imagem Planta-de-casa-terrea-com-3-quartos-15-min.jpg",prim
+construindocasas-projetopronto,CC3Q-16-196m2,casa,alto,indefinido,2021,Circ.,circulacao,1.77,"artigo 19 plantas 3 quartos, planta 16, imagem Planta-de-casa-terrea-com-3-quartos-15-min.jpg",prim
+construindocasas-projetopronto,CC3Q-16-196m2,casa,alto,indefinido,2021,Lavabo,lavabo,2.76,"artigo 19 plantas 3 quartos, planta 16, imagem Planta-de-casa-terrea-com-3-quartos-15-min.jpg",prim
+construindocasas-projetopronto,CC3Q-16-196m2,casa,alto,indefinido,2021,Circ.,circulacao,2.80,"artigo 19 plantas 3 quartos, planta 16, imagem Planta-de-casa-terrea-com-3-quartos-15-min.jpg",prim
+construindocasas-projetopronto,CC3Q-16-196m2,casa,alto,indefinido,2021,Hall Ext.,outro,2.45,"artigo 19 plantas 3 quartos, planta 16, imagem Planta-de-casa-terrea-com-3-quartos-15-min.jpg",prim
+construindocasas-projetopronto,CC3Q-16-196m2,casa,alto,indefinido,2021,Suíte,quarto,23.20,"artigo 19 plantas 3 quartos, planta 16, imagem Planta-de-casa-terrea-com-3-quartos-15-min.jpg",prim
+construindocasas-projetopronto,CC3Q-16-196m2,casa,alto,indefinido,2021,Quarto 2,quarto_solteiro,13.10,"artigo 19 plantas 3 quartos, planta 16, imagem Planta-de-casa-terrea-com-3-quartos-15-min.jpg",prim
+construindocasas-projetopronto,CC3Q-16-196m2,casa,alto,indefinido,2021,Bwc,banheiro,3.89,"artigo 19 plantas 3 quartos, planta 16, imagem Planta-de-casa-terrea-com-3-quartos-15-min.jpg",prim
+construindocasas-projetopronto,CC3Q-16-196m2,casa,alto,indefinido,2021,Quarto 1,quarto_solteiro,12.25,"artigo 19 plantas 3 quartos, planta 16, imagem Planta-de-casa-terrea-com-3-quartos-15-min.jpg",prim
+construindocasas-projetopronto,CC3Q-16-196m2,casa,alto,indefinido,2021,Garagem,garagem,31.28,"artigo 19 plantas 3 quartos, planta 16, imagem Planta-de-casa-terrea-com-3-quartos-15-min.jpg",prim
+construindocasas-projetopronto,CC3Q-16-196m2,casa,alto,indefinido,2021,Bwc,banheiro,5.07,"artigo 19 plantas 3 quartos, planta 16, imagem Planta-de-casa-terrea-com-3-quartos-15-min.jpg",prim
+construindocasas-projetopronto,CC3Q-17-220m2,casa,alto,indefinido,2021,WC (na edícula),banheiro,4.32,"artigo 19 plantas 3 quartos, planta 17, imagem Planta-de-casa-terrea-com-3-quartos-16-min.jpg",prim
+construindocasas-projetopronto,CC3Q-17-220m2,casa,alto,indefinido,2021,Edícula,area_gourmet,17.47,"artigo 19 plantas 3 quartos, planta 17, imagem Planta-de-casa-terrea-com-3-quartos-16-min.jpg",prim
+construindocasas-projetopronto,CC3Q-17-220m2,casa,alto,indefinido,2021,Área Serv.,lavanderia,7.66,"artigo 19 plantas 3 quartos, planta 17, imagem Planta-de-casa-terrea-com-3-quartos-16-min.jpg",prim
+construindocasas-projetopronto,CC3Q-17-220m2,casa,alto,indefinido,2021,Varanda,varanda,17.29,"artigo 19 plantas 3 quartos, planta 17, imagem Planta-de-casa-terrea-com-3-quartos-16-min.jpg",prim
+construindocasas-projetopronto,CC3Q-17-220m2,casa,alto,indefinido,2021,Home Office,escritorio,8.54,"artigo 19 plantas 3 quartos, planta 17, imagem Planta-de-casa-terrea-com-3-quartos-16-min.jpg",prim
+construindocasas-projetopronto,CC3Q-17-220m2,casa,alto,indefinido,2021,Cozinha,cozinha,8.02,"artigo 19 plantas 3 quartos, planta 17, imagem Planta-de-casa-terrea-com-3-quartos-16-min.jpg",prim
+construindocasas-projetopronto,CC3Q-17-220m2,casa,alto,indefinido,2021,Sala de Jantar,sala_jantar,11.24,"artigo 19 plantas 3 quartos, planta 17, imagem Planta-de-casa-terrea-com-3-quartos-16-min.jpg",prim
+construindocasas-projetopronto,CC3Q-17-220m2,casa,alto,indefinido,2021,Sala de Estar,sala,21.40,"artigo 19 plantas 3 quartos, planta 17, imagem Planta-de-casa-terrea-com-3-quartos-16-min.jpg",prim
+construindocasas-projetopronto,CC3Q-17-220m2,casa,alto,indefinido,2021,Garagem,garagem,45.28,"artigo 19 plantas 3 quartos, planta 17, imagem Planta-de-casa-terrea-com-3-quartos-16-min.jpg",prim
+construindocasas-projetopronto,CC3Q-17-220m2,casa,alto,indefinido,2021,Hall,hall,4.23,"artigo 19 plantas 3 quartos, planta 17, imagem Planta-de-casa-terrea-com-3-quartos-16-min.jpg",prim
+construindocasas-projetopronto,CC3Q-17-220m2,casa,alto,indefinido,2021,Quarto1,quarto_solteiro,9.56,"artigo 19 plantas 3 quartos, planta 17, imagem Planta-de-casa-terrea-com-3-quartos-16-min.jpg",prim
+construindocasas-projetopronto,CC3Q-17-220m2,casa,alto,indefinido,2021,Circ.,circulacao,7.31,"artigo 19 plantas 3 quartos, planta 17, imagem Planta-de-casa-terrea-com-3-quartos-16-min.jpg",prim
+construindocasas-projetopronto,CC3Q-17-220m2,casa,alto,indefinido,2021,Suíte,quarto,15.89,"artigo 19 plantas 3 quartos, planta 17, imagem Planta-de-casa-terrea-com-3-quartos-16-min.jpg",prim
+construindocasas-projetopronto,CC3Q-17-220m2,casa,alto,indefinido,2021,Quarto 2,quarto_solteiro,12.36,"artigo 19 plantas 3 quartos, planta 17, imagem Planta-de-casa-terrea-com-3-quartos-16-min.jpg",prim
+construindocasas-projetopronto,CC3Q-17-220m2,casa,alto,indefinido,2021,WC,banheiro,4.45,"artigo 19 plantas 3 quartos, planta 17, imagem Planta-de-casa-terrea-com-3-quartos-16-min.jpg",prim
+construindocasas-projetopronto,CC3Q-17-220m2,casa,alto,indefinido,2021,WC,banheiro,4.05,"artigo 19 plantas 3 quartos, planta 17, imagem Planta-de-casa-terrea-com-3-quartos-16-min.jpg",prim
+construindocasas-projetopronto,CC3Q-18-221m2,casa,alto,indefinido,2021,Lavabo (junto à edícula),lavabo,2.26,"artigo 19 plantas 3 quartos, planta 18, imagem Planta-de-casa-terrea-com-3-quartos-17-min.jpg",prim
+construindocasas-projetopronto,CC3Q-18-221m2,casa,alto,indefinido,2021,Área Serv.,lavanderia,6.41,"artigo 19 plantas 3 quartos, planta 18, imagem Planta-de-casa-terrea-com-3-quartos-17-min.jpg",prim
+construindocasas-projetopronto,CC3Q-18-221m2,casa,alto,indefinido,2021,Edícula,area_gourmet,24.32,"artigo 19 plantas 3 quartos, planta 18, imagem Planta-de-casa-terrea-com-3-quartos-17-min.jpg",prim
+construindocasas-projetopronto,CC3Q-18-221m2,casa,alto,indefinido,2021,Cozinha,cozinha,15.40,"artigo 19 plantas 3 quartos, planta 18, imagem Planta-de-casa-terrea-com-3-quartos-17-min.jpg",prim
+construindocasas-projetopronto,CC3Q-18-221m2,casa,alto,indefinido,2021,Sala Estar,sala,17.10,"artigo 19 plantas 3 quartos, planta 18, imagem Planta-de-casa-terrea-com-3-quartos-17-min.jpg",prim
+construindocasas-projetopronto,CC3Q-18-221m2,casa,alto,indefinido,2021,Home Office,escritorio,6.93,"artigo 19 plantas 3 quartos, planta 18, imagem Planta-de-casa-terrea-com-3-quartos-17-min.jpg",prim
+construindocasas-projetopronto,CC3Q-18-221m2,casa,alto,indefinido,2021,Sala Jantar,sala_jantar,15.11,"artigo 19 plantas 3 quartos, planta 18, imagem Planta-de-casa-terrea-com-3-quartos-17-min.jpg",prim
+construindocasas-projetopronto,CC3Q-18-221m2,casa,alto,indefinido,2021,Hall Interno,hall,4.50,"artigo 19 plantas 3 quartos, planta 18, imagem Planta-de-casa-terrea-com-3-quartos-17-min.jpg",prim
+construindocasas-projetopronto,CC3Q-18-221m2,casa,alto,indefinido,2021,Hall Externo,outro,4.11,"artigo 19 plantas 3 quartos, planta 18, imagem Planta-de-casa-terrea-com-3-quartos-17-min.jpg",prim
+construindocasas-projetopronto,CC3Q-18-221m2,casa,alto,indefinido,2021,Lavabo,lavabo,2.76,"artigo 19 plantas 3 quartos, planta 18, imagem Planta-de-casa-terrea-com-3-quartos-17-min.jpg",prim
+construindocasas-projetopronto,CC3Q-18-221m2,casa,alto,indefinido,2021,Suíte Master,quarto,17.20,"artigo 19 plantas 3 quartos, planta 18, imagem Planta-de-casa-terrea-com-3-quartos-17-min.jpg",prim
+construindocasas-projetopronto,CC3Q-18-221m2,casa,alto,indefinido,2021,Circ. Íntima,circulacao,12.27,"artigo 19 plantas 3 quartos, planta 18, imagem Planta-de-casa-terrea-com-3-quartos-17-min.jpg",prim
+construindocasas-projetopronto,CC3Q-18-221m2,casa,alto,indefinido,2021,Suíte 2,quarto_solteiro,13.45,"artigo 19 plantas 3 quartos, planta 18, imagem Planta-de-casa-terrea-com-3-quartos-17-min.jpg",prim
+construindocasas-projetopronto,CC3Q-18-221m2,casa,alto,indefinido,2021,Suíte 1,quarto_solteiro,12.25,"artigo 19 plantas 3 quartos, planta 18, imagem Planta-de-casa-terrea-com-3-quartos-17-min.jpg",prim
+construindocasas-projetopronto,CC3Q-18-221m2,casa,alto,indefinido,2021,Garagem,garagem,20.20,"artigo 19 plantas 3 quartos, planta 18, imagem Planta-de-casa-terrea-com-3-quartos-17-min.jpg",prim
+construindocasas-projetopronto,CC3Q-18-221m2,casa,alto,indefinido,2021,Bwc,banheiro,5.19,"artigo 19 plantas 3 quartos, planta 18, imagem Planta-de-casa-terrea-com-3-quartos-17-min.jpg",prim
+construindocasas-projetopronto,CC3Q-18-221m2,casa,alto,indefinido,2021,Closet,closet,5.19,"artigo 19 plantas 3 quartos, planta 18, imagem Planta-de-casa-terrea-com-3-quartos-17-min.jpg",prim
+construindocasas-projetopronto,CC3Q-18-221m2,casa,alto,indefinido,2021,Bwc,banheiro,4.12,"artigo 19 plantas 3 quartos, planta 18, imagem Planta-de-casa-terrea-com-3-quartos-17-min.jpg",prim
+construindocasas-projetopronto,CC3Q-18-221m2,casa,alto,indefinido,2021,Bwc,banheiro,4.12,"artigo 19 plantas 3 quartos, planta 18, imagem Planta-de-casa-terrea-com-3-quartos-17-min.jpg",prim
+construindocasas-projetopronto,CC3Q-19-232m2,casa,alto,indefinido,2021,Bwc,banheiro,3.75,"artigo 19 plantas 3 quartos, planta 19, imagem Planta-de-casa-terrea-com-3-quartos-18-min.jpg",prim
+construindocasas-projetopronto,CC3Q-19-232m2,casa,alto,indefinido,2021,Bwc,banheiro,5.17,"artigo 19 plantas 3 quartos, planta 19, imagem Planta-de-casa-terrea-com-3-quartos-18-min.jpg",prim
+construindocasas-projetopronto,CC3Q-19-232m2,casa,alto,indefinido,2021,Suíte,quarto,12.63,"artigo 19 plantas 3 quartos, planta 19, imagem Planta-de-casa-terrea-com-3-quartos-18-min.jpg",prim
+construindocasas-projetopronto,CC3Q-19-232m2,casa,alto,indefinido,2021,Quarto 1,quarto_solteiro,15.09,"artigo 19 plantas 3 quartos, planta 19, imagem Planta-de-casa-terrea-com-3-quartos-18-min.jpg",prim
+construindocasas-projetopronto,CC3Q-19-232m2,casa,alto,indefinido,2021,Garagem,garagem,36.21,"artigo 19 plantas 3 quartos, planta 19, imagem Planta-de-casa-terrea-com-3-quartos-18-min.jpg",prim
+construindocasas-projetopronto,CC3Q-19-232m2,casa,alto,indefinido,2021,Circ.,circulacao,3.11,"artigo 19 plantas 3 quartos, planta 19, imagem Planta-de-casa-terrea-com-3-quartos-18-min.jpg",prim
+construindocasas-projetopronto,CC3Q-19-232m2,casa,alto,indefinido,2021,Circ.,circulacao,4.64,"artigo 19 plantas 3 quartos, planta 19, imagem Planta-de-casa-terrea-com-3-quartos-18-min.jpg",prim
+construindocasas-projetopronto,CC3Q-19-232m2,casa,alto,indefinido,2021,Hall Ext.,outro,7.45,"artigo 19 plantas 3 quartos, planta 19, imagem Planta-de-casa-terrea-com-3-quartos-18-min.jpg",prim
+construindocasas-projetopronto,CC3Q-19-232m2,casa,alto,indefinido,2021,Quarto 2,quarto_solteiro,13.64,"artigo 19 plantas 3 quartos, planta 19, imagem Planta-de-casa-terrea-com-3-quartos-18-min.jpg",prim
+construindocasas-projetopronto,CC3Q-19-232m2,casa,alto,indefinido,2021,Lav.,lavabo,1.69,"artigo 19 plantas 3 quartos, planta 19, imagem Planta-de-casa-terrea-com-3-quartos-18-min.jpg",prim
+construindocasas-projetopronto,CC3Q-19-232m2,casa,alto,indefinido,2021,"Circ. (externa, junto à piscina)",outro,5.52,"artigo 19 plantas 3 quartos, planta 19, imagem Planta-de-casa-terrea-com-3-quartos-18-min.jpg",prim
+construindocasas-projetopronto,CC3Q-19-232m2,casa,alto,indefinido,2021,Edícula,area_gourmet,35.88,"artigo 19 plantas 3 quartos, planta 19, imagem Planta-de-casa-terrea-com-3-quartos-18-min.jpg",prim
+construindocasas-projetopronto,CC3Q-19-232m2,casa,alto,indefinido,2021,Sala Jantar,sala_jantar,23.01,"artigo 19 plantas 3 quartos, planta 19, imagem Planta-de-casa-terrea-com-3-quartos-18-min.jpg",prim
+construindocasas-projetopronto,CC3Q-19-232m2,casa,alto,indefinido,2021,Sala Estar,sala,16.76,"artigo 19 plantas 3 quartos, planta 19, imagem Planta-de-casa-terrea-com-3-quartos-18-min.jpg",prim
+construindocasas-projetopronto,CC3Q-19-232m2,casa,alto,indefinido,2021,Lav. (junto à edícula),outro,1.03,"artigo 19 plantas 3 quartos, planta 19, imagem Planta-de-casa-terrea-com-3-quartos-18-min.jpg",prim
+construindocasas-projetopronto,CC3Q-19-232m2,casa,alto,indefinido,2021,Bwc (junto à edícula),banheiro,2.45,"artigo 19 plantas 3 quartos, planta 19, imagem Planta-de-casa-terrea-com-3-quartos-18-min.jpg",prim
+construindocasas-projetopronto,CC3Q-19-232m2,casa,alto,indefinido,2021,A. Serv.,lavanderia,8.36,"artigo 19 plantas 3 quartos, planta 19, imagem Planta-de-casa-terrea-com-3-quartos-18-min.jpg",prim
+construindocasas-projetopronto,CC3Q-19-232m2,casa,alto,indefinido,2021,Cozinha,cozinha,10.86,"artigo 19 plantas 3 quartos, planta 19, imagem Planta-de-casa-terrea-com-3-quartos-18-min.jpg",prim
+construindocasas-projetopronto,CC3Q-19-232m2,casa,alto,indefinido,2021,Circ. (externa),outro,4.43,"artigo 19 plantas 3 quartos, planta 19, imagem Planta-de-casa-terrea-com-3-quartos-18-min.jpg",prim
