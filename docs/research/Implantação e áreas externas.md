@@ -1,6 +1,8 @@
 # A lei federal limita quase só a abertura na divisa; o resto é local ou [X]
 
-Versão 1.1 · Criado em: 2026-11-25 · Atualizado em: 2026-11-25 · Trilha D4 · Sessão S10 · Status: pesquisa (sem promoção para data/)
+Versão 1.1 · Criado em: 2026-11-25 · Atualizado em: 2026-12-06 · Trilha D4 · Sessão S10 · Status: pesquisa (sem promoção para data/)
+
+> **Adendo (2026-12-06, trilha D5).** O corpo deste relatório não foi reescrito. As cinco lacunas de prioridade alta foram pesquisadas em [adendo-lacunas-altas.md](<notes/Implantação e áreas externas/adendo-lacunas-altas.md>): três fechadas (Fortaleza, Anexo IV do DF, Florianópolis) e duas estreitadas (SP 12.342/1978, Rio art. 31 e edícula na TO). O que muda aqui: a Lei 5.530/1981 de Fortaleza está **revogada** pela LC 270/2019, que deixa o abrigo de carro ocupar os recuos, inclusive o frontal, e não dá largura à passagem coberta (o 1,00 m perde a fonte); o Anexo IV do DF admite iluminar e ventilar qualquer cômodo da casa pela varanda e pela garagem (notas "e" e "f"); Florianópolis (LC 739/2023) dispensa edícula e abrigo dos afastamentos laterais e de fundos, com condições, e pede 1,50 m da casa só quando há janela coberta. Cada seção do adendo diz que linha ou recomendação daqui muda.
 
 Revisão independente e conferência de links em 2026-11-25: 2 achados críticos, importantes e menores corrigidos.
 
