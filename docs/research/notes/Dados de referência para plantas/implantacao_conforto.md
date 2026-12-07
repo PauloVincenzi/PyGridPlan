@@ -1,5 +1,10 @@
 # Implantação, parâmetros urbanísticos e conforto ambiental para casas no Brasil
 
+> **Nota de correção (2026-12-06, trilha D5).** O corpo deste arquivo não foi reescrito. O relatório da D4 ([Implantação e áreas externas](<../../Implantação e áreas externas.md>), seção "Correções às pesquisas anteriores") corrige dois pontos desta nota:
+>
+> - **"Decreto 2.397/2024"** é o **Decreto 2.397/2023**, de 19/12/2023, vigente desde 03/01/2024 (2024 é só a pasta do arquivo no site da prefeitura). As outras notas da D1 acertam o ano.
+> - **Fonte dos 25 % de permeabilidade em Curitiba:** o PDF da Lei 15.511/2019 não traz os quadros por zona (25 % aparece só no art. 122); a fonte em `data/` passou a ser o Decreto 1733/2020, art. 5º, II (DEC-0177).
+
 > Notas de pesquisa (coletadas em 2026-11-11). Legenda usada ao longo do texto:
 > **[NORMA/LEI]** = valor legal ou normativo; **[BOA PRÁTICA]** = recomendação técnica ou acadêmica; **[POPULAR]** = conhecimento difundido sem base normativa; **[NÃO VERIFICADO]** = lembrança do agente que não conseguiu confirmar na fonte primária nesta sessão (ver Gaps). Valores marcados como [NÃO VERIFICADO] **não devem virar default** sem conferência.
 >

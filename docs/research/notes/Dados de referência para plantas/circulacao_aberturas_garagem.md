@@ -1,5 +1,7 @@
 # Circulação, acessibilidade, portas, janelas, pé-direito e garagem: referências para plantas residenciais no Brasil
 
+> **Nota de correção (2026-12-06, trilha D5).** O corpo deste arquivo não foi reescrito. O relatório da D4 ([Implantação e áreas externas](<../../Implantação e áreas externas.md>), seção "Correções às pesquisas anteriores") registra que o art. 160 de Porto Alegre (vaga de 2,30 × 4,60 m) está no Título XI (tipos edilícios), fora da lista que vale para casa (Res. 02/95). A D4 anotou a correção na descrição do catálogo; o mesmo valor aparece aqui como mínimo municipal de vaga.
+
 > Notas de pesquisa (nov/2026). Convenção: **[NORMA/LEI]** = valor normativo ou legal; **[PROGRAMA]** = especificação de programa habitacional (MCMV), que só obriga dentro do programa; **[PRÁTICA]** = mercado, catálogos e blogs. Quando um valor vem de uma compilação secundária (tese, artigo, blog), a nota diz isso. Os códigos municipais variam muito. Nenhum valor municipal deve ser tratado como "nacional".
 >
 > Limitação de método: as normas ABNT (NBR 9050, 15575, 15930) são pagas. Não li o texto oficial de nenhuma delas. Os valores vêm de guias de entidades (AsBEA), de documentos de governo que reproduzem a norma (PBH, Ministério das Cidades) e de artigos acadêmicos. Os PDFs de três fontes primárias foram baixados e lidos localmente com `pdftotext`: Código de Edificações de Porto Alegre (compilação de 2022), Portaria MCID 725/2023 e o apêndice de tese da USP que compara códigos de obras.
