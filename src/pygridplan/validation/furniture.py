@@ -4,7 +4,8 @@ Coordenadas locais do cômodo: origem no canto inferior esquerdo, x ao longo da 
 No giro 0, as costas do móvel olham para -y (a parede de baixo) e a frente para +y; `w` corre em x e `d` em y;
 `left` é o lado -x e `right` o lado +x. O giro r ∈ {0, 90, 180, 270} roda o móvel r graus no sentido anti-horário
 (o mesmo ângulo do INSERT no DXF). Zona de uso: retângulo colado a um lado do corpo, com o comprimento desse lado e a
-profundidade da folga. O alcance (regra 6) é conferido fora do CP-SAT, num laço de cortes (design 7.2).
+profundidade da folga. O alcance (regra 6) entra no modelo como condição suficiente, com retângulos de passagem, e
+`reachable` o confere à parte.
 """
 
 from collections.abc import Sequence
@@ -12,7 +13,7 @@ from dataclasses import dataclass
 
 from ortools.sat.python import cp_model
 
-from pygridplan.model.furniture import RoomSpec
+from pygridplan.model.furniture import ItemSpec, RoomSpec
 from pygridplan.model.plan import Rect
 
 # Unidade do modelo CP-SAT, em mm (design 7.2). Os dados são múltiplos dela; fora disso, o cômodo é arredondado para
@@ -25,12 +26,10 @@ ROTATIONS = (0, 90, 180, 270)
 SIDE_ANGLE = {"right": 0, "front": 90, "left": 180, "back": 270}
 WALL_ANGLE = {"right": 0, "top": 90, "left": 180, "bottom": 270}
 LATERAL = ("left", "right")  # lados longos da cama e lados menores da mesa
-# Alcance (design 7.2): grade da conferência, em mm, e voltas do laço de cortes (calibrar na tarefa 5).
-REACH_GRID_MM = 50
-MAX_REACH_ROUNDS = 30
-# Teto de tempo determinístico do CP-SAT por chamada de `fits`, somado entre as voltas; esgotado, dá None (não
-# confirmado = não cabe, design 7.2). Provisório, calibrado na tarefa 5: o pior caso medido gastou 0,41 (31 voltas,
-# cerca de 2,4 s de parede).
+# Retângulos de passagem opcionais do alcance (regra 6), além das zonas de uso e da zona da porta.
+PASSAGES = 2
+# Teto de tempo determinístico do CP-SAT por chamada de `fits`; esgotado, dá None (não confirmado = não cabe,
+# design 7.2). Provisório, calibrado na tarefa 5.
 SOLVE_BUDGET_S = 1.0
 
 Segment = tuple[str, int, int]  # (parede, início, fim) em mm locais: ao longo de x em bottom/top, de y em left/right
@@ -98,13 +97,14 @@ class _Box(_Vars):
 def reachable(width: int, depth: int, placed: Sequence[Placed], door: Rect, circulation: int) -> bool:
     """Regra 6: toda zona de uso se liga à porta por espaço livre de corpos com `circulation` de largura.
 
-    Grade de REACH_GRID_MM, arredondada para o lado conservador: o cômodo para dentro, os corpos para fora (toda célula
-    que um corpo toca fica ocupada) e a circulação para cima. Uma janela é um quadrado livre de circulação × circulação
-    dentro do cômodo; erodir o espaço livre por meia circulação é o mesmo que andar com as posições da janela. O flood
-    fill parte de toda janela que toca a porta e anda uma célula por vez (4 vizinhos). Uma zona de uso é alcançada se
-    divide ao menos uma célula com uma janela alcançada. A zona da porta e as áreas livres são espaço livre; as áreas
-    livres não são zonas de uso e não pedem alcance."""
-    g = REACH_GRID_MM
+    Grade de UNIT, a resolução do oráculo: exata em coordenadas múltiplas de UNIT; fora delas, arredondada para o lado
+    conservador (o cômodo para dentro, os corpos para fora: toda célula que um corpo toca fica ocupada; a circulação
+    para cima). Uma janela é um quadrado livre de circulação × circulação dentro do cômodo; erodir o espaço livre por
+    meia circulação é o mesmo que andar com as posições da janela. O flood fill parte de toda janela que toca a porta e
+    anda uma célula por vez (4 vizinhos). Uma zona de uso é alcançada se divide ao menos uma célula com uma janela
+    alcançada. A zona da porta e as áreas livres são espaço livre; as áreas livres não são zonas de uso e não pedem
+    alcance."""
+    g = UNIT
     c = -(-circulation // g)
     nx, ny = width // g - c + 1, depth // g - c + 1  # posições da janela pelo canto inferior esquerdo, em células
 
@@ -132,20 +132,22 @@ def reachable(width: int, depth: int, placed: Sequence[Placed], door: Rect, circ
     return all(any((i, j) in seen for i in xs for j in ys) for xs, ys in zones)
 
 
+# Zona de uso no modelo: lado, retângulo, literal de ativa (None = sempre) e, se ela é grossa (os dois lados ≥ a
+# circulação), o literal "livre de corpos e alcançada", com o qual ela serve de nó do alcance.
+_Zone = tuple[str, _Vars, cp_model.LiteralT | None, cp_model.IntVar | None]
+
+
 def fits(
     spec: RoomSpec, width: int, depth: int, door_walls: Sequence[Segment] | None = None
 ) -> tuple[Placed, ...] | None:
     """Um arranjo que cumpre as regras de composição, com alcance, ou None. Ordem: os itens do conjunto, a zona da
-    porta e as áreas livres. `door_walls=None` libera a porta em qualquer parede. None também quando o laço de cortes
-    passa de MAX_REACH_ROUNDS ou o tempo passa de SOLVE_BUDGET_S (não confirmado = não cabe, design 7.2)."""
+    porta e as áreas livres. `door_walls=None` libera a porta em qualquer parede. None também quando o tempo passa de
+    SOLVE_BUDGET_S (não confirmado = não cabe, design 7.2)."""
     if spec.min_width is not None and min(width, depth) < spec.min_width:
         return None
     W, D = _down(width), _down(depth)
+    c = _up(spec.circulation)
     m = cp_model.CpModel()
-    # A configuração, que o corte de alcance proíbe: giros, lado da zona da cama de solteiro, lado menor encostado e,
-    # por zona, os literais de separação (cada um com o literal que liga a zona).
-    config: list[cp_model.IntVar] = []
-    separations: list[tuple[list[cp_model.IntVar], cp_model.LiteralT | None]] = []
 
     def rect_vars() -> _Vars:
         return _Vars(m.new_int_var(0, W, ""), m.new_int_var(0, W, ""), m.new_int_var(0, D, ""), m.new_int_var(0, D, ""))
@@ -157,7 +159,6 @@ def fits(
     def box(w: int, d: int, rotations: tuple[int, ...], wall: bool) -> _Box:
         rot = [m.new_bool_var("") for _ in rotations]
         m.add_exactly_one(rot)
-        config.extend(rot)
         turned = m.new_bool_var("")
         m.add(turned == sum(lit for lit, r in zip(rot, rotations) if r % 180))
         v = rect_vars()
@@ -177,37 +178,40 @@ def fits(
                 m.add(var == value).only_enforce_if(when)
         return z
 
-    def apart(b: _Vars, z: _Vars, active=None, unless: Sequence = ()) -> None:
+    def use_zone(item: ItemSpec, b: _Box, side: str, mm: int, active) -> _Zone:
+        length = item.w if side in ("front", "back") else item.d
+        clear = m.new_bool_var("") if min(_up(mm), _up(length)) >= c else None
+        if clear is not None and active is not None:
+            m.add_implication(clear, active)
+        return side, glued(b, side, _up(mm), active), active, clear
+
+    def apart(b: _Vars, z: _Vars, active=None, unless: Sequence = ()) -> list[cp_model.IntVar]:
         lits = [m.new_bool_var("") for _ in range(4)]
         for lit, (lo, hi) in zip(lits, ((b.x2, z.x1), (z.x2, b.x1), (b.y2, z.y1), (z.y2, b.y1))):
             m.add(lo <= hi).only_enforce_if(lit)
-            m.add(lo > hi).only_enforce_if(~lit)  # literal exato: a mesma geometria dá a mesma configuração
-        separations.append((lits, active))
         clause = m.add_bool_or(lits + list(unless))
         if active is not None:
             clause.only_enforce_if(active)
+        return lits
 
     bodies: list[_Box] = []
-    zones: list[list[tuple[str, _Vars, cp_model.LiteralT | None]]] = []  # por item: (lado, zona, literal de ativa)
+    zones: list[list[_Zone]] = []
     for item in spec.items:
         b = box(_up(item.w), _up(item.d), ROTATIONS, item.wall)
-        own: list[tuple[str, _Vars, cp_model.LiteralT | None]] = []
+        own: list[_Zone] = []
         drops: dict[str, cp_model.IntVar] = {}
         if item.short_side_on_wall:  # um lado menor pode encostar na parede, e aí perde a zona (regra 4)
             drops = {side: m.new_bool_var("") for side in LATERAL}
             m.add_at_most_one(drops.values())
-            config.extend(drops.values())
             for side, drop in drops.items():
                 for lit, r in zip(b.rot, b.rotations):
                     flush(b, _angle(side, r), [drop, lit])
         for side, mm in _sized(item.zones):
-            active = ~drops[side] if side in drops else None
-            own.append((side, glued(b, side, _up(mm), active), active))
+            own.append(use_zone(item, b, side, mm, ~drops[side] if side in drops else None))
         if item.side_zone:  # um dos lados longos, à escolha (regra 4)
             right = m.new_bool_var("")
-            config.append(right)
             for side, active in (("left", ~right), ("right", right)):
-                own.append((side, glued(b, side, _up(item.side_zone), active), active))
+                own.append(use_zone(item, b, side, item.side_zone, active))
         bodies.append(b)
         zones.append(own)
 
@@ -223,34 +227,104 @@ def fits(
             m.add(hi <= _down(end)).only_enforce_if(lit)
             chosen.append(lit)
         m.add_bool_or(chosen)
-    # um módulo quadrado gira só de um jeito, para a mesma geometria não voltar como configuração nova
-    free = [box(_up(f.w), _up(f.d), (0,) if f.w == f.d else (0, 90), wall=False) for f in spec.free_zones]
+    free = [box(_up(f.w), _up(f.d), (0, 90), wall=False) for f in spec.free_zones]
 
     m.add_no_overlap_2d([b.ix for b in bodies], [b.iy for b in bodies])
+    # Simetria do cômodo: com a porta livre, girar o arranjo 180° mantém as regras e o alcance, então basta procurar
+    # com o centro da zona da porta na metade esquerda. Espelhar em y troca a esquerda e a direita de cada móvel; só
+    # mantém as regras se as zonas laterais de todo item forem iguais dos dois lados, e aí o centro também fica embaixo.
+    if door_walls is None:
+        m.add(door.x1 + door.x2 <= W)
+        if all(dict(i.zones).get("left") == dict(i.zones).get("right") for i in spec.items):
+            m.add(door.y1 + door.y2 <= D)
+    # Itens iguais (as duas camas do duplo) são intercambiáveis: em ordem pelo centro.
+    last: dict[ItemSpec, _Box] = {}
+    for item, b in zip(spec.items, bodies):
+        if item in last:
+            a = last[item]
+            m.add((a.x1 + a.x2) * (2 * D + 1) + a.y1 + a.y2 <= (b.x1 + b.x2) * (2 * D + 1) + b.y1 + b.y2)
+        last[item] = b
     same_wall: dict[tuple[int, int], cp_model.IntVar] = {}
     for k, (item, b) in enumerate(zip(spec.items, bodies)):
         for j, own in enumerate(zones):
             if j == k:
                 continue
             bed = spec.items[j]
-            for side, z, active in own:
+            for side, z, active, clear in own:
                 unless = []
                 if item.nightstand and item.wall and bed.sleeps > 0 and bed.wall and side in LATERAL:  # regra 7
                     if (k, j) not in same_wall:
                         same_wall[k, j] = m.new_bool_var("")
-                        for a, c in zip(b.rot, bodies[j].rot):
-                            m.add(a == c).only_enforce_if(same_wall[k, j])
+                        for mine, theirs in zip(b.rot, bodies[j].rot):
+                            m.add(mine == theirs).only_enforce_if(same_wall[k, j])
                     unless = [same_wall[k, j]]
-                apart(b, z, active, unless)
-        for z in [door, *free]:
-            apart(b, z)
+                lits = apart(b, z, active, unless)
+                if unless and clear is not None:  # a zona que serve de nó do alcance não abriga o criado-mudo
+                    m.add_bool_or(lits).only_enforce_if(clear)
+        apart(b, door)
+        for f in free:
+            apart(b, f)
+
+    # Alcance (regra 6) como condição suficiente. Um nó grosso (os dois lados ≥ c, livre de corpos, dentro do cômodo)
+    # com uma janela c × c alcançada tem todas alcançadas. A janela desliza de um nó grosso para outro que divida com
+    # ele ao menos c num eixo e ao menos encoste no outro, sem sair da união dos dois; e alcança toda zona que um nó
+    # grosso alcançado sobreponha com área. Nós: a zona da porta (a raiz, se grossa), PASSAGES retângulos
+    # opcionais, livres de corpos como as zonas, e as zonas grossas livres. Todo nó em uso, fora a raiz, entra por um
+    # nó de posto menor.
+    hubs: list[tuple[_Vars, cp_model.IntVar | None]] = []  # (retângulo, literal "em uso"); a raiz não tem literal
+    if min(_up(spec.door_width), _up(spec.door_depth)) >= c:
+        hubs.append((door, None))
+    for _ in range(PASSAGES):
+        p, used = rect_vars(), m.new_bool_var("")
+        m.add(p.x2 - p.x1 >= c).only_enforce_if(used)
+        m.add(p.y2 - p.y1 >= c).only_enforce_if(used)
+        for b in bodies:
+            apart(b, p, used)
+        hubs.append((p, used))
+    hubs += [(z, clear) for own in zones for _, z, _, clear in own if clear is not None]
+    rank = [m.new_int_var(0, len(hubs), "") for _ in hubs]
+
+    def edge(u: int, target: _Vars, dx: int, dy: int) -> cp_model.IntVar:
+        """Literal da aresta do nó u até `target`: u em uso e os intervalos sobrepostos em ≥ dx em x e ≥ dy em y."""
+        e = m.new_bool_var("")
+        v, used = hubs[u]
+        for lo, hi, gap in ((v.x2, target.x1, dx), (target.x2, v.x1, dx), (v.y2, target.y1, dy), (target.y2, v.y1, dy)):
+            m.add(lo >= hi + gap).only_enforce_if(e)
+        if used is not None:
+            m.add_implication(e, used)
+        return e
+
+    for t, (target, used) in enumerate(hubs):
+        if used is None:
+            continue
+        ins = []
+        for u, (_, source) in enumerate(hubs):
+            if u == t:
+                continue
+            # da raiz basta sobrepor com área: toda janela que toca a porta é ponto de partida
+            for dx, dy in ((c, 0), (0, c)) + (((1, 1),) if source is None else ()):
+                ins.append(edge(u, target, dx, dy))
+                m.add(rank[u] < rank[t]).only_enforce_if(ins[-1])
+        m.add_bool_or(ins).only_enforce_if(used)
+    for own in zones:
+        for _, z, active, clear in own:
+            ins = [edge(u, z, 1, 1) for u, (v, _) in enumerate(hubs) if v is not z]
+            clause = m.add_bool_or(ins + ([] if clear is None else [clear]))
+            if active is not None:
+                clause.only_enforce_if(active)
 
     solver = cp_model.CpSolver()
     solver.parameters.num_workers = 1
     solver.parameters.random_seed = 0
+    solver.parameters.max_deterministic_time = SOLVE_BUDGET_S
+    status = solver.solve(m)
+    if status == cp_model.MODEL_INVALID:  # erro de programação
+        raise RuntimeError(f"modelo CP-SAT inválido: {m.validate()}")
+    if status not in (cp_model.OPTIMAL, cp_model.FEASIBLE):  # UNKNOWN (tempo esgotado) também dá None
+        return None
 
     def rect(v: _Vars) -> Rect:
-        x1, x2, y1, y2 = (solver.value(c) * UNIT for c in v.corners())
+        x1, x2, y1, y2 = (solver.value(var) * UNIT for var in v.corners())
         return Rect(x=x1, y=y1, w=x2 - x1, h=y2 - y1)
 
     def rotation(b: _Box) -> int:
@@ -259,30 +333,13 @@ def fits(
     def on(active) -> bool:
         return active is None or solver.boolean_value(active)
 
-    spent = 0.0
-    for _ in range(MAX_REACH_ROUNDS + 1):  # a primeira resolução e uma por corte
-        if spent >= SOLVE_BUDGET_S:
-            return None
-        solver.parameters.max_deterministic_time = SOLVE_BUDGET_S - spent
-        status = solver.solve(m)
-        spent += solver.deterministic_time
-        if status == cp_model.MODEL_INVALID:  # erro de programação
-            raise RuntimeError(f"modelo CP-SAT inválido: {m.validate()}")
-        if status not in (cp_model.OPTIMAL, cp_model.FEASIBLE):  # UNKNOWN (tempo esgotado) também dá None
-            return None
-        placed = [
-            Placed(item.id, rect(b), rotation(b), tuple(rect(z) for _, z, active in own if on(active)))
-            for item, b, own in zip(spec.items, bodies, zones)
-        ]
-        placed.append(Placed(DOOR_ZONE, rect(door), rotation(door), ()))
-        placed += [Placed(FREE_ZONE, rect(f), rotation(f), ()) for f in free]
-        if reachable(width, depth, placed, placed[len(bodies)].body, spec.circulation):
-            return tuple(placed)
-        # Corte: proíbe a configuração inteira (verdadeiros e falsos), e nunca só os literais verdadeiros, porque o
-        # alcance não é monótono nas relações. As separações de uma zona desligada não descrevem nada e ficam de fora.
-        lits = config + [lit for seps, active in separations if on(active) for lit in seps]
-        m.add_bool_or([~lit if solver.boolean_value(lit) else lit for lit in lits])
-    return None
+    placed = [
+        Placed(item.id, rect(b), rotation(b), tuple(rect(z) for _, z, active, _ in own if on(active)))
+        for item, b, own in zip(spec.items, bodies, zones)
+    ]
+    placed.append(Placed(DOOR_ZONE, rect(door), rotation(door), ()))
+    placed += [Placed(FREE_ZONE, rect(f), rotation(f), ()) for f in free]
+    return tuple(placed)
 
 
 def arrangement_errors(

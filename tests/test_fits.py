@@ -16,6 +16,7 @@ TABLE_NBR = set_spec("copa", "nbr", DATA)  # só a mesa de 4, sem largura mínim
 TWIN_MCMV = set_spec("quarto_duplo", "mcmv", DATA)
 BATH_MCMV = set_spec("banheiro", "mcmv", DATA)
 SINGLE_NBR = set_spec("quarto_solteiro", "nbr", DATA)
+SINGLE_MCMV = set_spec("quarto_solteiro", "mcmv", DATA)
 
 
 def with_item(spec: RoomSpec, item_id: str, **changes) -> RoomSpec:
@@ -173,9 +174,9 @@ def test_reachable_respects_circulation_width():
     assert not reachable(2000, 3000, barred_room(450), DOOR_BELOW, 500)
     assert reachable(2000, 3000, barred_room(500), DOOR_BELOW, 500)
     assert reachable(2000, 3000, barred_room(450), DOOR_BELOW, 400)
-    # a circulação vai para cima na grade de 50 mm: 760 conta como 800
+    # exato na resolução do oráculo (10 mm): 760 passa em 760 e não em 750
     assert not reachable(2000, 3000, barred_room(750), DOOR_BELOW, 760)
-    assert reachable(2000, 3000, barred_room(800), DOOR_BELOW, 760)
+    assert reachable(2000, 3000, barred_room(760), DOOR_BELOW, 760)
 
 
 def test_reachable_ignores_door_and_free_zone_entries():
@@ -204,19 +205,48 @@ def test_fits_rejects_layout_without_reach():
     assert fits(SINGLE_NBR, 2000, 2000) is None
 
 
-def test_round_limit_returns_none(monkeypatch):
-    walls = [("left", 0, 900)]  # com a porta presa aqui, o primeiro arranjo do solver não tem alcance
-    assert fits(CASAL_NBR, 2400, 2900, walls) is not None
-    monkeypatch.setattr(oracle, "MAX_REACH_ROUNDS", 0)
-    assert fits(CASAL_NBR, 2400, 2900, walls) is None
-
-
-@pytest.mark.xfail(strict=True, reason="defeito conhecido, a decidir na tarefa 5: o corte proíbe uma configuração "
-                   "inteira, e em 2400 × 3850 o casal só acha arranjo com alcance depois de 103 cortes, acima de "
-                   "MAX_REACH_ROUNDS; o cômodo maior dá None e quebra a monotonia de que a escada depende")
 def test_larger_room_still_fits():
+    # A escada da tarefa 5 supõe monotonia. O laço de cortes antigo dava None em 2400 × 3850 (limite de voltas).
     assert fits(CASAL_NBR, 2400, 3500) is not None
     assert fits(CASAL_NBR, 2400, 3850) is not None
+
+
+# Solteiro mcmv: a força bruta (posições múltiplas de 50) acha arranjo nesses tamanhos, e o laço de cortes com a
+# quebra de simetria dava None (cortes por relação proibiam também posições com alcance).
+@pytest.mark.parametrize(("width", "depth"), [(2200, 2450), (2250, 2450), (2300, 2450), (2350, 2450), (2450, 2350)])
+def test_single_mcmv_brute_force_points_fit(width, depth):
+    placed = fits(SINGLE_MCMV, width, depth)
+    assert placed is not None
+    assert arrangement_errors(SINGLE_MCMV, width, depth, placed) == []
+    assert reachable(width, depth, placed, placed[len(SINGLE_MCMV.items)].body, SINGLE_MCMV.circulation)
+
+
+def test_reach_starts_at_any_window_touching_the_door():
+    # Solteiro ergonomico em 1900 × 2050 (circulação 600): no arranjo da força bruta, o criado-mudo fica na zona da cama,
+    # junto da porta, e a primeira janela de 600 passa por cima dele tocando a zona da porta, sem caber nela.
+    spec = set_spec("quarto_solteiro", "ergonomico", DATA)
+    placed = fits(spec, 1900, 2050)
+    assert placed is not None
+    assert arrangement_errors(spec, 1900, 2050, placed) == []
+    assert reachable(1900, 2050, placed, placed[len(spec.items)].body, spec.circulation)
+
+
+def test_single_mcmv_2200_by_2450_has_reachable_arrangement():
+    # O contraexemplo: armário em cima à esquerda, cama encostada à direita, porta embaixo. Com a cama 100 mm para a
+    # esquerda (e a porta junto) nenhuma relação entre corpos e zonas muda, mas a zona do criado-mudo fica sem passagem.
+    def arrangement(x: int) -> tuple[Placed, ...]:
+        return (
+            Placed("cama_solteiro", r(x, 0, 900, 1900), 0, (r(x - 500, 0, 500, 1900),)),
+            Placed("criado_mudo", r(1700, 1900, 500, 500), 90, (r(1200, 1900, 500, 500),)),
+            Placed("armario_solteiro", r(0, 1950, 1200, 500), 180, (r(0, 1450, 1200, 500),)),
+            Placed(DOOR_ZONE, r(x - 800, 0, 800, 1200), 0, ()),
+            Placed(FREE_ZONE, r(x - 1200, 410, 1200, 1500), 0, ()),
+        )
+
+    for x, reach in ((1300, True), (1200, False)):
+        placed = arrangement(x)
+        assert arrangement_errors(SINGLE_MCMV, 2200, 2450, placed) == []
+        assert reachable(2200, 2450, placed, placed[3].body, SINGLE_MCMV.circulation) is reach
 
 
 def test_exhausted_budget_returns_none(monkeypatch):
