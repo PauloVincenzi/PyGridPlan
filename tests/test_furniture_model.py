@@ -100,6 +100,14 @@ def test_unknown_ids_raise_portuguese_error(ov, furniture, missing):
         set_spec("conjunto_x", "nbr", DATA)
 
 
+def test_non_positive_circulation_raises_portuguese_error():
+    ov = FurnitureOverrides(clearances={"circulacao": 0})
+    with pytest.raises(ValueError, match="circulação.*'quarto_casal'.*'nbr'"):
+        set_spec("quarto_casal", "nbr", DATA, ov)
+    with pytest.raises(ValueError, match="circulação.*'cozinha'.*'mcmv'"):
+        room_specs(request(("c", "cozinha"), furniture_profile="mcmv", furniture_overrides=ov), DATA)
+
+
 def test_explicit_list_counts_repeats():
     specs = room_specs(request(("q", "quarto", ["criado_mudo", "criado_mudo", "cama_casal"])), DATA)
     assert ids(specs["q"]) == ["criado_mudo", "criado_mudo", "cama_casal"]

@@ -174,8 +174,9 @@ def _check_overrides(overrides: FurnitureOverrides, data: FurnitureData) -> None
 
 
 def _build(
-    item_ids: list[str], room_type: str, profile: str, data: FurnitureData, overrides: FurnitureOverrides
+    item_ids: list[str], room_type: str, profile: str, data: FurnitureData, overrides: FurnitureOverrides, label: str
 ) -> RoomSpec:
+    """`label`: o conjunto (ou o cômodo, numa lista explícita), para as mensagens de erro."""
     chain = _chain(profile, data)
 
     def clearance(key: str) -> int | None:
@@ -212,6 +213,10 @@ def _build(
                 free[zid] = FreeZone(z.mm or 0, z.mm or 0) if z.shape == "circle" else FreeZone(z.w or 0, z.d or 0)
 
     circulation = clearance("circulacao") or 0
+    if circulation <= 0:  # a zona da porta e o alcance (design 5, regras 5 e 6) dependem dela
+        raise ValueError(
+            f"A circulação de '{label}' no perfil '{profile}' é de {circulation} mm; ela precisa ser maior que zero"
+        )
     return RoomSpec(
         items=tuple(items),
         min_width=min_width,
@@ -234,7 +239,7 @@ def set_spec(
     """Itens base do conjunto, sem as regras do programa."""
     _check_overrides(overrides, data)
     room_set = _set(set_id, data)
-    return _build(list(room_set.items), room_set.type, profile, data, overrides)
+    return _build(list(room_set.items), room_set.type, profile, data, overrides, set_id)
 
 
 def room_specs(request: Request, data: FurnitureData) -> dict[str, RoomSpec]:
@@ -282,7 +287,7 @@ def room_specs(request: Request, data: FurnitureData) -> dict[str, RoomSpec]:
                     added += 1
             if room_set.dining_unless and not present & set(room_set.dining_unless):
                 ids.append(DINING_ITEM)
-        specs[room_id] = _build(ids, room_type, request.furniture_profile, data, overrides)
+        specs[room_id] = _build(ids, room_type, request.furniture_profile, data, overrides, set_id or room_id)
     return specs
 
 

@@ -1,13 +1,14 @@
-"""Oráculo "cabe?": regras de composição do mobiliário (design 5, regras 1–5 e 7–9; design 7.2)."""
+"""Oráculo "cabe?": regras de composição do mobiliário (design 5, regras 1–9; design 7.2)."""
 
 import dataclasses
 
 import pytest
 
-from pygridplan.model.furniture import RoomSpec, load_furniture, set_spec
+import pygridplan.validation.furniture as oracle
+from pygridplan.model.furniture import ItemSpec, RoomSpec, load_furniture, set_spec
 from pygridplan.model.request import FurnitureOverrides
 from pygridplan.model.plan import Rect
-from pygridplan.validation.furniture import DOOR_ZONE, FREE_ZONE, Placed, arrangement_errors, fits
+from pygridplan.validation.furniture import DOOR_ZONE, FREE_ZONE, Placed, arrangement_errors, fits, reachable
 
 DATA = load_furniture()
 CASAL_NBR = set_spec("quarto_casal", "nbr", DATA)
@@ -42,7 +43,7 @@ FITTING = [
     (TABLE_NBR, 1950, 2300, None),
     (TWIN_MCMV, 2600, 3600, None),
     (BATH_MCMV, 2000, 2500, None),
-    (SINGLE_NBR, 2000, 2000, None),
+    (SINGLE_NBR, 1500, 2900, None),
 ]
 
 
@@ -51,14 +52,17 @@ def test_arrangement_respects_rules(spec, width, depth, walls):
     placed = fits(spec, width, depth, walls)
     assert placed is not None
     assert arrangement_errors(spec, width, depth, placed, walls) == []
+    assert reachable(width, depth, placed, placed[len(spec.items)].body, spec.circulation)
 
 
 def test_nightstand_may_sit_in_bed_side_zone():
     assert fits(CASAL_NBR, 2400, 2900) is not None
     # No casal a regra 7 não decide: o criado-mudo cabe ao lado do guarda-roupa, na parede oposta à cabeceira
-    # (1600 + 500 ≤ 2400). No solteiro em 2000 × 2000 ela decide (conta à mão no relatório da tarefa 3).
-    assert fits(SINGLE_NBR, 2000, 2000) is not None
-    assert fits(with_item(SINGLE_NBR, "criado_mudo", nightstand=False), 2000, 2000) is None
+    # (1600 + 500 ≤ 2400). No solteiro em 1500 × 2900 ela decide: a cama em pé com a zona lateral ocupa 1300 da largura
+    # (sobram 200) e o armário com a zona ocupa os 1000 de cima (sobram 300); o criado-mudo de 500 só cabe na zona da
+    # cama, junto da cabeceira. Sem a regra não há arranjo, nem ignorando o alcance.
+    assert fits(SINGLE_NBR, 1500, 2900) is not None
+    assert fits(with_item(SINGLE_NBR, "criado_mudo", nightstand=False), 1500, 2900) is None
 
 
 def test_table_short_side_may_touch_wall():
@@ -87,6 +91,7 @@ def test_door_zone_restricted_to_given_walls():
     door = placed[len(CASAL_NBR.items)]
     assert door.item == DOOR_ZONE
     assert door.body.x == 0 and door.body.y >= 0 and door.body.y2 <= 900
+    assert door.rotation == 270
     assert fits(CASAL_NBR, 2400, 2900, door_walls=[("left", 0, 700)]) is None
 
 
@@ -144,3 +149,76 @@ def test_arrangement_errors_applies_nightstand_rule():
     side_wall = Placed("criado_mudo", r(0, 0, 500, 500), 270, (r(500, 0, 500, 500),))
     errors = arrangement_errors(CASAL_NBR, 2400, 2900, HAND_CASAL_NBR[:1] + (side_wall,) + HAND_CASAL_NBR[2:])
     assert "Criado-mudo invade a zona de uso de Cama de casal" in errors
+
+
+# Alcance (regra 6). Cômodo 2000 × 3000: porta embaixo; estante com as costas na parede de cima e a zona de uso
+# logo abaixo; uma barra que vai da parede esquerda até deixar uma passagem de `gap` na direita.
+def barred_room(gap: int) -> tuple[Placed, ...]:
+    return (
+        Placed("barra", r(0, 800, 2000 - gap, 500), 0, ()),
+        Placed("estante_tv", r(0, 2500, 800, 500), 180, (r(0, 2000, 800, 500),)),
+    )
+
+
+DOOR_BELOW = r(0, 0, 800, 500)
+
+
+def test_reachable_false_when_body_splits_room():
+    split = (Placed("barra", r(0, 800, 2000, 500), 0, ()),) + barred_room(600)[1:]
+    assert not reachable(2000, 3000, split, DOOR_BELOW, 500)
+    assert reachable(2000, 3000, barred_room(600), DOOR_BELOW, 500)
+
+
+def test_reachable_respects_circulation_width():
+    assert not reachable(2000, 3000, barred_room(450), DOOR_BELOW, 500)
+    assert reachable(2000, 3000, barred_room(500), DOOR_BELOW, 500)
+    assert reachable(2000, 3000, barred_room(450), DOOR_BELOW, 400)
+    # a circulação vai para cima na grade de 50 mm: 760 conta como 800
+    assert not reachable(2000, 3000, barred_room(750), DOOR_BELOW, 760)
+    assert reachable(2000, 3000, barred_room(800), DOOR_BELOW, 760)
+
+
+def test_reachable_ignores_door_and_free_zone_entries():
+    free = (Placed(DOOR_ZONE, DOOR_BELOW, 0, ()), Placed(FREE_ZONE, r(0, 0, 2000, 3000), 0, ()))
+    assert reachable(2000, 3000, barred_room(500) + free, DOOR_BELOW, 500)
+
+
+# Uma divisória sem encosto, com zona de uso na frente e atrás, da largura do cômodo de 1000: atravessada, ela
+# separa a porta de uma das zonas; girada, não cabe. Com 1500 de largura sobra a passagem de 500; com 1450, não.
+DIVIDER = RoomSpec(
+    items=(ItemSpec(id="divisoria", name="Divisória", w=1000, d=500, wall=False,
+                    zones=(("back", 500), ("front", 500)), side_zone=None, nightstand=False,
+                    short_side_on_wall=False, sleeps=0, seats=0),),
+    min_width=None, door_width=800, door_depth=500, circulation=500, free_zones=(),
+)
+
+
+def test_fits_rejects_layout_without_reach():
+    assert fits(DIVIDER, 1000, 1500) is None
+    assert fits(DIVIDER, 1450, 1500) is None
+    placed = fits(DIVIDER, 1500, 1500)
+    assert placed is not None
+    assert reachable(1500, 1500, placed, placed[1].body, 500)
+    # Solteiro nbr em 2000 × 2000: as regras 1–5 e 7–9 admitem arranjos, mas em todos uma zona fica sem passagem de
+    # 500 até a porta (no arranjo da tarefa 3, entre o criado-mudo e o armário sobra uma diagonal de cerca de 360).
+    assert fits(SINGLE_NBR, 2000, 2000) is None
+
+
+def test_round_limit_returns_none(monkeypatch):
+    walls = [("left", 0, 900)]  # com a porta presa aqui, o primeiro arranjo do solver não tem alcance
+    assert fits(CASAL_NBR, 2400, 2900, walls) is not None
+    monkeypatch.setattr(oracle, "MAX_REACH_ROUNDS", 0)
+    assert fits(CASAL_NBR, 2400, 2900, walls) is None
+
+
+@pytest.mark.xfail(strict=True, reason="defeito conhecido, a decidir na tarefa 5: o corte proíbe uma configuração "
+                   "inteira, e em 2400 × 3850 o casal só acha arranjo com alcance depois de 103 cortes, acima de "
+                   "MAX_REACH_ROUNDS; o cômodo maior dá None e quebra a monotonia de que a escada depende")
+def test_larger_room_still_fits():
+    assert fits(CASAL_NBR, 2400, 3500) is not None
+    assert fits(CASAL_NBR, 2400, 3850) is not None
+
+
+def test_exhausted_budget_returns_none(monkeypatch):
+    monkeypatch.setattr(oracle, "SOLVE_BUDGET_S", 1e-9)
+    assert fits(CASAL_NBR, 2400, 2900) is None

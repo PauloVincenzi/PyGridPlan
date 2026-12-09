@@ -4,7 +4,7 @@ Coordenadas locais do cômodo: origem no canto inferior esquerdo, x ao longo da 
 No giro 0, as costas do móvel olham para -y (a parede de baixo) e a frente para +y; `w` corre em x e `d` em y;
 `left` é o lado -x e `right` o lado +x. O giro r ∈ {0, 90, 180, 270} roda o móvel r graus no sentido anti-horário
 (o mesmo ângulo do INSERT no DXF). Zona de uso: retângulo colado a um lado do corpo, com o comprimento desse lado e a
-profundidade da folga. O alcance (regra 6) fica fora daqui.
+profundidade da folga. O alcance (regra 6) é conferido fora do CP-SAT, num laço de cortes (design 7.2).
 """
 
 from collections.abc import Sequence
@@ -25,6 +25,13 @@ ROTATIONS = (0, 90, 180, 270)
 SIDE_ANGLE = {"right": 0, "front": 90, "left": 180, "back": 270}
 WALL_ANGLE = {"right": 0, "top": 90, "left": 180, "bottom": 270}
 LATERAL = ("left", "right")  # lados longos da cama e lados menores da mesa
+# Alcance (design 7.2): grade da conferência, em mm, e voltas do laço de cortes (calibrar na tarefa 5).
+REACH_GRID_MM = 50
+MAX_REACH_ROUNDS = 30
+# Teto de tempo determinístico do CP-SAT por chamada de `fits`, somado entre as voltas; esgotado, dá None (não
+# confirmado = não cabe, design 7.2). Provisório, calibrado na tarefa 5: o pior caso medido gastou 0,41 (31 voltas,
+# cerca de 2,4 s de parede).
+SOLVE_BUDGET_S = 1.0
 
 Segment = tuple[str, int, int]  # (parede, início, fim) em mm locais: ao longo de x em bottom/top, de y em left/right
 
@@ -88,15 +95,57 @@ class _Box(_Vars):
     iy: cp_model.IntervalVar
 
 
+def reachable(width: int, depth: int, placed: Sequence[Placed], door: Rect, circulation: int) -> bool:
+    """Regra 6: toda zona de uso se liga à porta por espaço livre de corpos com `circulation` de largura.
+
+    Grade de REACH_GRID_MM, arredondada para o lado conservador: o cômodo para dentro, os corpos para fora (toda célula
+    que um corpo toca fica ocupada) e a circulação para cima. Uma janela é um quadrado livre de circulação × circulação
+    dentro do cômodo; erodir o espaço livre por meia circulação é o mesmo que andar com as posições da janela. O flood
+    fill parte de toda janela que toca a porta e anda uma célula por vez (4 vizinhos). Uma zona de uso é alcançada se
+    divide ao menos uma célula com uma janela alcançada. A zona da porta e as áreas livres são espaço livre; as áreas
+    livres não são zonas de uso e não pedem alcance."""
+    g = REACH_GRID_MM
+    c = -(-circulation // g)
+    nx, ny = width // g - c + 1, depth // g - c + 1  # posições da janela pelo canto inferior esquerdo, em células
+
+    def windows(rect: Rect) -> tuple[range, range]:
+        """Posições das janelas que dividem ao menos uma célula com `rect`."""
+        return (range(max(rect.x // g - c + 1, 0), min(-(-rect.x2 // g), nx)),
+                range(max(rect.y // g - c + 1, 0), min(-(-rect.y2 // g), ny)))
+
+    free = [[True] * ny for _ in range(nx)]  # vazio se o cômodo não comporta nenhuma janela
+    for p in placed:
+        if p.item not in (DOOR_ZONE, FREE_ZONE):
+            xs, ys = windows(p.body)
+            for i in xs:
+                free[i][ys.start:ys.stop] = [False] * len(ys)
+    xs, ys = windows(door)
+    stack = [(i, j) for i in xs for j in ys if free[i][j]]
+    seen = set(stack)
+    while stack:
+        i, j = stack.pop()
+        for a, b in ((i + 1, j), (i - 1, j), (i, j + 1), (i, j - 1)):
+            if 0 <= a < nx and 0 <= b < ny and free[a][b] and (a, b) not in seen:
+                seen.add((a, b))
+                stack.append((a, b))
+    zones = [windows(z) for p in placed for z in p.zones]
+    return all(any((i, j) in seen for i in xs for j in ys) for xs, ys in zones)
+
+
 def fits(
     spec: RoomSpec, width: int, depth: int, door_walls: Sequence[Segment] | None = None
 ) -> tuple[Placed, ...] | None:
-    """Um arranjo que cumpre as regras de composição, ou None. Ordem: os itens do conjunto, a zona da porta e as
-    áreas livres. `door_walls=None` libera a porta em qualquer parede."""
+    """Um arranjo que cumpre as regras de composição, com alcance, ou None. Ordem: os itens do conjunto, a zona da
+    porta e as áreas livres. `door_walls=None` libera a porta em qualquer parede. None também quando o laço de cortes
+    passa de MAX_REACH_ROUNDS ou o tempo passa de SOLVE_BUDGET_S (não confirmado = não cabe, design 7.2)."""
     if spec.min_width is not None and min(width, depth) < spec.min_width:
         return None
     W, D = _down(width), _down(depth)
     m = cp_model.CpModel()
+    # A configuração, que o corte de alcance proíbe: giros, lado da zona da cama de solteiro, lado menor encostado e,
+    # por zona, os literais de separação (cada um com o literal que liga a zona).
+    config: list[cp_model.IntVar] = []
+    separations: list[tuple[list[cp_model.IntVar], cp_model.LiteralT | None]] = []
 
     def rect_vars() -> _Vars:
         return _Vars(m.new_int_var(0, W, ""), m.new_int_var(0, W, ""), m.new_int_var(0, D, ""), m.new_int_var(0, D, ""))
@@ -108,6 +157,7 @@ def fits(
     def box(w: int, d: int, rotations: tuple[int, ...], wall: bool) -> _Box:
         rot = [m.new_bool_var("") for _ in rotations]
         m.add_exactly_one(rot)
+        config.extend(rot)
         turned = m.new_bool_var("")
         m.add(turned == sum(lit for lit, r in zip(rot, rotations) if r % 180))
         v = rect_vars()
@@ -131,6 +181,8 @@ def fits(
         lits = [m.new_bool_var("") for _ in range(4)]
         for lit, (lo, hi) in zip(lits, ((b.x2, z.x1), (z.x2, b.x1), (b.y2, z.y1), (z.y2, b.y1))):
             m.add(lo <= hi).only_enforce_if(lit)
+            m.add(lo > hi).only_enforce_if(~lit)  # literal exato: a mesma geometria dá a mesma configuração
+        separations.append((lits, active))
         clause = m.add_bool_or(lits + list(unless))
         if active is not None:
             clause.only_enforce_if(active)
@@ -144,6 +196,7 @@ def fits(
         if item.short_side_on_wall:  # um lado menor pode encostar na parede, e aí perde a zona (regra 4)
             drops = {side: m.new_bool_var("") for side in LATERAL}
             m.add_at_most_one(drops.values())
+            config.extend(drops.values())
             for side, drop in drops.items():
                 for lit, r in zip(b.rot, b.rotations):
                     flush(b, _angle(side, r), [drop, lit])
@@ -152,6 +205,7 @@ def fits(
             own.append((side, glued(b, side, _up(mm), active), active))
         if item.side_zone:  # um dos lados longos, à escolha (regra 4)
             right = m.new_bool_var("")
+            config.append(right)
             for side, active in (("left", ~right), ("right", right)):
                 own.append((side, glued(b, side, _up(item.side_zone), active), active))
         bodies.append(b)
@@ -169,7 +223,8 @@ def fits(
             m.add(hi <= _down(end)).only_enforce_if(lit)
             chosen.append(lit)
         m.add_bool_or(chosen)
-    free = [box(_up(f.w), _up(f.d), (0, 90), wall=False) for f in spec.free_zones]
+    # um módulo quadrado gira só de um jeito, para a mesma geometria não voltar como configuração nova
+    free = [box(_up(f.w), _up(f.d), (0,) if f.w == f.d else (0, 90), wall=False) for f in spec.free_zones]
 
     m.add_no_overlap_2d([b.ix for b in bodies], [b.iy for b in bodies])
     same_wall: dict[tuple[int, int], cp_model.IntVar] = {}
@@ -193,11 +248,6 @@ def fits(
     solver = cp_model.CpSolver()
     solver.parameters.num_workers = 1
     solver.parameters.random_seed = 0
-    status = solver.solve(m)
-    if status == cp_model.MODEL_INVALID:  # erro de programação
-        raise RuntimeError(f"modelo CP-SAT inválido: {m.validate()}")
-    if status not in (cp_model.OPTIMAL, cp_model.FEASIBLE):
-        return None
 
     def rect(v: _Vars) -> Rect:
         x1, x2, y1, y2 = (solver.value(c) * UNIT for c in v.corners())
@@ -209,13 +259,30 @@ def fits(
     def on(active) -> bool:
         return active is None or solver.boolean_value(active)
 
-    placed = [
-        Placed(item.id, rect(b), rotation(b), tuple(rect(z) for _, z, active in own if on(active)))
-        for item, b, own in zip(spec.items, bodies, zones)
-    ]
-    placed.append(Placed(DOOR_ZONE, rect(door), rotation(door), ()))
-    placed += [Placed(FREE_ZONE, rect(f), rotation(f), ()) for f in free]
-    return tuple(placed)
+    spent = 0.0
+    for _ in range(MAX_REACH_ROUNDS + 1):  # a primeira resolução e uma por corte
+        if spent >= SOLVE_BUDGET_S:
+            return None
+        solver.parameters.max_deterministic_time = SOLVE_BUDGET_S - spent
+        status = solver.solve(m)
+        spent += solver.deterministic_time
+        if status == cp_model.MODEL_INVALID:  # erro de programação
+            raise RuntimeError(f"modelo CP-SAT inválido: {m.validate()}")
+        if status not in (cp_model.OPTIMAL, cp_model.FEASIBLE):  # UNKNOWN (tempo esgotado) também dá None
+            return None
+        placed = [
+            Placed(item.id, rect(b), rotation(b), tuple(rect(z) for _, z, active in own if on(active)))
+            for item, b, own in zip(spec.items, bodies, zones)
+        ]
+        placed.append(Placed(DOOR_ZONE, rect(door), rotation(door), ()))
+        placed += [Placed(FREE_ZONE, rect(f), rotation(f), ()) for f in free]
+        if reachable(width, depth, placed, placed[len(bodies)].body, spec.circulation):
+            return tuple(placed)
+        # Corte: proíbe a configuração inteira (verdadeiros e falsos), e nunca só os literais verdadeiros, porque o
+        # alcance não é monótono nas relações. As separações de uma zona desligada não descrevem nada e ficam de fora.
+        lits = config + [lit for seps, active in separations if on(active) for lit in seps]
+        m.add_bool_or([~lit if solver.boolean_value(lit) else lit for lit in lits])
+    return None
 
 
 def arrangement_errors(
