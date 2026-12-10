@@ -153,3 +153,27 @@ def test_report_without_furniture_is_unchanged(basic_house, tmp_path):
     assert "Perfil de mobiliário" not in html
     assert "cabe" not in html
     assert "<title>" not in html.replace("<title>PyGridPlan — alternativas</title>", "")
+
+
+def _cli_error(tmp_path, capsys, room, **extra):
+    request = {"site": {"width_mm": 10000, "depth_mm": 25000}, "rooms": [{"id": "s", "type": "sala"}, {"id": "q", "type": "quarto", **room}],
+               **extra}
+    path = tmp_path / "bad.json"
+    path.write_text(json.dumps(request), encoding="utf-8")
+    assert main(["generate", str(path), str(tmp_path / "o")]) == 1
+    return capsys.readouterr().err
+
+
+@pytest.mark.parametrize(
+    "room, extra, missing",
+    [
+        ({"furniture": "quarto_dupo"}, {}, "quarto_dupo"),
+        ({"furniture": ["item_y"]}, {}, "item_y"),
+        ({}, {"furniture_overrides": {"clearances": {"folga_x": 100}}}, "folga_x"),
+        ({}, {"furniture_overrides": {"clearances": {"circulacao": 0}}}, "circulação"),
+    ],
+)
+def test_cli_generate_reports_invalid_furniture_without_traceback(tmp_path, capsys, room, extra, missing):
+    err = _cli_error(tmp_path, capsys, room, **extra)
+    assert err.startswith("ERRO: ") and missing in err
+    assert "Traceback" not in err

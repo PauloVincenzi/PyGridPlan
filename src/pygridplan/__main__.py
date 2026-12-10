@@ -57,6 +57,8 @@ def _export(args: argparse.Namespace) -> int:
 def _generate(args: argparse.Namespace) -> int:
     try:
         request = load_request(args.request)
+        data = load_furniture()
+        room_specs(request, data)  # ids de mobiliário inválidos são erro de entrada, antes de gerar
     except (ValidationError, ValueError, OSError) as exc:
         return _input_error(exc)
     catalog = load_catalog()
@@ -67,7 +69,6 @@ def _generate(args: argparse.Namespace) -> int:
         print(f"ERRO: {exc}", file=sys.stderr)
         return 1
     args.output.mkdir(parents=True, exist_ok=True)
-    data = load_furniture()
     item_names = {iid: item.name for iid, item in data.items.items()}
     profile_name = data.profiles[request.furniture_profile].name
     for n, alt in enumerate(alternatives, 1):
