@@ -1,13 +1,22 @@
 import pytest
 
-from pygridplan.model.plan import Plan, Rect, Room, Site
-from pygridplan.scoring.diversity import plan_distance, relative_pattern
+from pygridplan.model.plan import PlacedItem, Plan, Rect, Room, Site
+from pygridplan.scoring.diversity import mirror_plan, plan_distance, relative_pattern
 
 SITE = Site(width_mm=20000, depth_mm=20000)
 
 
 def _plan(*rects):
     return Plan(site=SITE, rooms=tuple(Room(id=f"r{i}", type="sala", rect=r) for i, r in enumerate(rects)))
+
+
+def test_mirror_plan_drops_furniture_and_mirrors_the_rooms():
+    item = PlacedItem(room_id="r0", item="cama", rect=Rect(x=100, y=100, w=500, h=500), rotation=0, zones=())
+    plan = _plan(Rect(x=0, y=0, w=1000, h=1000), Rect(x=1000, y=0, w=1000, h=1000)).model_copy(
+        update={"furniture": (item,)})
+    mirrored = mirror_plan(plan)
+    assert mirrored.furniture == ()
+    assert [r.rect.x for r in mirrored.rooms] == [1000, 0]
 
 
 def test_pattern_of_two_rooms():
