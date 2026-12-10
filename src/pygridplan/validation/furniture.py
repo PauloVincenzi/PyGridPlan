@@ -17,14 +17,19 @@ from contextlib import suppress
 from dataclasses import asdict, dataclass
 from functools import lru_cache
 from pathlib import Path
+from typing import cast
 
 import ortools
 from ortools.sat.python import cp_model
 
+from pygridplan.model.catalog import Catalog
 from pygridplan.model.furniture import ItemSpec, RoomSpec
-from pygridplan.model.plan import Rect
+from pygridplan.model.plan import PlacedItem, Plan, Rect, Rotation
+from pygridplan.model.site_defaults import SiteDefaults
 from pygridplan.model.sources import DATA_DIR
-from pygridplan.validation.access import MIN_PASSAGE_MM
+from pygridplan.model.walls import SIDE_ON_LOT, derive_walls, exterior_stretches, useful_bounds
+from pygridplan.validation.access import MIN_PASSAGE_MM, enters, entrances
+from pygridplan.validation.checks import Issue
 
 # Unidade do modelo CP-SAT, em mm (design 7.2). Os dados são múltiplos dela; fora disso, o cômodo é arredondado para
 # baixo e os móveis, folgas e zonas para cima (o lado conservador). O resultado volta em mm, nessa grade.
@@ -590,3 +595,79 @@ def furniture_minimums(
     """O `min_rect` de cada cômodo com escada não vazia, para a checagem, o relatório e as mensagens."""
     rects = {room: staircase(spec, grid, wall_ext, max_aspect).min_rect for room, spec in specs.items()}
     return {room: rect for room, rect in rects.items() if rect is not None}
+
+
+ROOM_SIDE = {lot: side for side, lot in SIDE_ON_LOT.items()}  # lado do lote -> parede local (front -> bottom)
+
+
+def door_walls(plan: Plan, room_id: str, catalog: Catalog, defaults: SiteDefaults) -> list[Segment]:
+    """Onde pode ficar a porta do cômodo (design 7.4), em mm locais do retângulo útil (o eixo y do plano e o local
+    apontam para o fundo: basta transladar). Contam as paredes internas de pelo menos MIN_PASSAGE_MM com um vizinho de
+    onde se entra nele, pela regra do `check_access`, e, num atravessável, as paredes externas dos lados por onde se
+    entra da rua (`entrances`: a frente ou a lateral da metade da frente, DEC-0169). Dois retângulos dividem no máximo um
+    trecho de parede, então o comprimento da parede é o da passagem entre eles."""
+    room = next(r for r in plan.rooms if r.id == room_id)
+    types = {r.id: catalog.get(r.type) for r in plan.rooms}
+    found: list[Segment] = []  # em mm absolutos
+    for w in derive_walls(plan):
+        if w.kind != "int" or room_id not in w.room_ids or abs(w.x2 - w.x1) + abs(w.y2 - w.y1) < MIN_PASSAGE_MM:
+            continue
+        other = next(i for i in w.room_ids if i != room_id)
+        if enters(types[other], types[room_id]):
+            if w.x1 == w.x2:
+                found.append(("left" if w.x1 == room.rect.x else "right", w.y1, w.y2))
+            else:
+                found.append(("bottom" if w.y1 == room.rect.y else "top", w.x1, w.x2))
+    if types[room_id].passage == "traversable":
+        stretches = exterior_stretches(room, plan)
+        found += [(ROOM_SIDE[lot], lo, hi) for lot in entrances(room, plan, defaults) for lo, hi in stretches[lot]]
+    x1, y1, x2, y2 = useful_bounds(room, plan)
+    segments = []
+    for wall, lo, hi in found:
+        a, b = (x1, x2) if wall in ("bottom", "top") else (y1, y2)
+        if max(lo, a) < min(hi, b):
+            segments.append((wall, max(lo, a) - a, min(hi, b) - a))
+    return segments
+
+
+def _m(mm: int) -> str:
+    return f"{mm / 1000:.2f}".replace(".", ",")
+
+
+def check_furniture(
+    plan: Plan,
+    specs: Mapping[str, RoomSpec],
+    catalog: Catalog,
+    defaults: SiteDefaults,
+    minimums: Mapping[str, tuple[int, int]],
+) -> tuple[Plan, list[Issue]]:
+    """Checagem exata (design 7.4): cada cômodo de `specs`, na ordem da planta, arranjado no retângulo útil real com a
+    porta em `door_walls`. Devolve o plano com `furniture` (mm absolutos) e um `furniture_no_fit` por cômodo que não
+    cabe, com o mínimo de `minimums` (o `min_rect` da escada; sem ele, a mensagem não traz o mínimo). Um retângulo útil
+    vazio ou invertido não cabe."""
+    furniture: list[PlacedItem] = []
+    issues: list[Issue] = []
+    for room in plan.rooms:
+        if (spec := specs.get(room.id)) is None:
+            continue
+        x1, y1, x2, y2 = useful_bounds(room, plan)
+        w, d = max(x2 - x1, 0), max(y2 - y1, 0)
+        placed = fits(spec, w, d, door_walls(plan, room.id, catalog, defaults)) if w and d else None
+        if placed is None:
+            minimum = minimums.get(room.id)
+            text = f"{room.id}: o mobiliário não cabe em {_m(w)} × {_m(d)} m úteis"
+            if minimum:
+                text += f" (mínimo {_m(minimum[0])} × {_m(minimum[1])} m)"
+            issues.append(Issue(code="furniture_no_fit", message=text, room_ids=(room.id,),
+                                recommended=minimum[0] * minimum[1] / 1e6 if minimum else None, actual=w * d / 1e6))
+            continue
+
+        def absolute(r: Rect) -> Rect:
+            return r.model_copy(update={"x": r.x + x1, "y": r.y + y1})
+
+        furniture += [  # os itens vêm primeiro; a zona da porta e as áreas livres ficam de fora
+            PlacedItem(room_id=room.id, item=p.item, rect=absolute(p.body), rotation=cast(Rotation, p.rotation),
+                       zones=tuple(absolute(z) for z in p.zones))
+            for p in placed[:len(spec.items)]
+        ]
+    return plan.model_copy(update={"furniture": tuple(furniture)}), issues

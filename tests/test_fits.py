@@ -7,8 +7,21 @@ import pytest
 import pygridplan.validation.furniture as oracle
 from pygridplan.model.furniture import ItemSpec, RoomSpec, load_furniture, set_spec
 from pygridplan.model.request import FurnitureOverrides
-from pygridplan.model.plan import Rect
-from pygridplan.validation.furniture import DOOR_ZONE, FREE_ZONE, Placed, arrangement_errors, fits, reachable
+from pygridplan.model.catalog import load_catalog
+from pygridplan.model.plan import Plan, Rect, Room, Site
+from pygridplan.model.site_defaults import load_site_defaults
+from pygridplan.model.walls import useful_bounds
+from pygridplan.validation.access import entrances
+from pygridplan.validation.furniture import (
+    DOOR_ZONE,
+    FREE_ZONE,
+    Placed,
+    arrangement_errors,
+    check_furniture,
+    door_walls,
+    fits,
+    reachable,
+)
 
 DATA = load_furniture()
 CASAL_NBR = set_spec("quarto_casal", "nbr", DATA)
@@ -281,3 +294,84 @@ def test_single_mcmv_2200_by_2450_has_reachable_arrangement():
 def test_exhausted_budget_returns_none(monkeypatch):
     monkeypatch.setattr(oracle, "SOLVE_BUDGET_S", 1e-9)
     assert fits(CASAL_NBR, 2400, 2900) is None
+
+
+# Checagem exata na planta (design 7.4): paredes de porta e arranjo em mm absolutos.
+CATALOG = load_catalog()
+DEFAULTS = load_site_defaults()
+SITE = Site(width_mm=20000, depth_mm=20000)
+
+
+def bedroom_row(q1_width: int) -> Plan:
+    """Circulação, q1 e q2 lado a lado na frente. q1 tem paredes internas (50 mm de cada lado) à esquerda e à direita e
+    externas (75 mm) embaixo e em cima: útil de (q1_width − 100) × 3100. q2 tem 2800 × 3100 úteis."""
+    return Plan(site=SITE, rooms=(
+        Room(id="c", type="circulacao", rect=Rect(x=5000, y=1000, w=1000, h=4000)),
+        Room(id="q1", type="quarto", rect=Rect(x=6000, y=1000, w=q1_width, h=3250)),
+        Room(id="q2", type="quarto", rect=Rect(x=6000 + q1_width, y=1000, w=2925, h=3250)),
+    ))
+
+
+def test_door_walls_follow_access_rules():
+    plan = bedroom_row(2700)
+    # a parede com a circulação (3250 mm em comum), recortada ao útil e em coordenadas locais; não a parede com q2
+    assert door_walls(plan, "q1", CATALOG, DEFAULTS) == [("left", 0, 3100)]
+    assert door_walls(plan, "q2", CATALOG, DEFAULTS) == []  # o único vizinho é outro quarto (privativo)
+
+
+def test_door_walls_include_side_entrance():
+    # sala na frente, encostada no recuo lateral esquerdo livre (DEC-0169); à direita, um quarto
+    sala = Room(id="sala", type="sala", rect=Rect(x=2000, y=1000, w=4000, h=4000))
+    q = Room(id="q", type="quarto", rect=Rect(x=6000, y=1000, w=3000, h=4000))
+    plan = Plan(site=SITE, rooms=(sala, q))
+    assert entrances(sala, plan, DEFAULTS).keys() == {"front", "left"}
+    # útil: x de 2075 a 5950, y de 1075 a 4925; a parede do fundo é externa, mas não é entrada
+    assert sorted(door_walls(plan, "sala", CATALOG, DEFAULTS)) == [("bottom", 0, 3875), ("left", 0, 3850)]
+
+
+def test_check_furniture_fills_plan():
+    plan = bedroom_row(2700)
+    checked, issues = check_furniture(plan, {"q1": CASAL_NBR}, CATALOG, DEFAULTS, {"q1": (2400, 2900)})
+    assert issues == []
+    assert checked.rooms == plan.rooms
+    x1, y1, x2, y2 = useful_bounds(plan.rooms[1], plan)
+    useful = Rect(x=x1, y=y1, w=x2 - x1, h=y2 - y1)
+    assert (useful.w, useful.h) == (2600, 3100)
+    assert [p.item for p in checked.furniture] == [i.id for i in CASAL_NBR.items]  # sem zona da porta nem área livre
+    for p in checked.furniture:
+        assert p.room_id == "q1" and useful.contains(p.rect) and all(useful.contains(z) for z in p.zones)
+
+    def shift(rect: Rect) -> Rect:
+        return Rect(x=rect.x + x1, y=rect.y + y1, w=rect.w, h=rect.h)
+
+    local = fits(CASAL_NBR, 2600, 3100, [("left", 0, 3100)])  # determinístico: o mesmo arranjo, transladado
+    assert local is not None
+    assert [(p.rect, p.rotation, p.zones) for p in checked.furniture] == [
+        (shift(q.body), q.rotation, tuple(shift(z) for z in q.zones)) for q in local[:len(CASAL_NBR.items)]
+    ]
+
+
+def test_check_furniture_reports_no_fit_with_sizes():
+    plan = bedroom_row(2300)  # 2,20 m úteis de largura, abaixo dos 2,40 m do casal
+    checked, issues = check_furniture(plan, {"q1": CASAL_NBR}, CATALOG, DEFAULTS, {"q1": (2400, 2900)})
+    assert checked.furniture == ()
+    [issue] = issues
+    assert (issue.code, issue.room_ids) == ("furniture_no_fit", ("q1",))
+    assert issue.message == "q1: o mobiliário não cabe em 2,20 × 3,10 m úteis (mínimo 2,40 × 2,90 m)"
+    assert issue.recommended == pytest.approx(6.96)
+    assert issue.actual == pytest.approx(6.82)
+
+
+def test_check_furniture_without_door_wall_or_useful_area_is_no_fit():
+    plan = bedroom_row(2700)
+    assert fits(SINGLE_NBR, 2800, 3100) is not None  # com a porta livre, q2 cabe; sem parede de porta, não
+    checked, issues = check_furniture(plan, {"q2": SINGLE_NBR, "q1": CASAL_NBR}, CATALOG, DEFAULTS, {})
+    assert {p.room_id for p in checked.furniture} == {"q1"}
+    [issue] = issues
+    assert issue.room_ids == ("q2",)
+    assert issue.message == "q2: o mobiliário não cabe em 2,80 × 3,10 m úteis"  # sem mínimo: escada vazia
+    assert issue.recommended is None
+
+    tiny = Plan(site=SITE, rooms=(Room(id="q", type="quarto", rect=Rect(x=1000, y=1000, w=100, h=3000)),))
+    _, issues = check_furniture(tiny, {"q": SINGLE_NBR}, CATALOG, DEFAULTS, {})  # útil invertido: não cabe, sem erro
+    assert [(i.code, i.actual) for i in issues] == [("furniture_no_fit", 0.0)]

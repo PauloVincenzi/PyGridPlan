@@ -74,6 +74,12 @@ def check_entry(plan: Plan, catalog: Catalog, defaults: SiteDefaults) -> list[Is
                   message=f"entrada principal só por {room_id}: alternativa, e não a entrada natural (pela sala)")]
 
 
+def enters(here: RoomType, there: RoomType) -> bool:
+    """Passa-se de `here` para o vizinho `there`: entra-se em qualquer vizinho; sai-se de um atravessável para qualquer
+    um, e de um privativo só para os tipos do seu suite_access (quarto -> closet -> banheiro)."""
+    return here.passage == "traversable" or there.id in here.suite_access
+
+
 def check_access(plan: Plan, catalog: Catalog, defaults: SiteDefaults | None = None) -> list[Issue]:
     if not plan.rooms:
         return []
@@ -91,13 +97,11 @@ def check_access(plan: Plan, catalog: Catalog, defaults: SiteDefaults | None = N
         issues.append(Issue(code="no_entrance", message="nenhum cômodo atravessável na frente da casa, nem na lateral da "
                                                         "metade da frente"))
 
-    # entra-se em qualquer vizinho; sai-se de um atravessável para qualquer um,
-    # e de um privativo só para os tipos do seu suite_access (quarto -> closet -> banheiro)
     reached, queue = set(gates), deque(gates)
     while queue:
         here = types[current := queue.popleft()]
         for nxt in neighbors[current] - reached:
-            if here.passage == "traversable" or types[nxt].id in here.suite_access:
+            if enters(here, types[nxt]):
                 reached.add(nxt)
                 queue.append(nxt)
 

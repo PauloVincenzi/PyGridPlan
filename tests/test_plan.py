@@ -1,7 +1,7 @@
 import pytest
 from pydantic import ValidationError
 
-from pygridplan.model.plan import Plan, Rect, Room, Site, load_plan, save_plan
+from pygridplan.model.plan import PlacedItem, Plan, Rect, Room, Site, load_plan, save_plan
 
 
 def test_rect_overlap_rules():
@@ -61,3 +61,20 @@ def test_duplicate_room_ids_rejected_on_load(tmp_path):
     path.write_text(f'{{"site": {{"width_mm": 5000, "depth_mm": 5000}}, "rooms": [{room}, {room}]}}', encoding="utf-8")
     with pytest.raises(ValidationError):
         load_plan(path)
+
+
+def test_old_plan_json_without_furniture_loads(basic_house):
+    assert basic_house.furniture == ()
+
+
+def test_furniture_roundtrip_and_room_reference(basic_house, tmp_path):
+    body = Rect(x=1000, y=1000, w=1600, h=2000)
+    item = PlacedItem(room_id="sala", item="sofa_2", rect=body, rotation=90, zones=(body.expanded(100),))
+    plan = basic_house.model_copy(update={"furniture": (item,)})
+    path = tmp_path / "p.json"
+    save_plan(plan, path)
+    assert load_plan(path).furniture == (item,)
+    with pytest.raises(ValidationError):
+        PlacedItem(room_id="sala", item="sofa_2", rect=body, rotation=45)  # type: ignore[arg-type]
+    with pytest.raises(ValidationError):
+        Plan(site=basic_house.site, rooms=basic_house.rooms, furniture=(item.model_copy(update={"room_id": "x"}),))
