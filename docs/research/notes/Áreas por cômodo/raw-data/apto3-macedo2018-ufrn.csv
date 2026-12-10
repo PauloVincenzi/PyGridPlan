@@ -1,0 +1,118 @@
+source_id,unit_id,housing,standard,city,year,room_label_original,room_type,area_m2,locator,reading
+macedo2018-ufrn,natal-2d-I,apartamento,normal,Natal-RN,2005-2015,Área de serviço,lavanderia,1.77,Gráfico 5 (tabela de dados) · p. 138 (PDF p. 140),prim
+macedo2018-ufrn,natal-2d-I,apartamento,normal,Natal-RN,2005-2015,Cozinha,cozinha,5.48,Gráfico 5 (tabela de dados) · p. 138 (PDF p. 140),prim
+macedo2018-ufrn,natal-2d-I,apartamento,normal,Natal-RN,2005-2015,WC Suíte,banheiro,2.34,Gráfico 5 (tabela de dados) · p. 138 (PDF p. 140),prim
+macedo2018-ufrn,natal-2d-I,apartamento,normal,Natal-RN,2005-2015,WC Social,banheiro,2.34,Gráfico 5 (tabela de dados) · p. 138 (PDF p. 140),prim
+macedo2018-ufrn,natal-2d-I,apartamento,normal,Natal-RN,2005-2015,Suíte,quarto,10.27,Gráfico 5 (tabela de dados) · p. 138 (PDF p. 140); quarto da suíte de casal sem o WC (p. 137),prim
+macedo2018-ufrn,natal-2d-I,apartamento,normal,Natal-RN,2005-2015,Quarto 01,quarto_solteiro,7.93,Gráfico 5 (tabela de dados) · p. 138 (PDF p. 140),prim
+macedo2018-ufrn,natal-2d-I,apartamento,normal,Natal-RN,2005-2015,Varanda e/ou escritório,varanda,2.89,Gráfico 5 (tabela de dados) · p. 138 (PDF p. 140); planta com varanda só (p. 137),prim
+macedo2018-ufrn,natal-2d-I,apartamento,normal,Natal-RN,2005-2015,Sala de Estar/Jantar,sala,14.17,Gráfico 5 (tabela de dados) · p. 138 (PDF p. 140),prim
+macedo2018-ufrn,natal-2d-II,apartamento,normal,Natal-RN,2005-2015,Área de serviço,lavanderia,2.22,Gráfico 5 (tabela de dados) · p. 138 (PDF p. 140),prim
+macedo2018-ufrn,natal-2d-II,apartamento,normal,Natal-RN,2005-2015,Cozinha,cozinha,5.37,Gráfico 5 (tabela de dados) · p. 138 (PDF p. 140),prim
+macedo2018-ufrn,natal-2d-II,apartamento,normal,Natal-RN,2005-2015,WC Suíte,banheiro,2.74,Gráfico 5 (tabela de dados) · p. 138 (PDF p. 140),prim
+macedo2018-ufrn,natal-2d-II,apartamento,normal,Natal-RN,2005-2015,WC Social,banheiro,2.74,Gráfico 5 (tabela de dados) · p. 138 (PDF p. 140),prim
+macedo2018-ufrn,natal-2d-II,apartamento,normal,Natal-RN,2005-2015,Suíte,quarto,10.19,Gráfico 5 (tabela de dados) · p. 138 (PDF p. 140); quarto da suíte de casal sem o WC (p. 137),prim
+macedo2018-ufrn,natal-2d-II,apartamento,normal,Natal-RN,2005-2015,Quarto 01,quarto_solteiro,8.26,Gráfico 5 (tabela de dados) · p. 138 (PDF p. 140),prim
+macedo2018-ufrn,natal-2d-II,apartamento,normal,Natal-RN,2005-2015,Varanda e/ou escritório,escritorio,3.09,Gráfico 5 (tabela de dados) · p. 138 (PDF p. 140); planta II só tem escritório (p. 137),prim
+macedo2018-ufrn,natal-2d-II,apartamento,normal,Natal-RN,2005-2015,Sala de Estar/Jantar,sala,10.97,Gráfico 5 (tabela de dados) · p. 138 (PDF p. 140),prim
+macedo2018-ufrn,natal-2d-III,apartamento,normal,Natal-RN,2005-2015,Área de serviço,lavanderia,1.80,Gráfico 5 (tabela de dados) · p. 138 (PDF p. 140),prim
+macedo2018-ufrn,natal-2d-III,apartamento,normal,Natal-RN,2005-2015,Cozinha,cozinha,4.09,Gráfico 5 (tabela de dados) · p. 138 (PDF p. 140),prim
+macedo2018-ufrn,natal-2d-III,apartamento,normal,Natal-RN,2005-2015,WC Suíte,banheiro,2.58,Gráfico 5 (tabela de dados) · p. 138 (PDF p. 140),prim
+macedo2018-ufrn,natal-2d-III,apartamento,normal,Natal-RN,2005-2015,WC Social,banheiro,2.57,Gráfico 5 (tabela de dados) · p. 138 (PDF p. 140),prim
+macedo2018-ufrn,natal-2d-III,apartamento,normal,Natal-RN,2005-2015,Suíte,quarto,9.05,Gráfico 5 (tabela de dados) · p. 138 (PDF p. 140); quarto da suíte de casal sem o WC (p. 137),prim
+macedo2018-ufrn,natal-2d-III,apartamento,normal,Natal-RN,2005-2015,Quarto 01,quarto_solteiro,8.04,Gráfico 5 (tabela de dados) · p. 138 (PDF p. 140),prim
+macedo2018-ufrn,natal-2d-III,apartamento,normal,Natal-RN,2005-2015,Varanda e/ou escritório,varanda,3.11,Gráfico 5 (tabela de dados) · p. 138 (PDF p. 140); planta com varanda só (p. 137),prim
+macedo2018-ufrn,natal-2d-III,apartamento,normal,Natal-RN,2005-2015,Sala de Estar/Jantar,sala,14.98,Gráfico 5 (tabela de dados) · p. 138 (PDF p. 140),prim
+macedo2018-ufrn,natal-2d-IV,apartamento,normal,Natal-RN,2005-2015,Área de serviço,lavanderia,2.42,Gráfico 5 (tabela de dados) · p. 138 (PDF p. 140),prim
+macedo2018-ufrn,natal-2d-IV,apartamento,normal,Natal-RN,2005-2015,Cozinha,cozinha,5.24,Gráfico 5 (tabela de dados) · p. 138 (PDF p. 140),prim
+macedo2018-ufrn,natal-2d-IV,apartamento,normal,Natal-RN,2005-2015,WC Suíte,banheiro,2.71,Gráfico 5 (tabela de dados) · p. 138 (PDF p. 140),prim
+macedo2018-ufrn,natal-2d-IV,apartamento,normal,Natal-RN,2005-2015,WC Social,banheiro,2.68,Gráfico 5 (tabela de dados) · p. 138 (PDF p. 140),prim
+macedo2018-ufrn,natal-2d-IV,apartamento,normal,Natal-RN,2005-2015,Suíte,quarto,11.09,Gráfico 5 (tabela de dados) · p. 138 (PDF p. 140); quarto da suíte de casal sem o WC (p. 137),prim
+macedo2018-ufrn,natal-2d-IV,apartamento,normal,Natal-RN,2005-2015,Quarto 01,quarto_solteiro,7.91,Gráfico 5 (tabela de dados) · p. 138 (PDF p. 140),prim
+macedo2018-ufrn,natal-2d-IV,apartamento,normal,Natal-RN,2005-2015,Varanda e/ou escritório,varanda,3.03,Gráfico 5 (tabela de dados) · p. 138 (PDF p. 140); planta com varanda só (p. 137),prim
+macedo2018-ufrn,natal-2d-IV,apartamento,normal,Natal-RN,2005-2015,Sala de Estar/Jantar,sala,11.39,Gráfico 5 (tabela de dados) · p. 138 (PDF p. 140),prim
+macedo2018-ufrn,natal-2d-V,apartamento,normal,Natal-RN,2005-2015,Área de serviço,lavanderia,1.37,Gráfico 5 (tabela de dados) · p. 138 (PDF p. 140),prim
+macedo2018-ufrn,natal-2d-V,apartamento,normal,Natal-RN,2005-2015,Cozinha,cozinha,4.62,Gráfico 5 (tabela de dados) · p. 138 (PDF p. 140),prim
+macedo2018-ufrn,natal-2d-V,apartamento,normal,Natal-RN,2005-2015,WC Suíte,banheiro,2.56,Gráfico 5 (tabela de dados) · p. 138 (PDF p. 140),prim
+macedo2018-ufrn,natal-2d-V,apartamento,normal,Natal-RN,2005-2015,WC Social,banheiro,2.58,Gráfico 5 (tabela de dados) · p. 138 (PDF p. 140),prim
+macedo2018-ufrn,natal-2d-V,apartamento,normal,Natal-RN,2005-2015,Suíte,quarto,10.54,Gráfico 5 (tabela de dados) · p. 138 (PDF p. 140); quarto da suíte de casal sem o WC (p. 137),prim
+macedo2018-ufrn,natal-2d-V,apartamento,normal,Natal-RN,2005-2015,Quarto 01,quarto_solteiro,8.28,Gráfico 5 (tabela de dados) · p. 138 (PDF p. 140),prim
+macedo2018-ufrn,natal-2d-V,apartamento,normal,Natal-RN,2005-2015,Varanda e/ou escritório,outro,2.98,Gráfico 5 (tabela de dados) · p. 138 (PDF p. 140); planta V tem varanda e escritório no mesmo valor (p. 137),prim
+macedo2018-ufrn,natal-2d-V,apartamento,normal,Natal-RN,2005-2015,Sala de Estar/Jantar,sala,13.53,Gráfico 5 (tabela de dados) · p. 138 (PDF p. 140),prim
+macedo2018-ufrn,natal-2d-VI,apartamento,normal,Natal-RN,2005-2015,Área de serviço,lavanderia,1.10,Gráfico 5 (tabela de dados) · p. 138 (PDF p. 140),prim
+macedo2018-ufrn,natal-2d-VI,apartamento,normal,Natal-RN,2005-2015,Cozinha,cozinha,3.83,Gráfico 5 (tabela de dados) · p. 138 (PDF p. 140),prim
+macedo2018-ufrn,natal-2d-VI,apartamento,normal,Natal-RN,2005-2015,WC Suíte,banheiro,2.87,Gráfico 5 (tabela de dados) · p. 138 (PDF p. 140),prim
+macedo2018-ufrn,natal-2d-VI,apartamento,normal,Natal-RN,2005-2015,WC Social,banheiro,2.82,Gráfico 5 (tabela de dados) · p. 138 (PDF p. 140),prim
+macedo2018-ufrn,natal-2d-VI,apartamento,normal,Natal-RN,2005-2015,Suíte,quarto,11.45,Gráfico 5 (tabela de dados) · p. 138 (PDF p. 140); quarto da suíte de casal sem o WC (p. 137),prim
+macedo2018-ufrn,natal-2d-VI,apartamento,normal,Natal-RN,2005-2015,Quarto 01,quarto_solteiro,7.92,Gráfico 5 (tabela de dados) · p. 138 (PDF p. 140),prim
+macedo2018-ufrn,natal-2d-VI,apartamento,normal,Natal-RN,2005-2015,Varanda e/ou escritório,varanda,2.82,Gráfico 5 (tabela de dados) · p. 138 (PDF p. 140); planta com varanda só (p. 137),prim
+macedo2018-ufrn,natal-2d-VI,apartamento,normal,Natal-RN,2005-2015,Sala de Estar/Jantar,sala,10.72,Gráfico 5 (tabela de dados) · p. 138 (PDF p. 140),prim
+macedo2018-ufrn,natal-2d-VII,apartamento,normal,Natal-RN,2005-2015,Área de serviço,lavanderia,1.96,Gráfico 5 (tabela de dados) · p. 138 (PDF p. 140),prim
+macedo2018-ufrn,natal-2d-VII,apartamento,normal,Natal-RN,2005-2015,Cozinha,cozinha,3.26,Gráfico 5 (tabela de dados) · p. 138 (PDF p. 140),prim
+macedo2018-ufrn,natal-2d-VII,apartamento,normal,Natal-RN,2005-2015,WC Suíte,banheiro,2.44,Gráfico 5 (tabela de dados) · p. 138 (PDF p. 140),prim
+macedo2018-ufrn,natal-2d-VII,apartamento,normal,Natal-RN,2005-2015,WC Social,banheiro,2.44,Gráfico 5 (tabela de dados) · p. 138 (PDF p. 140),prim
+macedo2018-ufrn,natal-2d-VII,apartamento,normal,Natal-RN,2005-2015,Suíte,quarto,11.27,Gráfico 5 (tabela de dados) · p. 138 (PDF p. 140); quarto da suíte de casal sem o WC (p. 137),prim
+macedo2018-ufrn,natal-2d-VII,apartamento,normal,Natal-RN,2005-2015,Quarto 01,quarto_solteiro,7.16,Gráfico 5 (tabela de dados) · p. 138 (PDF p. 140),prim
+macedo2018-ufrn,natal-2d-VII,apartamento,normal,Natal-RN,2005-2015,Varanda e/ou escritório,varanda,2.61,Gráfico 5 (tabela de dados) · p. 138 (PDF p. 140); planta com varanda só (p. 137),prim
+macedo2018-ufrn,natal-2d-VII,apartamento,normal,Natal-RN,2005-2015,Sala de Estar/Jantar,sala,10.81,Gráfico 5 (tabela de dados) · p. 138 (PDF p. 140),prim
+macedo2018-ufrn,natal-2d-VIII,apartamento,normal,Natal-RN,2005-2015,Área de serviço,lavanderia,1.73,Gráfico 5 (tabela de dados) · p. 138 (PDF p. 140),prim
+macedo2018-ufrn,natal-2d-VIII,apartamento,normal,Natal-RN,2005-2015,Cozinha,cozinha,4.05,Gráfico 5 (tabela de dados) · p. 138 (PDF p. 140),prim
+macedo2018-ufrn,natal-2d-VIII,apartamento,normal,Natal-RN,2005-2015,WC Suíte,banheiro,2.99,Gráfico 5 (tabela de dados) · p. 138 (PDF p. 140),prim
+macedo2018-ufrn,natal-2d-VIII,apartamento,normal,Natal-RN,2005-2015,WC Social,banheiro,2.79,Gráfico 5 (tabela de dados) · p. 138 (PDF p. 140),prim
+macedo2018-ufrn,natal-2d-VIII,apartamento,normal,Natal-RN,2005-2015,Suíte,quarto,11.06,Gráfico 5 (tabela de dados) · p. 138 (PDF p. 140); quarto da suíte de casal sem o WC (p. 137),prim
+macedo2018-ufrn,natal-2d-VIII,apartamento,normal,Natal-RN,2005-2015,Quarto 01,quarto_solteiro,8.18,Gráfico 5 (tabela de dados) · p. 138 (PDF p. 140),prim
+macedo2018-ufrn,natal-2d-VIII,apartamento,normal,Natal-RN,2005-2015,Varanda e/ou escritório,varanda,3.15,Gráfico 5 (tabela de dados) · p. 138 (PDF p. 140); planta com varanda só (p. 137),prim
+macedo2018-ufrn,natal-2d-VIII,apartamento,normal,Natal-RN,2005-2015,Sala de Estar/Jantar,sala,12.47,Gráfico 5 (tabela de dados) · p. 138 (PDF p. 140),prim
+macedo2018-ufrn,natal-2d-IX,apartamento,normal,Natal-RN,2005-2015,Área de serviço,lavanderia,2.23,Gráfico 5 (tabela de dados) · p. 138 (PDF p. 140),prim
+macedo2018-ufrn,natal-2d-IX,apartamento,normal,Natal-RN,2005-2015,Cozinha,cozinha,5.74,Gráfico 5 (tabela de dados) · p. 138 (PDF p. 140),prim
+macedo2018-ufrn,natal-2d-IX,apartamento,normal,Natal-RN,2005-2015,WC Social,banheiro,2.48,Gráfico 5 (tabela de dados) · p. 138 (PDF p. 140),prim
+macedo2018-ufrn,natal-2d-IX,apartamento,normal,Natal-RN,2005-2015,Suíte,quarto_solteiro,8.09,"Gráfico 5 (tabela de dados) · p. 138 (PDF p. 140); planta IX sem suíte (p. 137); casal não indicado, menor dos dois quartos",prim
+macedo2018-ufrn,natal-2d-IX,apartamento,normal,Natal-RN,2005-2015,Quarto 01,quarto,8.12,Gráfico 5 (tabela de dados) · p. 138 (PDF p. 140); planta IX sem suíte; maior quarto; casal não indicado,prim
+macedo2018-ufrn,natal-2d-IX,apartamento,normal,Natal-RN,2005-2015,Sala de Estar/Jantar,sala,14.33,Gráfico 5 (tabela de dados) · p. 138 (PDF p. 140),prim
+macedo2018-ufrn,natal-2d-X,apartamento,normal,Natal-RN,2005-2015,Área de serviço,lavanderia,1.58,Gráfico 5 (tabela de dados) · p. 138 (PDF p. 140),prim
+macedo2018-ufrn,natal-2d-X,apartamento,normal,Natal-RN,2005-2015,Cozinha,cozinha,5.70,Gráfico 5 (tabela de dados) · p. 138 (PDF p. 140),prim
+macedo2018-ufrn,natal-2d-X,apartamento,normal,Natal-RN,2005-2015,WC Suíte,banheiro,2.45,Gráfico 5 (tabela de dados) · p. 138 (PDF p. 140),prim
+macedo2018-ufrn,natal-2d-X,apartamento,normal,Natal-RN,2005-2015,WC Social,banheiro,2.45,Gráfico 5 (tabela de dados) · p. 138 (PDF p. 140),prim
+macedo2018-ufrn,natal-2d-X,apartamento,normal,Natal-RN,2005-2015,Suíte,quarto,10.15,Gráfico 5 (tabela de dados) · p. 138 (PDF p. 140); quarto da suíte de casal sem o WC (p. 137),prim
+macedo2018-ufrn,natal-2d-X,apartamento,normal,Natal-RN,2005-2015,Quarto 01,quarto_solteiro,7.58,Gráfico 5 (tabela de dados) · p. 138 (PDF p. 140),prim
+macedo2018-ufrn,natal-2d-X,apartamento,normal,Natal-RN,2005-2015,Varanda e/ou escritório,varanda,2.98,Gráfico 5 (tabela de dados) · p. 138 (PDF p. 140); planta com varanda só (p. 137),prim
+macedo2018-ufrn,natal-2d-X,apartamento,normal,Natal-RN,2005-2015,Sala de Estar/Jantar,sala,13.49,Gráfico 5 (tabela de dados) · p. 138 (PDF p. 140),prim
+macedo2018-ufrn,natal-2d-XI,apartamento,normal,Natal-RN,2005-2015,Área de serviço,lavanderia,1.15,Gráfico 5 (tabela de dados) · p. 138 (PDF p. 140),prim
+macedo2018-ufrn,natal-2d-XI,apartamento,normal,Natal-RN,2005-2015,Cozinha,cozinha,3.64,Gráfico 5 (tabela de dados) · p. 138 (PDF p. 140),prim
+macedo2018-ufrn,natal-2d-XI,apartamento,normal,Natal-RN,2005-2015,WC Suíte,banheiro,2.97,Gráfico 5 (tabela de dados) · p. 138 (PDF p. 140),prim
+macedo2018-ufrn,natal-2d-XI,apartamento,normal,Natal-RN,2005-2015,WC Social,banheiro,2.67,Gráfico 5 (tabela de dados) · p. 138 (PDF p. 140),prim
+macedo2018-ufrn,natal-2d-XI,apartamento,normal,Natal-RN,2005-2015,Suíte,quarto,9.99,Gráfico 5 (tabela de dados) · p. 138 (PDF p. 140); quarto da suíte de casal sem o WC (p. 137),prim
+macedo2018-ufrn,natal-2d-XI,apartamento,normal,Natal-RN,2005-2015,Quarto 01,quarto_solteiro,7.83,Gráfico 5 (tabela de dados) · p. 138 (PDF p. 140),prim
+macedo2018-ufrn,natal-2d-XI,apartamento,normal,Natal-RN,2005-2015,Varanda e/ou escritório,varanda,3.06,Gráfico 5 (tabela de dados) · p. 138 (PDF p. 140); planta com varanda só (p. 137),prim
+macedo2018-ufrn,natal-2d-XI,apartamento,normal,Natal-RN,2005-2015,Sala de Estar/Jantar,sala,14.24,Gráfico 5 (tabela de dados) · p. 138 (PDF p. 140),prim
+macedo2018-ufrn,natal-2d-XII,apartamento,normal,Natal-RN,2005-2015,Área de serviço,lavanderia,2.02,Gráfico 5 (tabela de dados) · p. 138 (PDF p. 140),prim
+macedo2018-ufrn,natal-2d-XII,apartamento,normal,Natal-RN,2005-2015,Cozinha,cozinha,4.34,Gráfico 5 (tabela de dados) · p. 138 (PDF p. 140),prim
+macedo2018-ufrn,natal-2d-XII,apartamento,normal,Natal-RN,2005-2015,WC Suíte,banheiro,2.56,Gráfico 5 (tabela de dados) · p. 138 (PDF p. 140),prim
+macedo2018-ufrn,natal-2d-XII,apartamento,normal,Natal-RN,2005-2015,WC Social,banheiro,2.68,Gráfico 5 (tabela de dados) · p. 138 (PDF p. 140),prim
+macedo2018-ufrn,natal-2d-XII,apartamento,normal,Natal-RN,2005-2015,Suíte,quarto,9.43,Gráfico 5 (tabela de dados) · p. 138 (PDF p. 140); quarto da suíte de casal sem o WC (p. 137),prim
+macedo2018-ufrn,natal-2d-XII,apartamento,normal,Natal-RN,2005-2015,Quarto 01,quarto_solteiro,8.04,Gráfico 5 (tabela de dados) · p. 138 (PDF p. 140),prim
+macedo2018-ufrn,natal-2d-XII,apartamento,normal,Natal-RN,2005-2015,Varanda e/ou escritório,varanda,3.00,Gráfico 5 (tabela de dados) · p. 138 (PDF p. 140); planta com varanda só (p. 137),prim
+macedo2018-ufrn,natal-2d-XII,apartamento,normal,Natal-RN,2005-2015,Sala de Estar/Jantar,sala,15.24,Gráfico 5 (tabela de dados) · p. 138 (PDF p. 140),prim
+macedo2018-ufrn,natal-2d-XIII,apartamento,normal,Natal-RN,2005-2015,Área de serviço,lavanderia,1.64,Gráfico 5 (tabela de dados) · p. 138 (PDF p. 140),prim
+macedo2018-ufrn,natal-2d-XIII,apartamento,normal,Natal-RN,2005-2015,Cozinha,cozinha,3.76,Gráfico 5 (tabela de dados) · p. 138 (PDF p. 140),prim
+macedo2018-ufrn,natal-2d-XIII,apartamento,normal,Natal-RN,2005-2015,WC Suíte,banheiro,2.59,Gráfico 5 (tabela de dados) · p. 138 (PDF p. 140),prim
+macedo2018-ufrn,natal-2d-XIII,apartamento,normal,Natal-RN,2005-2015,WC Social,banheiro,2.15,Gráfico 5 (tabela de dados) · p. 138 (PDF p. 140),prim
+macedo2018-ufrn,natal-2d-XIII,apartamento,normal,Natal-RN,2005-2015,Suíte,quarto,8.21,Gráfico 5 (tabela de dados) · p. 138 (PDF p. 140); quarto da suíte de casal sem o WC (p. 137),prim
+macedo2018-ufrn,natal-2d-XIII,apartamento,normal,Natal-RN,2005-2015,Quarto 01,quarto_solteiro,14.33,"Gráfico 5 (tabela de dados) · p. 138 (PDF p. 140); maior que a suíte (8,21) na fonte",prim
+macedo2018-ufrn,natal-2d-XIII,apartamento,normal,Natal-RN,2005-2015,Varanda e/ou escritório,varanda,2.82,Gráfico 5 (tabela de dados) · p. 138 (PDF p. 140); planta com varanda só (p. 137),prim
+macedo2018-ufrn,natal-2d-XIII,apartamento,normal,Natal-RN,2005-2015,Sala de Estar/Jantar,sala,13.26,Gráfico 5 (tabela de dados) · p. 138 (PDF p. 140),prim
+macedo2018-ufrn,natal-2d-XIV,apartamento,normal,Natal-RN,2005-2015,Área de serviço,lavanderia,1.53,Gráfico 5 (tabela de dados) · p. 138 (PDF p. 140),prim
+macedo2018-ufrn,natal-2d-XIV,apartamento,normal,Natal-RN,2005-2015,Cozinha,cozinha,4.94,Gráfico 5 (tabela de dados) · p. 138 (PDF p. 140),prim
+macedo2018-ufrn,natal-2d-XIV,apartamento,normal,Natal-RN,2005-2015,WC Suíte,banheiro,3.83,Gráfico 5 (tabela de dados) · p. 138 (PDF p. 140),prim
+macedo2018-ufrn,natal-2d-XIV,apartamento,normal,Natal-RN,2005-2015,WC Social,banheiro,3.77,Gráfico 5 (tabela de dados) · p. 138 (PDF p. 140),prim
+macedo2018-ufrn,natal-2d-XIV,apartamento,normal,Natal-RN,2005-2015,Suíte,quarto,14.10,Gráfico 5 (tabela de dados) · p. 138 (PDF p. 140); quarto da suíte de casal sem o WC (p. 137),prim
+macedo2018-ufrn,natal-2d-XIV,apartamento,normal,Natal-RN,2005-2015,Quarto 01,quarto_solteiro,11.17,Gráfico 5 (tabela de dados) · p. 138 (PDF p. 140),prim
+macedo2018-ufrn,natal-2d-XIV,apartamento,normal,Natal-RN,2005-2015,Varanda e/ou escritório,varanda,3.59,Gráfico 5 (tabela de dados) · p. 138 (PDF p. 140); planta com varanda só (p. 137),prim
+macedo2018-ufrn,natal-2d-XIV,apartamento,normal,Natal-RN,2005-2015,Sala de Estar/Jantar,sala,11.60,Gráfico 5 (tabela de dados) · p. 138 (PDF p. 140),prim
+macedo2018-ufrn,natal-2d-XV,apartamento,normal,Natal-RN,2005-2015,Cozinha,cozinha,5.21,Gráfico 5 (tabela de dados) · p. 138 (PDF p. 140),prim
+macedo2018-ufrn,natal-2d-XV,apartamento,normal,Natal-RN,2005-2015,WC Suíte,banheiro,2.89,Gráfico 5 (tabela de dados) · p. 138 (PDF p. 140),prim
+macedo2018-ufrn,natal-2d-XV,apartamento,normal,Natal-RN,2005-2015,WC Social,banheiro,2.94,Gráfico 5 (tabela de dados) · p. 138 (PDF p. 140),prim
+macedo2018-ufrn,natal-2d-XV,apartamento,normal,Natal-RN,2005-2015,Suíte,quarto,10.81,Gráfico 5 (tabela de dados) · p. 138 (PDF p. 140); quarto da suíte de casal sem o WC (p. 137),prim
+macedo2018-ufrn,natal-2d-XV,apartamento,normal,Natal-RN,2005-2015,Quarto 01,quarto_solteiro,9.93,Gráfico 5 (tabela de dados) · p. 138 (PDF p. 140),prim
+macedo2018-ufrn,natal-2d-XV,apartamento,normal,Natal-RN,2005-2015,Varanda e/ou escritório,varanda,2.75,Gráfico 5 (tabela de dados) · p. 138 (PDF p. 140); planta com varanda só (p. 137),prim
+macedo2018-ufrn,natal-2d-XV,apartamento,normal,Natal-RN,2005-2015,Sala de Estar/Jantar,sala,13.85,Gráfico 5 (tabela de dados) · p. 138 (PDF p. 140),prim

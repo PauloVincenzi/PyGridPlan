@@ -1,0 +1,14 @@
+source_id,housing,standard,city,years,room_type,stat,value,locator,reading
+kapitzky2019-uvv,apartamento,indefinido,Vitória-ES,2011-2016,sala,media,13.94,Tabela 2 · p. 325-326 (PDF p. 6-7) (Sala de estar; tipologia 2 quartos com suíte; Jardim Camburi),prim
+kapitzky2019-uvv,apartamento,indefinido,Vitória-ES,2011-2016,varanda,media,6.09,Tabela 2 · p. 325-326 (PDF p. 6-7) (Varanda),prim
+kapitzky2019-uvv,apartamento,indefinido,Vitória-ES,2011-2016,lavanderia,media,2.48,Tabela 2 · p. 325-326 (PDF p. 6-7) (Área de serviço),prim
+kapitzky2019-uvv,apartamento,indefinido,Vitória-ES,2011-2016,cozinha,media,6.03,Tabela 2 · p. 325-326 (PDF p. 6-7) (Cozinha),prim
+kapitzky2019-uvv,apartamento,indefinido,Vitória-ES,2011-2016,quarto_solteiro,media,7.90,Tabela 2 · p. 325-326 (PDF p. 6-7) (Quarto),prim
+kapitzky2019-uvv,apartamento,indefinido,Vitória-ES,2011-2016,quarto,media,10.62,Tabela 2 · p. 325-326 (PDF p. 6-7) (Quarto casal),prim
+kapitzky2019-uvv,apartamento,indefinido,Vitória-ES,2011-2016,banheiro,media,2.88,Tabela 2 · p. 325-326 (PDF p. 6-7) (Banheiro suíte),prim
+kapitzky2019-uvv,apartamento,indefinido,Vitória-ES,2011-2016,banheiro,media,2.81,Tabela 2 · p. 325-326 (PDF p. 6-7) (Banheiro social),prim
+kapitzky2019-uvv,apartamento,indefinido,Vitória-ES,2011-2016,outro,media,52.75,Tabela 2 · p. 325-326 (PDF p. 6-7) (Área total; [X] soma das 8 médias = 52.75 confere),prim
+kapitzky2019-uvv,apartamento,indefinido,Vitória-ES,2011-2016,outro,n,65,p. 327-328 (PDF p. 8-9) ([X] 67.7% de 96 aptos até 70 m² são 2 quartos com suíte; n da média não declarado),derivado
+costa2012-ifpb,apartamento,indefinido,João Pessoa-PB,2006-2011,cozinha,min,2.87,p. 99 (PDF p. 13) texto junto à Figura 20,prim
+costa2012-ifpb,apartamento,indefinido,João Pessoa-PB,2006-2011,cozinha,max,25.70,p. 99 (PDF p. 13) texto junto à Figura 20,prim
+costa2012-ifpb,apartamento,indefinido,João Pessoa-PB,2006-2011,cozinha,n,241,p. 98 (PDF p. 12) (241 cozinhas em 240 aptos; um tem cozinha auxiliar),prim
