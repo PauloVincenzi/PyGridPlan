@@ -1,0 +1,5 @@
+{"request": "one-bedroom", "sets": 4, "cold": 6.03, "files": 4}
+{"request": "small-lot", "sets": 5, "cold": 2.26, "files": 5}
+{"request": "basic-program", "sets": 6, "cold": 0.18, "files": 6}
+{"request": "three-bedroom", "sets": 7, "cold": 6.35, "files": 8}
+{"request": "large-house", "sets": 8, "cold": 0.14, "files": 10}

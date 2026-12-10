@@ -419,3 +419,33 @@ O que mudou em relação à escada sem teto:
 - (a) unidade de 20 mm: sem ganho (razão 1,00); quebrou 3 âncoras e 9 mínimos; revertida;
 - (b) cache, ainda dependente do lote: de 9,2 a 18,7 s no frio e de 0,02 a 0,07 s no quente;
 - P1 (a sonda, sozinha): as 40 escadas idênticas; 767 chamadas; pedidos de 6,3 a 13,0 s.
+
+### Tarefa 7: gerador com o mobiliário (2026-12-10)
+
+**Como foi medido** (método da DEC-0149).
+- `generate_alternatives(k=4)`, semente 0, nos 5 pedidos da bancada, perfil `ergonomico` e regra `enforce` (os padrões).
+- **Antes:** a `main` em `e27c3b8`. A base `e27c3b8` é idêntica em `src/` e `data/` à `main` atual (`e256d83`): os PRs #19 e #20 só mudaram documentos. **Depois:** o branch em `5980fab`.
+- Uma execução por pedido e por lado, alternando a ordem a cada pedido, pelo `high_priority.py` (prioridade alta, sem EcoQoS). Carga de 19 a 42 % antes das execuções, nenhum outro Python, de 909 a 1185 MB livres. A orquestradora confirmou que nenhuma outra conversa usava o solver.
+- **Cache das escadas quente:** antes da bancada, o pré-cálculo das escadas rodou uma vez com a pasta vazia (o frio, abaixo). O portão é julgado no quente (decisão da tarefa 5).
+- Dados brutos, scripts e ordem das execuções em `docs/research/notes/Bancada do gerador/raw-data/m1-2/` (DEC-0141).
+
+**1. Tempo de 4 alternativas e checagem exata.**
+
+| Pedido | antes | depois | variação | checagens · rejeições | tempo da checagem | nota média antes → depois |
+|---|---|---|---|---|---|---|
+| one-bedroom | 1,7 s | 6,5 s | +282 % | 4 · 0 | 1,0 s | 0,940 → 0,953 |
+| small-lot | 37,2 s | 41,4 s | +11 % | 4 · 0 | 1,5 s | 0,776 → 0,924 |
+| basic-program | 79,8 s | 116,8 s | +46 % | 4 · 0 | 1,5 s | 0,926 → 0,948 |
+| three-bedroom | 173,0 s | 201,5 s | +16 % | 4 · 0 | 1,9 s | 0,942 → 0,947 |
+| large-house | 220,2 s | 242,2 s | +10 % | 4 · 0 | 1,9 s | 0,925 → 0,922 |
+| **total** | **511,9 s** | **608,4 s** | **+18,9 %** | 20 · 0 | 7,7 s | |
+
+- As resoluções do gerador são as mesmas em número (8 por pedido; no small-lot, 15 antes e 14 depois, com as formas provadas inviáveis). O tempo a mais está nelas, não na checagem: a checagem exata custa de 1,0 a 1,9 s por pedido (as chamadas a `fits`, uma por cômodo com conjunto em cada alternativa).
+- Todo cômodo com conjunto saiu com o arranjo no plano (13 a 26 itens por planta), e nenhuma planta foi rejeitada pela checagem exata.
+- As notas usam a mesma régua nos dois lados (o mobiliário não entra na nota). A diferença vem das plantas, que mudaram com os pisos novos.
+
+**2. Primeiro uso (frio).** O pré-cálculo das escadas dos 5 pedidos em sequência, com uma pasta só, levou 15,0 s: one-bedroom 6,0 s, small-lot 2,3 s, basic-program 0,2 s, three-bedroom 6,4 s e large-house 0,1 s (os pedidos dividem as escadas: 10 arquivos). Depois disso, cada pedido lê as escadas do cache.
+
+**3. Portão (design 7.6): passa, com folga pequena.**
+- Tempo total: +18,9 %, para o teto de +20 %. Por pedido, o one-bedroom fica 3,8 vezes mais lento (4,8 s a mais) e o basic-program, 46 % mais lento. Uma rodada só por lado: a variação entre medidas iguais nesta máquina chegou a cerca de 10 % (tarefa 5), então o resultado está dentro do ruído do teto.
+- Rejeições da checagem exata: 0 em 4, nos 5 pedidos (teto: 1 em 4).
