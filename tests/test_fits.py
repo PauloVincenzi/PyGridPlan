@@ -214,7 +214,7 @@ def test_fits_rejects_layout_without_reach():
     assert placed is not None
     assert reachable(1500, 1500, placed, placed[1].body, 500)
     # Solteiro nbr em 2000 × 2000: as regras 1–5 e 7–9 admitem arranjos, mas em todos uma zona fica sem passagem de
-    # 500 até a porta (no arranjo da tarefa 3, entre o criado-mudo e o armário sobra uma diagonal de cerca de 360).
+    # 500 até a porta; o oráculo escolhe a passagem no próprio modelo e confirma que não há arranjo com alcance.
     assert fits(SINGLE_NBR, 2000, 2000) is None
 
 
@@ -372,6 +372,12 @@ def test_check_furniture_reports_no_fit_with_sizes():
     assert issue.message == "q1: o mobiliário não cabe em 2,20 × 3,10 m úteis (mínimo 2,40 × 2,90 m)"
     assert issue.recommended == pytest.approx(6.96)
     assert issue.actual == pytest.approx(6.82)
+
+
+def test_no_fit_message_and_report_table_round_measures_the_same_way():
+    plan = bedroom_row(2300)
+    _, [issue] = check_furniture(plan, {"q1": CASAL_NBR}, CATALOG, DEFAULTS, {"q1": (2625, 2900)})
+    assert "(mínimo 2,63 × 2,90 m)" in issue.message  # 2625 mm arredonda para cima, como na tabela do relatório
 
 
 def test_check_furniture_without_door_wall_or_useful_area_is_no_fit():

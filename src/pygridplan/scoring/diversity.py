@@ -28,7 +28,9 @@ def mirrored(pattern: Pattern) -> Pattern:
 
 
 def mirror_plan(plan: Plan) -> Plan:
-    """A planta espelhada na largura, no mesmo lugar do lote."""
+    """A planta espelhada na largura, no mesmo lugar do lote. Não espelha o mobiliário: só vale antes da checagem
+    exata, quando `plan.furniture` ainda está vazio."""
+    assert not plan.furniture, "mirror_plan não espelha o mobiliário"
     box = bounding_box(plan)
     return plan.model_copy(update={"rooms": tuple(
         r.model_copy(update={"rect": r.rect.model_copy(update={"x": box.x + box.x2 - r.rect.x2})}) for r in plan.rooms)})

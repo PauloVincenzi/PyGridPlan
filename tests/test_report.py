@@ -10,6 +10,7 @@ from pygridplan.model.catalog import load_catalog
 from pygridplan.model.plan import PlacedItem, Rect, load_plan
 from pygridplan.model.walls import useful_dims_mm
 from pygridplan.validation.checks import Issue
+from pygridplan.validation.furniture import meters
 from pygridplan.model.request import Request, RoomRequest
 from pygridplan.scoring.score import score_plan
 from test_request import BASIC_PROGRAM
@@ -134,7 +135,12 @@ def test_report_shows_profile_and_furniture_table(basic_house, tmp_path):
     assert "<td>quarto1</td><td>cabe</td><td class='v'>2,60 × 3,00 m</td>" in html
     assert "<td>quarto2</td><td>não cabe</td><td class='v'>3,00 × 3,20 m</td>" in html
     w, d = useful_dims_mm(next(r for r in plan.rooms if r.id == "quarto1"), plan)
-    assert f"{w / 1000:.2f} × {d / 1000:.2f} m".replace(".", ",") in html
+    assert f"{meters(w)} × {meters(d)} m" in html
+    assert "<h3>Mobiliário</h3>" in html
+
+
+def test_meters_round_half_up():
+    assert [meters(mm) for mm in (2625, 2600, 2624, 100_125, 5)] == ["2,63", "2,60", "2,62", "100,13", "0,01"]
 
 
 def test_svg_draws_furniture_with_titles(basic_house):

@@ -207,3 +207,16 @@ def test_dxf_furniture_warning_note_on_avisos_layer(tmp_path):
     label = doc.modelspace().query("TEXT[layer=='A-TEXTOS']")[0]
     assert notes[0].dxf.insert.y < label.dxf.insert.y or notes[0].dxf.align_point.y < label.dxf.align_point.y
     assert notes[0].dxf.height == label.dxf.height
+
+
+def test_cli_export_dxf_of_a_saved_plan_uses_furniture_names(tmp_path):
+    from pygridplan.model.plan import PlacedItem, Rect, Room, save_plan
+
+    room = Room(id="q1", type="quarto", rect=Rect(x=1000, y=1000, w=4000, h=3000))
+    item = PlacedItem(room_id="q1", item="cama_casal", rect=Rect(x=1100, y=1100, w=1600, h=2000), rotation=0, zones=())
+    plan = Plan(site=Site(width_mm=10000, depth_mm=10000), rooms=(room,), furniture=(item,))
+    save_plan(plan, tmp_path / "alt-1.json")
+    assert main(["export-dxf", str(tmp_path / "alt-1.json"), str(tmp_path / "alt-1.dxf")]) == 0
+    doc = ezdxf.readfile(tmp_path / "alt-1.dxf")
+    block = next(b for b in doc.blocks if b.name.startswith("MOB-"))
+    assert [e.dxf.text for e in block if e.dxftype() == "TEXT"] == ["Cama de casal"]

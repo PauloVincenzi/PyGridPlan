@@ -140,6 +140,9 @@ def load_furniture(path: Path = DEFAULT_FURNITURE_PATH) -> FurnitureData:
             check(f"items.{iid}.by_profile.{pid}", size.source)
     for sid, room_set in data.room_sets.items():
         check(f"room_sets.{sid}", room_set.source)
+    for filler in SEAT_FILLERS:  # sem assentos, a composição dos assentos de `room_specs` não terminaria
+        if data.items[filler].seats <= 0:
+            raise ValueError(f"O item '{filler}' completa os assentos da sala e precisa ter assentos maiores que zero")
     return data
 
 

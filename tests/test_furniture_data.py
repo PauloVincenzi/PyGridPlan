@@ -3,9 +3,11 @@
 A citação em si (id registrado em sources.yaml) já é conferida por test_data_registry.py.
 """
 
+import pytest
 import yaml
 
 from pygridplan.model.catalog import load_catalog
+from pygridplan.model.furniture import load_furniture
 from pygridplan.model.sources import DATA_DIR
 
 FURNITURE = yaml.safe_load((DATA_DIR / "furniture.yaml").read_text(encoding="utf-8"))
@@ -86,3 +88,12 @@ def test_two_profiles_disagree_where_the_sources_disagree():
     assert bed["footprint"]["w"] == 800 and bed["by_profile"]["mcmv"]["w"] == 900
     between = FURNITURE["clearances"]["entre_camas"]
     assert between["nbr"]["mm"] == 600 and between["mcmv"]["mm"] == 800
+
+
+@pytest.mark.parametrize("filler", ["sofa_2", "poltrona"])
+def test_loader_rejects_a_seat_filler_without_seats(tmp_path, filler):
+    edited = {**FURNITURE, "items": {**FURNITURE["items"], filler: {**FURNITURE["items"][filler], "seats": 0}}}
+    path = tmp_path / "furniture.yaml"
+    path.write_text(yaml.safe_dump(edited, allow_unicode=True), encoding="utf-8")
+    with pytest.raises(ValueError, match=rf"'{filler}'.*assentos"):
+        load_furniture(path)

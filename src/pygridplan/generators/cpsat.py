@@ -101,6 +101,8 @@ def _social_bath_pairs(types: Sequence[RoomType]) -> list[tuple[int, int]]:
 def solve_layout(request: Request, catalog: Catalog, *, seed: int = 0, batches: int = DEFAULT_BATCHES,
                  forbidden: Sequence[Pattern] = (), min_diff: int = 1, defaults: SiteDefaults | None = None,
                  furniture: FurnitureData | None = None) -> Plan | None:
+    """A planta de uma resolução, ou None se não houver. Levanta `GenerationError` quando um conjunto de mobiliário não
+    cabe em nenhum cômodo do lote (design 7.3, regra 4)."""
     return _solve(request, catalog, defaults or load_site_defaults(), seed=seed, batches=batches,
                   attempts=_attempts(request, catalog), forbidden=forbidden, min_diff=min_diff,
                   furnishing=_furnishing(request, furniture)).plan
@@ -193,7 +195,7 @@ class _Found(NamedTuple):
 
 def _solve(request: Request, catalog: Catalog, defaults: SiteDefaults, *, seed: int, batches: int,
            attempts: Sequence[Attempt], forbidden: Sequence[Pattern] = (), min_diff: int = 1,
-           furnishing: Furnishing = Furnishing()) -> _Found:
+           furnishing: Furnishing) -> _Found:
     """Primeira tentativa que dá planta. Uma tentativa só passa à seguinte se for provada inviável; se o orçamento
     esgotar no nível com todas as janelas, a busca segue no nível relaxado, sem prova."""
     status, exhausted = "infeasible", None
@@ -727,7 +729,7 @@ SIDE_PT = {"left": "esquerda", "right": "direita", "back": "do fundo"}
 
 
 def _attach_if_needed(request: Request, catalog: Catalog, defaults: SiteDefaults, seed: int, batches: int,
-                      min_diff: int, furnishing: Furnishing = Furnishing()) -> tuple[Request, _Found, Issue | None]:
+                      min_diff: int, furnishing: Furnishing) -> tuple[Request, _Found, Issue | None]:
     """Primeira resolução; sem lados encostados no pedido e sem solução, tenta encostar nas divisas.
 
     Não se encosta para ganhar janela: cada implantação esgota os dois níveis de janela antes da seguinte.

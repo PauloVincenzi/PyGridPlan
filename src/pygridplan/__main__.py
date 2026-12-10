@@ -50,7 +50,8 @@ def _export(args: argparse.Namespace) -> int:
     for issue in check_recommendations(plan, catalog):
         print(f"AVISO: {issue.message}", file=sys.stderr)
     args.output.parent.mkdir(parents=True, exist_ok=True)
-    export_dxf(plan, args.output, catalog)
+    item_names = {iid: item.name for iid, item in load_furniture().items.items()}
+    export_dxf(plan, args.output, catalog, item_names=item_names)
     return 0
 
 

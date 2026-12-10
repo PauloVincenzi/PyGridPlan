@@ -41,7 +41,9 @@ ROTATIONS = (0, 90, 180, 270)
 SIDE_ANGLE = {"right": 0, "front": 90, "left": 180, "back": 270}
 WALL_ANGLE = {"right": 0, "top": 90, "left": 180, "bottom": 270}
 LATERAL = ("left", "right")  # lados longos da cama e lados menores da mesa
-# Retângulos de passagem opcionais do alcance (regra 6), além das zonas de uso e da zona da porta.
+# Retângulos de passagem opcionais do alcance (regra 6), além das zonas de uso e da zona da porta. Calibrado por
+# varredura de 19 124 pontos (10 conjuntos × 4 perfis): com 2 nenhum ponto dá None onde 4 acha arranjo, e subir a 4 só
+# multiplica o tempo por ~6. Dados e scripts: docs/research/notes/Bancada do gerador/raw-data/m1-2/oracle/.
 PASSAGES = 2
 # Teto de tempo determinístico do CP-SAT por chamada de `fits`; esgotado, dá None (não confirmado = não cabe,
 # design 7.2). Medido na tarefa 5: nas 40 escadas, só 4 chamadas o esgotam (quarto_duplo mcmv), e as 4 dão INFEASIBLE
@@ -543,7 +545,8 @@ def _walk(spec: RoomSpec, grid: int, wall_ext: int, max_aspect: float) -> Stairc
     O teto de k é a proporção máxima, com o arredondamento do gerador (`10·j ≤ round(10·max_aspect)·k`), e
     STAIR_MAX_SIDE_MM: mais fundo, o gerador não usa. A largura mais estreita é o lado mínimo universal do gerador (uma
     porta entre as paredes). O resto sai por simetria (o arranjo gira com o cômodo). Um None falso do oráculo
-    conservador só sobe aquele mínimo, sem se propagar às outras larguras."""
+    conservador propaga-se às larguras menores (a varredura nunca desce) e, num quadrado, desloca o próprio quadrado:
+    sempre para o lado conservador, o mínimo só sobe."""
 
     def side(k: int) -> int:
         return grid * k - wall_ext
@@ -631,8 +634,10 @@ def door_walls(plan: Plan, room_id: str, catalog: Catalog, defaults: SiteDefault
     return segments
 
 
-def _m(mm: int) -> str:
-    return f"{mm / 1000:.2f}".replace(".", ",")
+def meters(mm: int) -> str:
+    """Metros com duas casas e vírgula; meio centímetro arredonda para cima (o `:.2f` arredonda para o par)."""
+    cm = (mm + 5) // 10
+    return f"{cm // 100},{cm % 100:02d}"
 
 
 def check_furniture(
@@ -660,9 +665,9 @@ def check_furniture(
             if w and d and not walls:  # as medidas não são o motivo: o cômodo pode ser maior que o mínimo
                 text = f"{room.id}: o mobiliário não cabe porque o cômodo não tem parede de porta válida"
             else:
-                text = f"{room.id}: o mobiliário não cabe em {_m(w)} × {_m(d)} m úteis"
+                text = f"{room.id}: o mobiliário não cabe em {meters(w)} × {meters(d)} m úteis"
                 if minimum:
-                    text += f" (mínimo {_m(minimum[0])} × {_m(minimum[1])} m)"
+                    text += f" (mínimo {meters(minimum[0])} × {meters(minimum[1])} m)"
             issues.append(Issue(code="furniture_no_fit", message=text, room_ids=(room.id,),
                                 recommended=minimum[0] * minimum[1] / 1e6 if minimum else None, actual=w * d / 1e6))
             continue

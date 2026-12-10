@@ -33,7 +33,8 @@ def _fake_phase(monkeypatch, answer):
 
 
 def _solve(request=THREE):
-    return g._solve(request, CATALOG, DEFAULTS, seed=0, batches=1, attempts=g._attempts(request, CATALOG))
+    return g._solve(request, CATALOG, DEFAULTS, seed=0, batches=1, attempts=g._attempts(request, CATALOG),
+                    furnishing=g.Furnishing())
 
 
 def test_attempts_follow_the_window_rule():
@@ -84,7 +85,7 @@ def test_next_alternatives_stay_on_the_same_level(monkeypatch):
 def test_windows_come_after_the_boundary_and_before_the_shape(monkeypatch):
     plan = frozen_plan("three-bedroom", 1)
     tried = _fake_phase(monkeypatch, lambda sides, attempt, n: plan if sides == ["left"] else "infeasible")
-    g._attach_if_needed(THREE, CATALOG, DEFAULTS, 0, 1, 1)
+    g._attach_if_needed(THREE, CATALOG, DEFAULTS, 0, 1, 1, g.Furnishing())
     assert tried == [([], a) for a in ALL + RELAXED] + [(["left"], ALL[0])]
 
 
