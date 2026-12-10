@@ -11,11 +11,14 @@ profundidade da folga. O alcance (regra 6) entra no modelo como condição sufic
 
 import hashlib
 import json
+import os
 from collections.abc import Mapping, Sequence
+from contextlib import suppress
 from dataclasses import asdict, dataclass
 from functools import lru_cache
 from pathlib import Path
 
+import ortools
 from ortools.sat.python import cp_model
 
 from pygridplan.model.furniture import ItemSpec, RoomSpec
@@ -42,8 +45,9 @@ SOLVE_BUDGET_S = 1.0
 # Maior lado externo (mm) que a escada procura, o mesmo para todo lote (o do furniture-minimums): um conjunto cujo menor
 # quadrado passa dele tem escada vazia. Abaixo dele, o teto de cada largura é a proporção máxima do gerador.
 STAIR_MAX_SIDE_MM = 8000
-# Cache em disco das escadas (design 7.6), no out/ da raiz do repositório, fora do git. A chave leva o código deste
-# módulo: mudar o oráculo ou a varredura invalida o cache.
+# Cache em disco das escadas (design 7.6), no out/ da raiz do repositório, fora do git. A chave leva, além dos
+# argumentos, o código deste módulo, o lado universal (MIN_PASSAGE_MM) e a versão do OR-Tools, que decide quais
+# chamadas esgotam o orçamento: mudar qualquer um invalida o cache. Um arquivo ilegível é recalculado.
 CACHE_DIR = DATA_DIR.parent / "out" / "cache"
 _SOURCE_HASH = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
 
@@ -501,15 +505,26 @@ class Staircase:
 def staircase(spec: RoomSpec, grid: int, wall_ext: int, max_aspect: float) -> Staircase:
     """A escada do conjunto: do cache em disco ou, se falta, calculada e gravada nele. `max_aspect` é a proporção máxima
     do gerador (`cpsat.MAX_ASPECT`); a validação não importa o gerador."""
-    key = json.dumps([asdict(spec), grid, wall_ext, max_aspect, _SOURCE_HASH])
+    key = json.dumps([asdict(spec), grid, wall_ext, max_aspect, MIN_PASSAGE_MM, ortools.__version__, _SOURCE_HASH])
     path = CACHE_DIR / f"staircase-{hashlib.sha256(key.encode()).hexdigest()[:24]}.json"
-    if path.exists():
-        return Staircase({int(w): d for w, d in json.loads(path.read_text(encoding="utf-8")).items()})
+    try:
+        raw = json.loads(path.read_text(encoding="utf-8"))
+        if not isinstance(raw, dict):
+            raise ValueError("cache fora do formato")
+        return Staircase({int(w): int(d) for w, d in raw.items()})
+    except (OSError, ValueError, TypeError):  # falta, ilegível ou fora do formato: recalcula e regrava
+        pass
     stair = _walk(spec, grid, wall_ext, max_aspect)
-    path.parent.mkdir(parents=True, exist_ok=True)
-    partial = path.with_suffix(".tmp")
-    partial.write_text(json.dumps(stair.min_depth), encoding="utf-8")
-    partial.replace(path)  # uma gravação interrompida não deixa arquivo pela metade
+    # Nome próprio por processo, na mesma pasta: duas execuções simultâneas não disputam o temporário, e o `replace`
+    # não deixa arquivo pela metade.
+    partial = path.with_name(f"{path.stem}.{os.getpid()}.tmp")
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        partial.write_text(json.dumps(stair.min_depth), encoding="utf-8")
+        partial.replace(path)
+    except OSError:  # sem permissão, disco cheio ou arquivo em uso: a escada vale sem cache
+        with suppress(OSError):
+            partial.unlink(missing_ok=True)
     return stair
 
 

@@ -2,6 +2,7 @@
 
 import dataclasses
 import re
+import shutil
 
 import pytest
 
@@ -106,6 +107,59 @@ def test_staircase_cache_reads_the_file_without_fits(tmp_path, monkeypatch):
     monkeypatch.setattr(oracle, "fits", lambda *args: pytest.fail("com o arquivo no cache, `fits` não roda"))
     assert staircase(BATH_NBR, GRID, EXT, MAX_ASPECT) == first  # acerto: lê o arquivo
     staircase.cache_clear()  # o lru_cache não guarda escadas deste diretório para os outros testes
+
+
+LAVABO_NBR = set_spec("lavabo", "nbr", DATA)  # escada barata (cerca de 0,2 s) para os testes do cache
+
+
+@pytest.mark.parametrize("junk", ["", '{"950": ', "[1, 2]", '{"x": 1}', '{"950": null}'])
+def test_staircase_recomputes_over_a_broken_cache_file(tmp_path, monkeypatch, junk):
+    monkeypatch.setattr(oracle, "CACHE_DIR", tmp_path)
+    staircase.cache_clear()
+    good = staircase(LAVABO_NBR, GRID, EXT, MAX_ASPECT)
+    (path,) = tmp_path.glob("*.json")
+    path.write_text(junk, encoding="utf-8")
+    staircase.cache_clear()
+    assert staircase(LAVABO_NBR, GRID, EXT, MAX_ASPECT) == good  # lê, falha, recalcula
+    staircase.cache_clear()
+    monkeypatch.setattr(oracle, "fits", lambda *args: pytest.fail("o arquivo devia ter sido regravado"))
+    assert staircase(LAVABO_NBR, GRID, EXT, MAX_ASPECT) == good
+    staircase.cache_clear()
+
+
+def test_staircase_without_a_writable_cache_still_returns(tmp_path, monkeypatch):
+    blocker = tmp_path / "arquivo"
+    blocker.write_text("", encoding="utf-8")
+    monkeypatch.setattr(oracle, "CACHE_DIR", blocker / "cache")  # mkdir dentro de um arquivo dá OSError
+    staircase.cache_clear()
+    assert staircase(LAVABO_NBR, GRID, EXT, MAX_ASPECT).min_side == 950
+    staircase.cache_clear()
+
+
+def test_deleting_the_cache_changes_no_result(tmp_path, monkeypatch):
+    monkeypatch.setattr(oracle, "CACHE_DIR", tmp_path / "cache")
+    staircase.cache_clear()
+    staircase(LAVABO_NBR, GRID, EXT, MAX_ASPECT)
+    staircase.cache_clear()
+    cached = staircase(LAVABO_NBR, GRID, EXT, MAX_ASPECT)  # lida do arquivo
+    shutil.rmtree(tmp_path / "cache")
+    staircase.cache_clear()
+    assert staircase(LAVABO_NBR, GRID, EXT, MAX_ASPECT) == cached  # recalculada do zero
+    staircase.cache_clear()
+
+
+def test_cache_key_covers_the_universal_side_and_the_solver_version(tmp_path, monkeypatch):
+    monkeypatch.setattr(oracle, "CACHE_DIR", tmp_path)
+    staircase.cache_clear()
+    staircase(LAVABO_NBR, GRID, EXT, MAX_ASPECT)
+    monkeypatch.setattr(oracle, "MIN_PASSAGE_MM", oracle.MIN_PASSAGE_MM + 100)
+    staircase.cache_clear()
+    staircase(LAVABO_NBR, GRID, EXT, MAX_ASPECT)
+    monkeypatch.setattr(oracle.ortools, "__version__", "0.0.0")
+    staircase.cache_clear()
+    staircase(LAVABO_NBR, GRID, EXT, MAX_ASPECT)
+    assert len(list(tmp_path.glob("*.json"))) == 3  # três chaves, três arquivos
+    staircase.cache_clear()
 
 
 def test_cli_furniture_minimums_lists_types(capsys):
