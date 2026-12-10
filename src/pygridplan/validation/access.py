@@ -26,20 +26,31 @@ def min_side_passage_mm(defaults: SiteDefaults) -> int:
     return defaults.fence_thickness_mm + MIN_PASSAGE_MM
 
 
+def _house_front_depth(plan: Plan) -> tuple[int, int]:
+    front = min(r.rect.y for r in plan.rooms)
+    return front, max(r.rect.y2 for r in plan.rooms) - front
+
+
+def side_entrance_stretches(room: Room, plan: Plan) -> dict[str, list[tuple[int, int]]]:
+    """Trechos de parede externa das laterais (y absoluto) que servem de entrada: com passagem (MIN_PASSAGE_MM) e
+    começando na metade da frente da casa. Mais para trás é entrada pelos fundos (DEC-0148)."""
+    front, depth = _house_front_depth(plan)
+    stretches = exterior_stretches(room, plan)
+    return {side: [(lo, hi) for lo, hi in stretches[side] if hi - lo >= MIN_PASSAGE_MM and 2 * (lo - front) <= depth]
+            for side in ("left", "right")}
+
+
 def entrances(room: Room, plan: Plan, defaults: SiteDefaults) -> dict[str, float]:
     """Por onde se entra vindo da rua (DEC-0148): lado do cômodo -> distância da fachada, como fração do fundo da casa.
 
-    Vale a frente (0) ou uma lateral não encostada, com recuo que dê passagem e parede que comece na metade da frente
-    da casa. Mais para trás é entrada pelos fundos.
+    Vale a frente (0) ou uma lateral não encostada, com recuo que dê passagem e um trecho de `side_entrance_stretches`.
     """
-    front = min(r.rect.y for r in plan.rooms)
-    depth = max(r.rect.y2 for r in plan.rooms) - front
+    front, depth = _house_front_depth(plan)
     found = {"front": 0.0} if room.rect.y == front else {}
-    stretches, clearance = exterior_stretches(room, plan), side_clearance_mm(room.rect, plan)
-    for side in ("left", "right"):
-        starts = [lo - front for lo, hi in stretches[side] if hi - lo >= MIN_PASSAGE_MM and 2 * (lo - front) <= depth]
-        if starts and side not in plan.site.attached_sides and clearance[side] >= min_side_passage_mm(defaults):
-            found[side] = min(starts) / depth
+    clearance = side_clearance_mm(room.rect, plan)
+    for side, stretches in side_entrance_stretches(room, plan).items():
+        if stretches and side not in plan.site.attached_sides and clearance[side] >= min_side_passage_mm(defaults):
+            found[side] = (min(lo for lo, _ in stretches) - front) / depth
     return found
 
 

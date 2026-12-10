@@ -10,7 +10,7 @@ from pygridplan.model.request import FurnitureOverrides
 from pygridplan.model.catalog import load_catalog
 from pygridplan.model.plan import Plan, Rect, Room, Site
 from pygridplan.model.site_defaults import load_site_defaults
-from pygridplan.model.walls import useful_bounds
+from pygridplan.model.walls import exterior_stretches, useful_bounds
 from pygridplan.validation.access import entrances
 from pygridplan.validation.furniture import (
     DOOR_ZONE,
@@ -328,6 +328,18 @@ def test_door_walls_include_side_entrance():
     # útil: x de 2075 a 5950, y de 1075 a 4925; a parede do fundo é externa, mas não é entrada
     assert sorted(door_walls(plan, "sala", CATALOG, DEFAULTS)) == [("bottom", 0, 3875), ("left", 0, 3850)]
 
+
+
+def test_door_walls_skip_side_stretch_in_back_half():
+    # a lateral esquerda da sala tem dois trechos externos, separados pelo quarto "a"; a casa vai de y = 1000 a 7000.
+    # O de trás começa em 4500, na metade do fundo: porta ali é entrada pelos fundos (DEC-0148), e não conta.
+    sala = Room(id="sala", type="sala", rect=Rect(x=2000, y=1000, w=4000, h=6000))
+    a = Room(id="a", type="quarto", rect=Rect(x=1000, y=3000, w=1000, h=1500))
+    q = Room(id="q", type="quarto", rect=Rect(x=6000, y=1000, w=3000, h=6000))
+    plan = Plan(site=SITE, rooms=(sala, a, q))
+    assert exterior_stretches(sala, plan)["left"] == [(1000, 3000), (4500, 7000)]
+    # útil: x de 2075 a 5950, y de 1075 a 6925
+    assert sorted(door_walls(plan, "sala", CATALOG, DEFAULTS)) == [("bottom", 0, 3875), ("left", 0, 1925)]
 
 def test_check_furniture_fills_plan():
     plan = bedroom_row(2700)

@@ -28,7 +28,7 @@ from pygridplan.model.plan import PlacedItem, Plan, Rect, Rotation
 from pygridplan.model.site_defaults import SiteDefaults
 from pygridplan.model.sources import DATA_DIR
 from pygridplan.model.walls import SIDE_ON_LOT, derive_walls, exterior_stretches, useful_bounds
-from pygridplan.validation.access import MIN_PASSAGE_MM, enters, entrances
+from pygridplan.validation.access import MIN_PASSAGE_MM, enters, entrances, side_entrance_stretches
 from pygridplan.validation.checks import Issue
 
 # Unidade do modelo CP-SAT, em mm (design 7.2). Os dados são múltiplos dela; fora disso, o cômodo é arredondado para
@@ -604,8 +604,8 @@ def door_walls(plan: Plan, room_id: str, catalog: Catalog, defaults: SiteDefault
     """Onde pode ficar a porta do cômodo (design 7.4), em mm locais do retângulo útil (o eixo y do plano e o local
     apontam para o fundo: basta transladar). Contam as paredes internas de pelo menos MIN_PASSAGE_MM com um vizinho de
     onde se entra nele, pela regra do `check_access`, e, num atravessável, as paredes externas dos lados por onde se
-    entra da rua (`entrances`: a frente ou a lateral da metade da frente, DEC-0169). Dois retângulos dividem no máximo um
-    trecho de parede, então o comprimento da parede é o da passagem entre eles."""
+    entra da rua (`entrances`): a frente inteira e, nas laterais, só os trechos de `side_entrance_stretches` (DEC-0169).
+    Dois retângulos dividem no máximo um trecho de parede, então o comprimento da parede é o da passagem entre eles."""
     room = next(r for r in plan.rooms if r.id == room_id)
     types = {r.id: catalog.get(r.type) for r in plan.rooms}
     found: list[Segment] = []  # em mm absolutos
@@ -618,8 +618,8 @@ def door_walls(plan: Plan, room_id: str, catalog: Catalog, defaults: SiteDefault
                 found.append(("left" if w.x1 == room.rect.x else "right", w.y1, w.y2))
             else:
                 found.append(("bottom" if w.y1 == room.rect.y else "top", w.x1, w.x2))
-    if types[room_id].passage == "traversable":
-        stretches = exterior_stretches(room, plan)
+    if types[room_id].passage == "traversable":  # a frente inteira; nas laterais, só os trechos que dão entrada
+        stretches = {"front": exterior_stretches(room, plan)["front"], **side_entrance_stretches(room, plan)}
         found += [(ROOM_SIDE[lot], lo, hi) for lot in entrances(room, plan, defaults) for lo, hi in stretches[lot]]
     x1, y1, x2, y2 = useful_bounds(room, plan)
     segments = []
