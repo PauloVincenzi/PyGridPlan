@@ -1,0 +1,11 @@
+quarto_casal: 1292 pontos {'cabe': 260, 'inviavel': 1032}; não-monótonos 0 []; reprovados 0 []; k2 None e k4 cabe 0 []; k2 cabe e k4 não 0 []; k2 média 30.6 ms máx 446 ms; k4 média 304.1 ms máx 26541 ms; orçamento k4: 4
+quarto_duplo: 1292 pontos {'cabe': 485, 'inviavel': 807}; não-monótonos 0 []; reprovados 0 []; k2 None e k4 cabe 0 []; k2 cabe e k4 não 0 []; k2 média 68.3 ms máx 407 ms; k4 média 477.9 ms máx 38328 ms; orçamento k4: 15
+quarto_solteiro: 1292 pontos {'cabe': 994, 'inviavel': 298}; não-monótonos 0 []; reprovados 0 []; k2 None e k4 cabe 0 []; k2 cabe e k4 não 0 []; k2 média 50.7 ms máx 171 ms; k4 média 344.9 ms máx 8910 ms; orçamento k4: 1
+sala_estar: 2444 pontos {'cabe': 1292, 'largura': 1152}; não-monótonos 0 []; reprovados 0 []; k2 None e k4 cabe 0 []; k2 cabe e k4 não 0 []; k2 média 29.2 ms máx 250 ms; k4 média 149.2 ms máx 6616 ms; orçamento k4: 0
+sala_jantar: 2444 pontos {'cabe': 1292, 'largura': 1152}; não-monótonos 0 []; reprovados 0 []; k2 None e k4 cabe 0 []; k2 cabe e k4 não 0 []; k2 média 30.9 ms máx 230 ms; k4 média 142.8 ms máx 5400 ms; orçamento k4: 0
+copa: 2444 pontos {'cabe': 1720, 'inviavel': 724}; não-monótonos 0 []; reprovados 0 []; k2 None e k4 cabe 0 []; k2 cabe e k4 não 0 []; k2 média 39.9 ms máx 142 ms; k4 média 175.7 ms máx 4580 ms; orçamento k4: 0
+cozinha: 2444 pontos {'cabe': 2280, 'inviavel': 59, 'largura': 105}; não-monótonos 0 []; reprovados 0 []; k2 None e k4 cabe 0 []; k2 cabe e k4 não 0 []; k2 média 44.4 ms máx 188 ms; k4 média 188.3 ms máx 5498 ms; orçamento k4: 0
+banheiro: 1824 pontos {'cabe': 1103, 'inviavel': 223, 'largura': 498}; não-monótonos 0 []; reprovados 0 []; k2 None e k4 cabe 0 []; k2 cabe e k4 não 0 []; k2 média 23.0 ms máx 128 ms; k4 média 195.2 ms máx 4894 ms; orçamento k4: 0
+lavabo: 1824 pontos {'cabe': 1590, 'inviavel': 234}; não-monótonos 0 []; reprovados 0 []; k2 None e k4 cabe 0 []; k2 cabe e k4 não 0 []; k2 média 22.7 ms máx 113 ms; k4 média 177.5 ms máx 4691 ms; orçamento k4: 0
+lavanderia: 1824 pontos {'cabe': 1533, 'inviavel': 291}; não-monótonos 0 []; reprovados 0 []; k2 None e k4 cabe 0 []; k2 cabe e k4 não 0 []; k2 média 25.3 ms máx 74 ms; k4 média 195.8 ms máx 4262 ms; orçamento k4: 0
+TOTAL não-monótonos 0; reprovados 0; k2 None e k4 cabe 0 []

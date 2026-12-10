@@ -1,6 +1,6 @@
 # M1.2 — Dimensionamento pelo mobiliário
 
-Versão: 0.2 · Criado em: 2026-11-22 · Atualizado em: 2026-12-06 · Status: **Aprovado** (DEC-0139, com as DEC-0113 a DEC-0121)
+Versão: 0.3 · Criado em: 2026-11-22 · Atualizado em: 2026-12-10 · Status: **Aprovado** (DEC-0139, com as DEC-0113 a DEC-0121)
 Base: [mvp.md, seção 20.2](mvp.md#202-m12--dimensionamento-pelo-mobiliário) (DEC-0080 a DEC-0083), [pesquisa D2](<../research/Mobiliário mínimo e folgas por cômodo.md>) e notas, DEC-0105, DEC-0108 (norma é referência, não teto). Decisões: DEC-0113 a DEC-0121, aprovadas pela DEC-0139 com as respostas da seção 15, no [DECISOES.md](../../DECISOES.md).
 Plano: [docs/plans/m1-2-furniture-sizing.md](../plans/m1-2-furniture-sizing.md). Dados: [data/furniture.yaml](../../data/furniture.yaml).
 
@@ -14,6 +14,15 @@ O responsável não acompanhou a rodada da versão 0.1. Por isso, o que não vem
 - **linha de base de tempo** da calibração 2 (DEC-0171): 7.6;
 - **aviso de alvo menor que o mínimo** só para alvo pedido pelo usuário: 7.5;
 - respostas 1, 3, 4, 6, 7 e 8 sem mudança de regra, só registradas nas seções 14 e 15.
+
+**O que mudou na versão 0.3.** Desvios da execução em relação ao texto da 0.2, com as frases falsas corrigidas no lugar:
+- **alcance dentro do modelo** (7.2): o laço de cortes (`MAX_REACH_ROUNDS`, `REACH_GRID_MM`, "laço preguiçoso em Python") foi trocado pelo grafo de passagens no próprio CP-SAT, com `PASSAGES = 2` retângulos de passagem opcionais, uma só resolução por chamada e o teto `SOLVE_BUDGET_S`. A zona da porta é sempre a raiz do alcance, e o alcance é conferido de forma exata na grade de 10 mm do oráculo. A medição que fixou k = 2 está em `docs/research/notes/Bancada do gerador/raw-data/m1-2/oracle/`;
+- **exemplo da regra 7** (seção 5): o caso que o teste fixa é o do quarto de solteiro nbr em 1,50 × 2,90 m, não o do casal;
+- **varredura da escada** (7.3): sobe até o primeiro "cabe", pela diagonal primeiro, com a sonda no teto de cada largura, limitada pela proporção máxima, a partir do menor k que comporta a passagem universal (`ceil((MIN_PASSAGE_MM + parede_ext) / grade)`);
+- **cache em disco** (7.3): existe, em `out/cache` (fora do git, pode ser apagado; `PYGRIDPLAN_CACHE_DIR` troca a pasta). A chave leva os argumentos, o código do módulo, o lado universal e a versão do OR-Tools;
+- **escada independente do lote** (7.3): `staircase(spec, grade, parede_ext, proporção_máx)`, com o lado máximo fixo em `STAIR_MAX_SIDE_MM = 8000`; `furniture_minimums(specs, parede_ext, proporção_máx, grade=100)`;
+- **conjunto que não cabe** (7.3): o erro tem dois casos, a escada vazia (nenhum lado até 8,00 m e proporção até 2,5 : 1) e nenhuma entrada que caiba no maior lote; o caso "só além da proporção 2,5" não existe, porque a escada já respeita a proporção;
+- **medidas em metros**: um só formatador, com meio centímetro para cima, serve à mensagem de "não coube" e ao relatório (antes diferiam em 2,625 m).
 
 ---
 
@@ -106,7 +115,7 @@ A D2 concluiu que o gargalo não são as medidas, e sim as **regras de composiç
 4. **Lados com zona** (`zones`): cama de casal nos dois lados longos e no pé (Pedro: "dois lados e pé"); cama de solteiro em **um** lado longo, à escolha (Pedro: "acesso por uma face"); mesa nos quatro lados, mas **um lado menor pode encostar na parede sem zona** (a NBR admite, achado da conferência visual da S07); demais itens só na frente.
 5. **Zona da porta.** Um retângulo livre de 0,80 m (vão do MCMV, único valor federal) por uma profundidade igual à `frente_porta` do perfil ou, sem ela, à `circulacao`. Fica encostado numa parede. Na pré-computação a parede é qualquer uma; na checagem exata, só uma parede por onde o cômodo pode ter porta (seção 7.4).
 6. **Alcance.** Toda zona de uso se liga à zona da porta por espaço livre de corpos com largura de pelo menos `circulacao`. Sem isso, um guarda-roupa "cabe" atrás de uma cama que fecha o quarto de parede a parede.
-7. **Criado-mudo** (`nightstand`) pode ficar dentro da zona lateral de uma cama, encostado na parede da cabeceira. É como Pedro desenha (0,60 + cama + 0,60, com o criado-mudo na faixa lateral). Sem essa regra, o quarto de casal da NBR precisaria de 2,90 m de largura, e não dos 2,40 que a própria NBR e a v07 do MCMV dão.
+7. **Criado-mudo** (`nightstand`) pode ficar dentro da zona lateral de uma cama, encostado na parede da cabeceira. É como Pedro desenha (0,60 + cama + 0,60, com o criado-mudo na faixa lateral). No casal ela não decide (o criado-mudo cabe ao lado do guarda-roupa, na parede oposta à cabeceira); no quarto de solteiro nbr de 1,50 × 2,90 m ela decide: sem ela não há arranjo, e o criado-mudo só cabe na zona lateral da cama, junto da cabeceira.
 8. **Duas camas de solteiro** (`paired_side`): a zona lateral de cada uma usa a maior entre `lateral_cama` e `entre_camas`. Com as zonas sobrepostas, as camas lado a lado ficam a `entre_camas` uma da outra; encostadas nas paredes, dão 0,90 + 0,80 + 0,90 = 2,60 m no MCMV, a conta da D2.
 9. **Módulos do MCMV** (perfil `mcmv`): retângulos livres de corpos (podem sobrepor zonas). O círculo de Ø 1,50 vira o quadrado de 1,50 × 1,50 que o contém, o que é conservador (a NBR 9050 deixa o giro avançar 0,30 sob o lavatório, mas esse valor é secundário e não foi promovido).
 
@@ -160,19 +169,14 @@ Conjuntos em `room_sets` de `data/furniture.yaml`, todos listados pela NBR (Tabe
 - **Variáveis:** posição e giro (4 valores) de cada móvel; o lado escolhido da cama de solteiro; a parede e a posição da zona da porta; a posição dos módulos livres.
 - **Restrições:** as regras 1 a 9 da seção 5 e a largura mínima do cômodo no perfil.
 - **Sobreposição:** proibida entre corpos e entre corpo e zona de uso, zona da porta ou módulo. Zonas sobrepõem zonas à vontade.
-- **Alcance (regra 6):** é a única regra que o CP-SAT não expressa bem. Fica num laço preguiçoso:
-  1. o CP-SAT acha um arranjo;
-  2. o Python confere o alcance numa grade de 50 mm, erodindo o espaço livre por meia `circulacao` e fazendo um flood fill a partir da zona da porta;
-  3. se falhar, entra uma cláusula que proíbe aquela combinação de giros e lados relativos, e o modelo resolve de novo.
-
-  O laço para em 30 voltas [construtor: calibrar]. Se não convergir, o resultado é "não confirmado", tratado como **não cabe**, o lado conservador.
+- **Alcance (regra 6):** é o grafo de passagens dentro do modelo, uma condição suficiente. Os nós são a zona da porta (a raiz, sempre), as zonas de uso grossas e `PASSAGES = 2` retângulos de passagem opcionais (lados ≥ `circulacao`, dentro do cômodo, sem sobrepor corpo). Cada nó em uso, fora a raiz, tem uma aresta de entrada vinda de um nó de posto menor, e toda zona ativa é alcançada por um nó em uso. Uma resolução só, com teto de tempo determinístico `SOLVE_BUDGET_S`; esgotado, o resultado é "não confirmado", tratado como **não cabe**, o lado conservador. O verificador independente `reachable` confere o arranjo à parte, de forma exata na grade de 10 mm.
 
 ### 7.3 A escada e a restrição no gerador
 
 - O gerador trabalha com a área útil aproximada `GRID·k − parede_ext` em cada eixo (`cpsat.py`). A escada é calculada nessa mesma grade: `hmin[k]` = o menor `j` tal que `fits(100k − 150, 100j − 150)`.
-- **Monotonia:** se cabe num retângulo, cabe num maior. **Simetria:** o arranjo gira junto com o cômodo. A escada sai por varredura em escada (de `(k mínimo, j máximo)`, desce `j` enquanto couber, senão sobe `k`), só na metade `k ≤ j`. São ≈ 60 a 80 chamadas por conjunto.
+- **Monotonia:** se cabe num retângulo, cabe num maior. **Simetria:** o arranjo gira junto com o cômodo. A escada sai por varredura em escada que só sobe até o primeiro "cabe": começa pelo menor quadrado que cabe, e para cada largura menor `j` sobe a partir do mínimo anterior, pela diagonal primeiro, com a sonda no teto da largura (a proporção máxima do gerador): se nem no teto cabe, nenhuma largura menor cabe e a varredura para. Parte de `k = ceil((MIN_PASSAGE_MM + parede_ext) / grade)` e só na metade `k ≤ j`. São ≈ 60 a 80 chamadas por conjunto.
 - **No modelo:** `hk ≥ hmin[wk]` via `add_element`. Uma largura inviável recebe `hmin` acima do domínio, o que a proíbe. O lado mínimo da escada substitui o `min_side` atual, e a menor área da escada entra como `smallest` na trava de área-alvo (a lógica de `cap` já existe).
-- **Cache:** em memória (`functools.lru_cache`), com a chave formada pelos itens resolvidos (dimensões e zonas), os valores do perfil e a largura mínima. Os 5 pedidos da bancada têm de 4 a 8 conjuntos distintos. Cache em disco só se a medição pedir (7.6).
+- **Cache:** em memória (`functools.lru_cache`), com a chave formada pelos itens resolvidos (dimensões e zonas), os valores do perfil e a largura mínima. Os 5 pedidos da bancada têm de 4 a 8 conjuntos distintos. O cache em disco existe (`out/cache`, fora do git, pode ser apagado; `PYGRIDPLAN_CACHE_DIR` troca a pasta): a chave leva os argumentos, o código do módulo, o lado universal e a versão do OR-Tools (7.6).
 - A aproximação da área útil é **conservadora**: a área real é maior, porque as paredes internas têm 100 mm e não 150. Logo, o que satisfaz a escada também cabe com as medidas reais.
 - **Fases e tentativas:** `wk` e `hk` são as mesmas variáveis nas duas fases e em todas as tentativas de forma e de encosto, então a restrição vale em todas, sem código à parte. [decisão do agente na leitura de construtor]
 - **Conjunto que não cabe em lugar nenhum:** se a escada sair vazia até o maior cômodo permitido pelo lote, o gerador para antes de resolver, com erro que nomeia o cômodo e os itens ("o mobiliário de q1 — cama king, 2 criados-mudos, guarda-roupa de 2,10 — não cabe em nenhum cômodo deste lote"). [idem]

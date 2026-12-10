@@ -1,19 +1,19 @@
 # M1.2 — Dimensionamento pelo mobiliário: plano de implementação
 
-Versão: 0.2 · Criado em: 2026-11-22 · Atualizado em: 2026-12-06 · Status: **aprovado pelo responsável (2026-12-06), em execução**
+Versão: 0.3 · Criado em: 2026-11-22 · Atualizado em: 2026-12-10 · Status: **aprovado pelo responsável (2026-12-06), em execução**
 
 > **Para agentes:** sub-skill obrigatória: superpowers:subagent-driven-development, tarefa por tarefa, com superpowers:test-driven-development em cada uma e a skill `karpathy-guidelines`. Os passos usam checkbox (`- [ ]`).
 
 **Objetivo:** o gerador só propõe cômodos em que o mobiliário mínimo do perfil escolhido cabe, e mostra os móveis no relatório e no DXF.
 
 **Arquitetura:**
-- `fits` é um oráculo CP-SAT pequeno por cômodo, com um laço de alcance em Python.
+- `fits` é um oráculo CP-SAT pequeno por cômodo, com o alcance dentro do modelo (grafo de passagens).
 - A partir dele sai uma escada (largura útil → menor profundidade útil) por conjunto, que entra no modelo da planta como uma restrição `element` por cômodo.
 - Cada alternativa pronta passa por uma checagem exata, que grava o arranjo em `Plan.furniture`.
 
 **Tecnologia:** Python 3.13, OR-Tools CP-SAT, pydantic, PyYAML e ezdxf, todas já no projeto.
 
-**Design:** [docs/design/m1-2-furniture-sizing.md](../design/m1-2-furniture-sizing.md) (versão 0.2, aprovado). Cada tarefa cita a seção que implementa. Dados: [data/furniture.yaml](../../data/furniture.yaml), já promovidos e com teste (`tests/test_furniture_data.py`).
+**Design:** [docs/design/m1-2-furniture-sizing.md](../design/m1-2-furniture-sizing.md) (versão 0.3, aprovado). Cada tarefa cita a seção que implementa. Dados: [data/furniture.yaml](../../data/furniture.yaml), já promovidos e com teste (`tests/test_furniture_data.py`).
 
 ## O que mudou da versão 0.1
 
@@ -32,13 +32,22 @@ A 0.1 foi escrita antes da DEC-0139 e da calibração 2. Mudanças:
 
 As respostas 1, 3, 4, 6, 7 e 8 confirmam o que a 0.1 já previa.
 
+## O que mudou na versão 0.3
+
+Desvios da execução em relação ao texto da 0.2, corrigidos no lugar:
+
+- **Tarefa 4:** o laço de cortes em Python (`MAX_REACH_ROUNDS`, `REACH_GRID_MM`) foi trocado pelo grafo de passagens dentro do modelo (`PASSAGES = 2` retângulos opcionais, uma resolução por chamada, `SOLVE_BUDGET_S`). A zona da porta é sempre a raiz do alcance, e o alcance é exato na grade de 10 mm. `test_round_limit_returns_none` saiu. A calibração de k = 2 está em `docs/research/notes/Bancada do gerador/raw-data/m1-2/oracle/` (scripts, logs e tabelas).
+- **Tarefa 5:** `staircase(spec, grid, wall_ext, max_aspect)` independe do lote (`STAIR_MAX_SIDE_MM = 8000`); `furniture_minimums(specs, wall_ext, max_aspect, grid=100)`; cache em disco em `out/cache`.
+- **Tarefa 7:** a regra 4 tem dois casos (escada vazia; nenhuma entrada cabe no maior lote); o caso "só além da proporção 2,5" foi descartado por impossível.
+- **Revisão final:** erros de ids de mobiliário inválidos na CLI, um só formatador de metros, título "Mobiliário" na tabela do relatório, nomes em português no `export-dxf` de um plano salvo, validação de assentos dos itens de preenchimento. Os achados e as correções ficam registrados no DECISOES.md.
+
 ## Restrições globais
 
 - Nenhuma dependência nova.
-- Medidas em **mm inteiros**. O oráculo trabalha em unidades de **10 mm**; a grade de alcance é de **50 mm**.
+- Medidas em **mm inteiros**. O oráculo trabalha em unidades de **10 mm**; o alcance é exato na grade de 10 mm do oráculo.
 - Mensagens ao usuário e documentos em português; nomes de arquivos, código e commits em inglês, com Conventional Commits (CLAUDE.md).
 - Teste antes do código (TDD). Testes que rodam o gerador inteiro levam `@pytest.mark.slow`; os do oráculo e da escada são rápidos.
-- Nenhum valor numérico novo em `src/`: os números de mobiliário vêm de `data/furniture.yaml`. Constantes de calibração (voltas do laço, grade) ficam no topo do módulo, com comentário.
+- Nenhum valor numérico novo em `src/`: os números de mobiliário vêm de `data/furniture.yaml`. Constantes de calibração (passagens, orçamento de tempo) ficam no topo do módulo, com comentário.
 - O oráculo é determinístico: `num_workers = 1`, semente fixa.
 - **Comandos no worktree** (o venv é o da `main`): `PYTHONPATH=src ../../PyGridPlan/.venv/Scripts/python -m pytest -m "not slow" -q` e `pyright --pythonpath ../../PyGridPlan/.venv/Scripts/python.exe`. Cada tarefa fecha com os dois sem falhas. Linha de base da suíte rápida: 211 passam, 3 `xfail` (gabarito).
 - Os testes existentes só mudam quando uma decisão aprovada muda o comportamento que eles fixam, e a tarefa diz qual.
@@ -157,19 +166,19 @@ Os cinco casos que o design implica e que nenhum teste principal cobre. Cada um 
 - Consome: `fits` e `Placed` (tarefa 3).
 - Produz:
   - `reachable(width, depth, placed, door: Rect, circulation: int) -> bool`;
-  - constantes `REACH_GRID_MM = 50` e `MAX_REACH_ROUNDS = 30`;
+  - constantes `PASSAGES = 2` e `SOLVE_BUDGET_S` (execução: o laço com `REACH_GRID_MM` e `MAX_REACH_ROUNDS` foi trocado pelo grafo de passagens);
   - `fits` passa a garantir o alcance.
 
 - [ ] **Testes que falham:**
   - `test_reachable_false_when_body_splits_room`: um corpo de parede a parede separa uma zona da porta;
   - `test_reachable_respects_circulation_width`: uma passagem de 450 mm falha com `circulation=500`; uma de 500 mm passa com `circulation=500`; a de 450 passa com `circulation=400`;
   - `test_fits_rejects_layout_without_reach`: um conjunto montado para que o único arranjo sem sobreposição deixe uma zona isolada dá `None`;
-  - `test_round_limit_returns_none`: com `MAX_REACH_ROUNDS` reduzido a 0 por monkeypatch e um caso que precisa de corte, dá `None`.
+  - `test_round_limit_returns_none` (removido na execução, junto com o laço de cortes).
 - [ ] **Rodar.** Esperado: FALHA.
 - [ ] **Implementar.**
-  - Rasterizar em 50 mm.
+  - Rasterizar na grade de 10 mm (`UNIT`), exata em múltiplos dela.
   - Erodir o espaço livre por meia `circulation` e fazer o flood fill a partir da zona da porta. Toda zona de uso precisa tocar uma célula alcançada. Uma passagem com exatamente `circulation` de largura passa.
-  - Laço: resolver → conferir → somar um corte. O corte é a cláusula que proíbe a combinação atual dos booleanos de giro, de lado e de separação; ele proíbe a configuração, não as coordenadas.
+  - No modelo, em vez de um laço de cortes: grafo de passagens (zona da porta como raiz, zonas de uso grossas e `PASSAGES` retângulos opcionais), uma resolução só.
 - [ ] **Rodar de novo.** Esperado: PASSA, incluindo os testes da tarefa 3.
 - [ ] **Commit:** `feat: require reachable use zones in the fit oracle`.
 
@@ -184,10 +193,10 @@ Os cinco casos que o design implica e que nenhum teste principal cobre. Cada um 
 - Consome: `fits`, `RoomSpec`, `set_spec`, `room_specs` e `load_furniture`.
 - Produz:
   - `Staircase(min_depth: dict[int, int])`, de largura útil (mm) para a menor profundidade útil (mm), na grade `grid·k − wall_ext`;
-  - `staircase(spec: RoomSpec, grid: int, wall_ext: int, max_side: int) -> Staircase`, com `@lru_cache`;
+  - `staircase(spec: RoomSpec, grid: int, wall_ext: int, max_aspect: float) -> Staircase`, com `@lru_cache` e cache em disco; independe do lote (`STAIR_MAX_SIDE_MM = 8000`);
   - propriedades `Staircase.min_side` (mm) e `Staircase.min_rect` (`(w, d)` em mm, o de menor área, com `w ≤ d`; empate: o menor `w`), as duas `None` quando a escada é vazia;
-  - `furniture_minimums(specs: Mapping[str, RoomSpec], wall_ext: int, max_side: int, grid: int = 100) -> dict[str, tuple[int, int]]`: o `min_rect` de cada cômodo com escada não vazia, para a checagem, o relatório e as mensagens;
-  - CLI `python -m pygridplan furniture-minimums [--profile P]`, que imprime uma linha por conjunto de `room_sets`: `tipo  conjunto  largura mín.  área mín.`, com `set_spec` e `max_side` de 8000 mm.
+  - `furniture_minimums(specs: Mapping[str, RoomSpec], wall_ext: int, max_aspect: float, grid: int = 100) -> dict[str, tuple[int, int]]`: o `min_rect` de cada cômodo com escada não vazia, para a checagem, o relatório e as mensagens;
+  - CLI `python -m pygridplan furniture-minimums [--profile P]`, que imprime uma linha por conjunto de `room_sets`: `tipo  conjunto  largura mín.  área mín.`, com `set_spec` e o lado máximo de 8000 mm.
 
 - [ ] **Testes que falham:**
   - `test_staircase_is_monotone_and_symmetric`;
@@ -245,9 +254,9 @@ Os cinco casos que o design implica e que nenhum teste principal cobre. Cada um 
 
 **Regras** (design 7.3 a 7.5):
 1. **Piso** (`room_floor`): cômodo com conjunto em `enforce` → o `min_side` e a área do `min_rect` da escada; com conjunto em `warn` → `(0, 0)`; sem conjunto (tipo sem conjunto ou `[]`) → `min_width_mm` e `min_area_m2` do catálogo, como hoje. O aviso do catálogo (`check_recommendations`) não muda.
-2. **No modelo** (`_phase`), por cômodo com escada em `enforce`: `hk >= hmin[wk]` via `m.add_element`, com valor acima do domínio nas larguras inviáveis; `smallest` vem da escada. A escada é calculada uma vez por pedido, com `max_side = max(site.width_mm, site.depth_mm)`, e passa para `_phase` pronta. Vale em todas as tentativas de janela e de forma e no encosto automático, porque `wk` e `hk` são os mesmos.
+2. **No modelo** (`_phase`), por cômodo com escada em `enforce`: `hk >= hmin[wk]` via `m.add_element`, com valor acima do domínio nas larguras inviáveis; `smallest` vem da escada. A escada é calculada uma vez por pedido, sem depender do lote (só a proporção máxima), e passa para `_phase` pronta. Vale em todas as tentativas de janela e de forma e no encosto automático, porque `wk` e `hk` são os mesmos.
 3. **Simetria:** a ordem fixa de `_phase` usa `interchangeable(request, specs)`. A diversidade de `generate_alternatives` (padrões proibidos, espelho) continua com `interchangeable(request)` [X, design 7.3].
-4. **Escada vazia** até o lote, ou só fora da proporção 2,5, em `enforce`: `GenerationError` antes de resolver, com o id do cômodo e os nomes dos itens; no 2º caso, a mensagem diz que só caberia mais alongado que 2,5 : 1. Em `warn`, o cômodo segue sem piso e recebe `furniture_no_fit`.
+4. **Conjunto que não cabe**, em `enforce`: `GenerationError` antes de resolver, com o id do cômodo e os nomes dos itens, em dois casos: (a) escada vazia (nenhum lado até 8,00 m, na proporção máxima) e (b) nenhuma entrada da escada cabe no maior lote. O caso "só além da proporção 2,5" foi descartado por impossível: a escada já respeita a proporção. Em `warn`, o cômodo segue sem piso e recebe `furniture_no_fit`.
 5. **Checagem exata** logo depois de `check_access`: em `enforce`, falha = `continue`, como hoje; em `warn`, falha = aviso. O arranjo vai para o plano da alternativa.
 6. **`target_below_furniture`** só quando `target_area_m2` foi pedido e é menor que a área do `min_rect`.
 7. **`_no_fit_message`:** a área do `min_rect` nos cômodos com conjunto; o mínimo do catálogo nos demais.

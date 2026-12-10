@@ -28,5 +28,9 @@ Criado em: 2026-12-10 · Origem: scratchpad da conversa do branch `feat/m1-2-fur
 
 - `bench.py`: o `bench.py` desta pasta, mais o nº de workers de cada resolução (8 = gerador; 1 = oráculo `fits`) e, no branch, cada checagem exata (cômodos reprovados e tempo) e o nº de itens de mobiliário de cada planta.
 - `cold.py`: o pré-cálculo das escadas no branch, com a pasta de cache vazia (o custo do primeiro uso). Deixa o cache quente para a bancada.
-- `run.sh`: a ordem das execuções; os caminhos apontam para o scratchpad (`w/main` e `w/branch` saíram de `git archive` dos dois commits).
+- `run.sh`: a ordem das execuções, com caminhos relativos (`PY` escolhe o Python); `main/` e `branch/` ao lado do script saem de `git archive` dos dois commits.
 - `bench.jsonl`, `cold.jsonl` e `load.log`: a bancada que vale, uma execução por pedido e por lado, com 19 a 45 % de carga antes das execuções, nenhum outro Python e 909 a 1185 MB livres.
+
+### Oráculo de encaixe do M1.2 — pasta `m1-2/oracle/`
+
+Scripts, logs e tabelas das medições da tarefa 4 (calibração de `PASSAGES = 2`, monotonia, verificador e força bruta no solteiro). Reprodutíveis com os comandos do [README da pasta](m1-2/oracle/README.md); os `.json` brutos (~1 h para regenerar) não foram versionados.
