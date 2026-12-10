@@ -9,14 +9,19 @@ profundidade da folga. O alcance (regra 6) entra no modelo como condição sufic
 útil na grade do gerador.
 """
 
+import hashlib
+import json
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from functools import lru_cache
+from pathlib import Path
 
 from ortools.sat.python import cp_model
 
 from pygridplan.model.furniture import ItemSpec, RoomSpec
 from pygridplan.model.plan import Rect
+from pygridplan.model.sources import DATA_DIR
+from pygridplan.validation.access import MIN_PASSAGE_MM
 
 # Unidade do modelo CP-SAT, em mm (design 7.2). Os dados são múltiplos dela; fora disso, o cômodo é arredondado para
 # baixo e os móveis, folgas e zonas para cima (o lado conservador). O resultado volta em mm, nessa grade.
@@ -31,8 +36,16 @@ LATERAL = ("left", "right")  # lados longos da cama e lados menores da mesa
 # Retângulos de passagem opcionais do alcance (regra 6), além das zonas de uso e da zona da porta.
 PASSAGES = 2
 # Teto de tempo determinístico do CP-SAT por chamada de `fits`; esgotado, dá None (não confirmado = não cabe,
-# design 7.2). Provisório, calibrado na tarefa 5.
+# design 7.2). Medido na tarefa 5: nas 40 escadas, só 4 chamadas o esgotam (quarto_duplo mcmv), e as 4 dão INFEASIBLE
+# refeitas com 60 s.
 SOLVE_BUDGET_S = 1.0
+# Maior lado externo (mm) que a escada procura, o mesmo para todo lote (o do furniture-minimums): um conjunto cujo menor
+# quadrado passa dele tem escada vazia. Abaixo dele, o teto de cada largura é a proporção máxima do gerador.
+STAIR_MAX_SIDE_MM = 8000
+# Cache em disco das escadas (design 7.6), no out/ da raiz do repositório, fora do git. A chave leva o código deste
+# módulo: mudar o oráculo ou a varredura invalida o cache.
+CACHE_DIR = DATA_DIR.parent / "out" / "cache"
+_SOURCE_HASH = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
 
 Segment = tuple[str, int, int]  # (parede, início, fim) em mm locais: ao longo de x em bottom/top, de y em left/right
 
@@ -461,31 +474,55 @@ def arrangement_errors(
 @dataclass(frozen=True)
 class Staircase:
     """Escada de um conjunto (design 7.3): de cada largura útil (mm) na grade `grid·k − wall_ext` à menor profundidade
-    útil (mm) em que ele cabe. Uma largura em que ele não cabe até o lado máximo fica de fora."""
+    útil (mm) em que ele cabe. A tabela vai da largura mais estreita que cabe dentro da proporção máxima até a primeira
+    largura com a menor profundidade de todas; `depth` resolve as larguras fora dela."""
 
     min_depth: dict[int, int]
 
+    def depth(self, width: int) -> int | None:
+        """A menor profundidade útil para `width` (mm): a da maior largura da tabela que não passa dela, porque o que
+        cabe numa largura cabe numa maior. Além da tabela, a menor profundidade de todas; abaixo dela, None."""
+        fitting = [w for w in self.min_depth if w <= width]
+        return self.min_depth[max(fitting)] if fitting else None
+
     @property
     def min_side(self) -> int | None:
-        """O menor lado de um retângulo em que o conjunto cabe (a escada é simétrica)."""
+        """O menor lado de um retângulo em que o conjunto cabe dentro da proporção (a escada é simétrica)."""
         return min(self.min_depth, default=None)
 
     @property
     def min_rect(self) -> tuple[int, int] | None:
-        """(w, d) de menor área, com w ≤ d; no empate, o menor w."""
+        """(w, d) de menor área, com w ≤ d, dentro da proporção máxima; no empate, o menor w."""
         rects = [(w, d) for w, d in self.min_depth.items() if w <= d]
         return min(rects, key=lambda r: (r[0] * r[1], r[0]), default=None)
 
 
 @lru_cache(maxsize=None)
-def staircase(spec: RoomSpec, grid: int, wall_ext: int, max_side: int) -> Staircase:
-    """Varredura em escada na metade largura ≤ profundidade (índices k ≤ j da grade, lado externo `grid·k` até
-    `max_side`), sempre subindo até o primeiro "cabe":
+def staircase(spec: RoomSpec, grid: int, wall_ext: int, max_aspect: float) -> Staircase:
+    """A escada do conjunto: do cache em disco ou, se falta, calculada e gravada nele. `max_aspect` é a proporção máxima
+    do gerador (`cpsat.MAX_ASPECT`); a validação não importa o gerador."""
+    key = json.dumps([asdict(spec), grid, wall_ext, max_aspect, _SOURCE_HASH])
+    path = CACHE_DIR / f"staircase-{hashlib.sha256(key.encode()).hexdigest()[:24]}.json"
+    if path.exists():
+        return Staircase({int(w): d for w, d in json.loads(path.read_text(encoding="utf-8")).items()})
+    stair = _walk(spec, grid, wall_ext, max_aspect)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    partial = path.with_suffix(".tmp")
+    partial.write_text(json.dumps(stair.min_depth), encoding="utf-8")
+    partial.replace(path)  # uma gravação interrompida não deixa arquivo pela metade
+    return stair
+
+
+def _walk(spec: RoomSpec, grid: int, wall_ext: int, max_aspect: float) -> Staircase:
+    """Varredura em escada na metade largura ≤ profundidade, em índices k ≤ j da grade, sempre subindo até o primeiro
+    "cabe":
     1. o menor quadrado k × k que cabe;
-    2. para cada k menor, j sobe a partir do mínimo de k + 1 até o primeiro que cabe; para quando j passa do máximo.
-    O resto sai por simetria (o arranjo gira com o cômodo). Subir não resolve os cômodos folgados, em que cabe com
-    sobra, e um None falso do oráculo conservador só sobe aquele mínimo, sem se propagar às outras larguras. O custo
-    cresce com `max_side`: na primeira largura em que nada cabe, j sobe até o máximo (plano, Medições da tarefa 5)."""
+    2. para cada k menor, j sobe a partir do mínimo de k + 1. Depois de um "não cabe", uma sonda no teto de k; se ela
+       também não cabe, nenhuma largura menor cabe, e a varredura para.
+    O teto de k é a proporção máxima, com o arredondamento do gerador (`10·j ≤ round(10·max_aspect)·k`), e
+    STAIR_MAX_SIDE_MM: mais fundo, o gerador não usa. A largura mais estreita é o lado mínimo universal do gerador (uma
+    porta entre as paredes). O resto sai por simetria (o arranjo gira com o cômodo). Um None falso do oráculo
+    conservador só sobe aquele mínimo, sem se propagar às outras larguras."""
 
     def side(k: int) -> int:
         return grid * k - wall_ext
@@ -496,14 +533,16 @@ def staircase(spec: RoomSpec, grid: int, wall_ext: int, max_side: int) -> Stairc
     def ok(k: int, j: int) -> bool:
         return fits(spec, side(k), side(j)) is not None
 
-    # Pontos de partida certos: todo corpo, a zona da porta e as áreas livres ficam dentro do cômodo, que respeita a
-    # largura mínima. Logo, o quadrado comporta o maior lado de cada um, e todo cômodo, o menor lado de cada um.
+    top, ratio = STAIR_MAX_SIDE_MM // grid, round(max_aspect * 10)
+
+    def cap(k: int) -> int:
+        return min(top, ratio * k // 10)
+
+    narrowest = index(MIN_PASSAGE_MM)
+    # O quadrado comporta o maior lado de todo corpo, da zona da porta e de toda área livre, e a largura mínima.
     boxes = [(i.w, i.d) for i in spec.items] + [(f.w, f.d) for f in spec.free_zones]
-    boxes.append((spec.door_width, spec.door_depth))
-    floor = spec.min_width or 0
-    narrowest = index(max([floor] + [min(b) for b in boxes]))
-    top = max_side // grid
-    square = index(max([floor] + [max(b) for b in boxes]))
+    largest = max([spec.min_width or 0, spec.door_width, spec.door_depth] + [max(b) for b in boxes])
+    square = max(narrowest, index(largest))
     while square <= top and not ok(square, square):
         square += 1
     if square > top:
@@ -511,23 +550,28 @@ def staircase(spec: RoomSpec, grid: int, wall_ext: int, max_side: int) -> Stairc
     half = {square: square}  # largura k -> menor profundidade j >= k
     j = square
     for k in range(square - 1, narrowest - 1, -1):
-        while j <= top and not ok(k, j):
-            j += 1
-        if j > top:
+        if j > cap(k):
             break
+        if not ok(k, j):
+            if j == cap(k) or not ok(k, cap(k)):  # a sonda: nem no teto cabe
+                break
+            j += 1
+            while j < cap(k) and not ok(k, j):  # no teto, cabe
+                j += 1
         half[k] = j
-    # Largura k: por simetria, a menor largura i da metade que cabe com a profundidade k. Abaixo do quadrado não há
-    # nenhuma, e vale a profundidade da própria metade.
+    # Largura k: por simetria, a menor largura i da metade que cabe com a profundidade k; abaixo do quadrado não há
+    # nenhuma, e vale a da própria metade. Na largura half[narrow], a profundidade chega à menor de todas, narrow.
+    narrow = min(half)
     depth = {}
-    for k in range(min(half), top + 1):
+    for k in range(narrow, half[narrow] + 1):
         mirrored = [i for i, h in half.items() if h <= k]
         depth[side(k)] = side(min(mirrored) if mirrored else half[k])
     return Staircase(depth)
 
 
 def furniture_minimums(
-    specs: Mapping[str, RoomSpec], wall_ext: int, max_side: int, grid: int = 100
+    specs: Mapping[str, RoomSpec], wall_ext: int, max_aspect: float, grid: int = 100
 ) -> dict[str, tuple[int, int]]:
     """O `min_rect` de cada cômodo com escada não vazia, para a checagem, o relatório e as mensagens."""
-    rects = {room: staircase(spec, grid, wall_ext, max_side).min_rect for room, spec in specs.items()}
+    rects = {room: staircase(spec, grid, wall_ext, max_aspect).min_rect for room, spec in specs.items()}
     return {room: rect for room, rect in rects.items() if rect is not None}

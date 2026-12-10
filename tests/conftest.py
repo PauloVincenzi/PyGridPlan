@@ -20,6 +20,16 @@ def frozen_plan(request_name, n):
     return load_plan(BASIC_HOUSE.parent / "s08-calibration" / request_name / f"alt-{n}.json")
 
 
+@pytest.fixture(autouse=True, scope="session")
+def _staircase_cache_in_tmp(tmp_path_factory):
+    """A escada grava cache em disco: nos testes, numa pasta temporária que começa vazia, e nunca no out/."""
+    import pygridplan.validation.furniture as oracle
+
+    with pytest.MonkeyPatch.context() as mp:
+        mp.setattr(oracle, "CACHE_DIR", tmp_path_factory.mktemp("staircase-cache"))
+        yield
+
+
 @cache
 def bench_alternatives(request_name):
     """As 4 alternativas de um pedido da bancada, geradas uma vez só por execução da suíte (casa grande: minutos)."""

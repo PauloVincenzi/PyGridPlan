@@ -14,15 +14,15 @@ from pydantic import ValidationError
 
 from pygridplan.export.dxf import export_dxf
 from pygridplan.export.report import write_report
-from pygridplan.generators.cpsat import DEFAULT_BATCHES, FEWER_CODE, GRID, GenerationError, generate_alternatives
+from pygridplan.generators.cpsat import (
+    DEFAULT_BATCHES, FEWER_CODE, GRID, MAX_ASPECT, GenerationError, generate_alternatives,
+)
 from pygridplan.model.catalog import load_catalog
 from pygridplan.model.furniture import load_furniture, set_spec
 from pygridplan.model.plan import Plan, load_plan, save_plan
 from pygridplan.model.request import load_request
 from pygridplan.validation.checks import check_recommendations, validate_geometry
-from pygridplan.validation.furniture import staircase
-
-MINIMUMS_MAX_SIDE_MM = 8000  # maior lado procurado pela escada no furniture-minimums
+from pygridplan.validation.furniture import STAIR_MAX_SIDE_MM, staircase
 
 
 def _input_error(exc: Exception) -> int:
@@ -80,7 +80,8 @@ def _generate(args: argparse.Namespace) -> int:
 
 
 def _furniture_minimums(args: argparse.Namespace) -> int:
-    """Largura e área mínimas de cada conjunto no perfil: medidas úteis na grade do gerador (design 7.5)."""
+    """Largura e área do retângulo mínimo de cada conjunto no perfil: medidas úteis na grade do gerador, dentro da
+    proporção máxima (design 7.5)."""
     data = load_furniture()
     profile = args.profile or data.default_profile
     try:
@@ -94,13 +95,13 @@ def _furniture_minimums(args: argparse.Namespace) -> int:
 
     print(f"perfil {data.profiles[profile].name}: largura e área úteis mínimas")
     for sid, spec in specs.items():
-        stair = staircase(spec, GRID, wall_ext, MINIMUMS_MAX_SIDE_MM)
+        rect = staircase(spec, GRID, wall_ext, MAX_ASPECT).min_rect
         head = f"{data.room_sets[sid].type:<16}{sid:<17}"
-        if stair.min_side is None or stair.min_rect is None:
-            print(head + f"não cabe com lado até {comma(MINIMUMS_MAX_SIDE_MM / 1000)} m")
+        if rect is None:
+            print(head + f"não cabe com lado até {comma(STAIR_MAX_SIDE_MM / 1000)} m")
             continue
-        w, d = stair.min_rect
-        print(head + f"{comma(stair.min_side / 1000)} m  {comma(w * d / 1e6)} m²")
+        w, d = rect
+        print(head + f"{comma(w / 1000)} m  {comma(w * d / 1e6)} m²")
     return 0
 
 
