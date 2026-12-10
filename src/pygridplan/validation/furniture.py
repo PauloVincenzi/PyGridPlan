@@ -268,12 +268,12 @@ def fits(
     # Alcance (regra 6) como condição suficiente. Um nó grosso (os dois lados ≥ c, livre de corpos, dentro do cômodo)
     # com uma janela c × c alcançada tem todas alcançadas. A janela desliza de um nó grosso para outro que divida com
     # ele ao menos c num eixo e ao menos encoste no outro, sem sair da união dos dois; e alcança toda zona que um nó
-    # grosso alcançado sobreponha com área. Nós: a zona da porta (a raiz, se grossa), PASSAGES retângulos
-    # opcionais, livres de corpos como as zonas, e as zonas grossas livres. Todo nó em uso, fora a raiz, entra por um
-    # nó de posto menor.
-    hubs: list[tuple[_Vars, cp_model.IntVar | None]] = []  # (retângulo, literal "em uso"); a raiz não tem literal
-    if min(_up(spec.door_width), _up(spec.door_depth)) >= c:
-        hubs.append((door, None))
+    # grosso alcançado sobreponha com área. Nós: a zona da porta (a raiz), PASSAGES retângulos opcionais, livres de
+    # corpos como as zonas, e as zonas grossas livres. Todo nó em uso, fora a raiz, entra por um nó de posto menor. Da
+    # raiz basta sobrepor um nó com área: toda janela que toca a porta é ponto de partida, e um nó grosso que sobrepõe
+    # a porta tem uma janela assim. Uma raiz fina (lado < c) não tem janela dentro, e por isso só tem essa aresta.
+    thin_root = min(_up(spec.door_width), _up(spec.door_depth)) < c
+    hubs: list[tuple[_Vars, cp_model.IntVar | None]] = [(door, None)]  # (retângulo, literal "em uso"); raiz sem literal
     for _ in range(PASSAGES):
         p, used = rect_vars(), m.new_bool_var("")
         m.add(p.x2 - p.x1 >= c).only_enforce_if(used)
@@ -301,14 +301,15 @@ def fits(
         for u, (_, source) in enumerate(hubs):
             if u == t:
                 continue
-            # da raiz basta sobrepor com área: toda janela que toca a porta é ponto de partida
-            for dx, dy in ((c, 0), (0, c)) + (((1, 1),) if source is None else ()):
+            slide = () if source is None and thin_root else ((c, 0), (0, c))
+            for dx, dy in slide + (((1, 1),) if source is None else ()):
                 ins.append(edge(u, target, dx, dy))
                 m.add(rank[u] < rank[t]).only_enforce_if(ins[-1])
         m.add_bool_or(ins).only_enforce_if(used)
     for own in zones:
         for _, z, active, clear in own:
-            ins = [edge(u, z, 1, 1) for u, (v, _) in enumerate(hubs) if v is not z]
+            ins = [edge(u, z, 1, 1) for u, (v, source) in enumerate(hubs)
+                   if v is not z and not (source is None and thin_root)]
             clause = m.add_bool_or(ins + ([] if clear is None else [clear]))
             if active is not None:
                 clause.only_enforce_if(active)

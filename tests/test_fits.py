@@ -222,13 +222,42 @@ def test_single_mcmv_brute_force_points_fit(width, depth):
 
 
 def test_reach_starts_at_any_window_touching_the_door():
-    # Solteiro ergonomico em 1900 × 2050 (circulação 600): no arranjo da força bruta, o criado-mudo fica na zona da cama,
-    # junto da porta, e a primeira janela de 600 passa por cima dele tocando a zona da porta, sem caber nela.
+    # Solteiro ergonomico em 1900 × 2050 (circulação 600): no arranjo da força bruta, o criado-mudo fica na zona da
+    # cama, junto da porta, e a primeira janela de 600 passa por cima dele tocando a zona da porta, sem caber nela.
     spec = set_spec("quarto_solteiro", "ergonomico", DATA)
     placed = fits(spec, 1900, 2050)
     assert placed is not None
     assert arrangement_errors(spec, 1900, 2050, placed) == []
     assert reachable(1900, 2050, placed, placed[len(spec.items)].body, spec.circulation)
+
+
+# Zona da porta mais estreita que a circulação (800 < 900, ou 400 < 500 de profundidade): nenhuma janela cabe nela,
+# mas a janela de um nó grosso que a toca é ponto de partida.
+@pytest.mark.parametrize("clearances", [{"circulacao": 900}, {"frente_porta": 400}])
+def test_door_narrower_than_circulation_still_roots_reach(clearances):
+    spec = set_spec("quarto_solteiro", "nbr", DATA, FurnitureOverrides(clearances=clearances))
+    assert min(spec.door_width, spec.door_depth) < spec.circulation
+    placed = fits(spec, 2500, 3000)
+    assert placed is not None
+    assert arrangement_errors(spec, 2500, 3000, placed) == []
+    assert reachable(2500, 3000, placed, placed[len(spec.items)].body, spec.circulation)
+
+
+# Fora dos quartos (sala, cozinha, banheiro): todo arranjo que o oráculo devolve passa no verificador independente.
+NON_BEDROOM = [
+    ("sala_estar", 2400, 2400), ("sala_estar", 3000, 3500), ("sala_estar", 3500, 4500),
+    ("cozinha", 1500, 2500), ("cozinha", 1900, 1900), ("cozinha", 2500, 3500),
+    ("banheiro", 1100, 2000), ("banheiro", 1400, 1400), ("banheiro", 1800, 2400),
+]
+
+
+@pytest.mark.parametrize(("set_id", "width", "depth"), NON_BEDROOM)
+def test_non_bedroom_fits_pass_the_checker(set_id, width, depth):
+    spec = set_spec(set_id, "nbr", DATA)
+    placed = fits(spec, width, depth)
+    assert placed is not None
+    assert arrangement_errors(spec, width, depth, placed) == []
+    assert reachable(width, depth, placed, placed[len(spec.items)].body, spec.circulation)
 
 
 def test_single_mcmv_2200_by_2450_has_reachable_arrangement():
