@@ -3149,3 +3149,106 @@ Status: Aprovada na S12 como pendência; o conteúdo do adendo é Proposta.
   - conferir Oliveira 2014 na origem quando o repositório da UFC voltar;
   - se houver terceira rodada: Barcelos (UFMT, 2011), o anexo 12 de Lapetina, LabCidade, Kowaltowski e Palermo, apartamentos urbanos de outras capitais e o LNEC 2011.
 - **Estado:** a **trilha D5 está pausada**: a pesquisa está concluída e funcional (relatório com fontes conferidas por amostragem, revisão independente sem críticos e com os importantes corrigidos, estatística reprodutível, testes de `data/` sem falhas), e a promoção para `data/` espera as respostas. As **notas de cabeçalho** (pendência da S12) e as **lacunas altas da D4** estão concluídas. Nada aqui bloqueia o M1.2 nem a E1.
+
+### Log da sessão — continuação (2026-12-10)
+
+3. **Responsável:** respondeu às perguntas da D5 (DEC-0191) e pediu a terceira rodada. **Agente (orquestradora `pygridplan-3b`):** entregou o PR #19, que foi mergeado, e removeu o worktree e o branch local da D5.
+4. **Responsável (pela orquestradora):** pediu, numa conversa própria, a terceira rodada curta da D5 (pergunta 7), com a skill `deep-research` e o método aprovado (DEC-0175, DEC-0188), sem a NBR 12721:2006 e sem a cartilha do Sinduscon-MG. Alvos: Barcelos (UFMT, 2011), o anexo 12 de Lapetina, LabCidade, Kowaltowski e Palermo, apartamentos urbanos de outras capitais e o LNEC 2011. Pediu também: transcrição em `raw-data/`, novo cálculo com `estatistica.py` e relatório atualizado, sem promoção para `data/`. Autorizou os commits, com o plano mostrado antes, sem push nem PR.
+
+   **Agente:**
+   - **Branch:** `docs/d5-third-round`, no worktree `../PyGridPlan-worktrees/docs-d5-third-round`, a partir da `main` (`7040f3a`). A orquestradora informou que este branch vai primeiro na fila, que a S13 continua e que a numeração segue da DEC-0191, passada a este registro.
+   - **Pesquisa:** três frentes em paralelo (DEC-0192).
+     - Barcelos 2011 está catalogada na CAPES, mas sem arquivo.
+     - O anexo 12 de Lapetina não está publicado.
+     - O LNEC 2011 deu HTTP 500 pela terceira vez; o PDF do LabCidade, 404.
+     - Kowaltowski e Palermo não trouxeram área por cômodo.
+     - Entraram uma casa PMCMV Faixa 1 de Limeira (Dezen-Kempter e Miranda, ENTAC 2018) e 15 apartamentos de Natal (Macedo, UFRN, 2018), mais médias de Vitória e extremos de cozinha de João Pessoa só no resumo.
+   - **Conferência na origem pelo agente:** a planta de Limeira, com os rótulos medidos contra as cotas (a circulação foi lida como 3,14, e não 5,14, que as cotas não comportam), e as plantas I, IX e XIII de Natal.
+   - **Estatística:** repetida idêntica em duas execuções; 1.202 registros. A variante sem Limeira devolve a tabela da versão 1.0 inteira.
+   - **Relatório:** [docs/research/Áreas por cômodo.md](<docs/research/Áreas por cômodo.md>) na versão 1.1, com a seção "Terceira rodada: o que mudou", as tabelas regeneradas e 6 perguntas novas (12 a 17).
+   - **Revisão independente** do relatório, das notas novas e dos CSVs, por um agente que não os escreveu: 1 achado crítico, 6 importantes e 8 menores.
+     - **Crítico:** a regra proposta de "nenhuma fonte com mais da metade das plantas" tiraria a lavanderia e a circulação do próprio MCMV (Aracaju com 8 de 14), e o relatório dizia o contrário. Corrigido: a regra virou teto de 60 %, com o limiar declarado como arbitrário e as consequências contadas no script (DEC-0193).
+     - **Importantes corrigidos:**
+       - a cozinha urbana estava contraditória entre trechos;
+       - a regra não aprovada aparecia no resumo como critério vigente;
+       - a frase da cozinha urbana com 17 plantas não tinha sido atualizada;
+       - "45 a 60 m² construídos" era o critério de seleção (a área construída vai de 48,98 a 71,19 m²);
+       - o padrão `normal` de Natal era apresentado como declarado, mas é mapeamento [X] de "público de renda média";
+       - a DEC-0191 e a DEC-0192 eram citadas antes de existir (entram neste registro).
+     - **Menores corrigidos:** comparação com Vitória, contas de Limeira na nota, efeito da leitura 5,14 na pergunta 13, links truncados, lista de n ≥ 10, unidade de Macedo, "estreito" e convenção de ano.
+     - **Conferido pelo revisor:** 117 de 117 valores de Natal e os 6 de Limeira na origem, todas as células das tabelas contra `estatistica.md`, as duas variantes de sensibilidade e a reprodutibilidade (SHA-1 igual).
+   - **Verificação:** `src/`, `tests/` e `data/` sem diferença em relação à `main`; nada promovido.
+5. **Responsável:** durante a rodada, enviou o PDF de Garbini e Brandão (2014, *Gestão e Tecnologia de Projetos* 9(1)). **Agente:** leu o artigo inteiro. Ele trata de BIM em escritórios e não tem área de cômodo; só confirma o programa e o orientador de Barcelos. Ficou registrado na nota de Barcelos, sem dado em CSV.
+
+### Decisões — continuação (2026-12-10)
+
+**DEC-0191 — Respostas do responsável às perguntas da D5**
+Data: 2026-12-10 · Sessão: S13 · Autor: Responsável (proposta do Agente) · Categoria: Dados
+Decisão:
+- pergunta 5 (DEC-0189): o mínimo de 7,6 m² do casal vira aviso, não regra. O M1.2 já tira o piso do catálogo dos cômodos com móveis (DEC-0139). O que sobra (o piso dos cômodos sem conjunto e o alvo mínimo × 1,25 em score.py:43) vira uma tarefa curta depois do merge do M1.2;
+- pergunta 8: o responsável não tem acesso à NBR 12721:2006 nem à cartilha Sinduscon-MG 2007; a trilha segue sem elas;
+- perguntas 1–4, 6, 7 e 9–11: seguem as recomendações do relatório da D5 (recortes e exclusões aprovados; casa e apartamento juntos no padrão baixo, com a casa à parte como informação; manter Ibirubá e o casal de 7,20 m² marcado; promover só o padrão baixo em data/room_areas.yaml quando uma fase ler esses números; terceira rodada curta; suíte de Brandão só como contexto; apartamento de praia fora da promoção; Mendonça apto 01 mantido como "normal").
+Consequências: a DEC-0189 passa a Aprovada; a DEC-0188 fica com o método e os recortes aprovados. A trilha D5 continua pausada até a promoção; a terceira rodada é esta tarefa.
+Status: Aprovada
+
+**DEC-0192 — D5, terceira rodada: fontes, números que mudaram e relatório 1.1**
+Data: 2026-12-10 · Sessão: S13 · Autor: Agente (rodada aprovada na DEC-0191) · Categoria: Dados
+Decisão:
+- **Saída:**
+  - 3 notas novas em `docs/research/notes/Áreas por cômodo/` (`habitacao-social-terceira-rodada.md`, `habitacao-social-terceira-rodada-barcelos.md` e `apartamentos-urbanos-terceira-rodada.md`);
+  - 2 CSVs por planta (`social3-dezen-kempter-miranda-2018-entac.csv`, com 6 linhas, e `apto3-macedo2018-ufrn.csv`, com 117) e 1 de resumo (`apto3-summary.csv`);
+  - `estatistica.md` e `estatistica.csv` regenerados;
+  - relatório na versão 1.1.
+  - O script não mudou, e nada foi promovido para `data/`.
+- **Fontes que não abriram ou não têm o dado:**
+  - Barcelos (UFMT, 2011): catalogada na CAPES sem arquivo, fora do repositório da UFMT e da BDTD;
+  - o anexo 12 de Lapetina: o registro da USP só tem `Binder1.pdf`;
+  - o LNEC 2011: HTTP 500 nas três rodadas;
+  - o relatório 2014 do LabCidade: HTTP 404;
+  - Kowaltowski: dois textos abertos, sem área por cômodo;
+  - Palermo: nada aberto.
+- **Leituras do agente [X]:**
+  - Limeira: a circulação foi lida como 3,14 pelas cotas. Sala (7,17) e cozinha (8,75) ficam separadas, como a fonte rotula, embora dividam um vão; Quarto 1 = casal, com os dois quartos iguais;
+  - Natal: "público de renda média" foi mapeado para `normal`; a planta XIII fica com os rótulos da fonte (o 2º quarto, de 14,33, é maior que a suíte).
+- **Números que mudaram:**
+  - **baixo · desde 2009** (17 → 18 plantas, 7 → 8 fontes):
+    - medianas: sala 11,00 → 10,97; casal 8,28 → 8,27; 2º quarto 8,23 → 8,21; cozinha 5,04 → 5,07; banheiro 2,91 → 2,96; lavanderia e circulação iguais;
+    - P10: sala 9,51 → 9,29 e casal 7,41 → 7,42;
+    - P90: cozinha 6,04 → 6,92 e banheiro 3,98 → 4,09;
+    - mínimo da sala: 9,10 → 7,17 (Limeira).
+  - **baixo · casa · desde 2009:** 6 → 7 plantas, ainda sem percentil.
+  - **apartamento · mercado · urbano:** passou de n ≥ 10 (4 → 19 plantas, 2 → 3 fontes; cozinha 17 → 32).
+    - Ganharam percentil e IC a sala (13,49), o casal (10,15), o 2º quarto (8,04), o banheiro (2,63), a lavanderia (1,83) e a varanda (3,00); a cozinha foi de 5,69 para 5,22.
+    - Mas 15 das 19 plantas são de Natal.
+  - Os outros recortes não mudaram.
+- **Consequências no texto:** a sala de 7,7 m² da DEC-0174 deixa de ficar "abaixo de todas as salas observadas": fica abaixo do P10 de todos os recortes, e acima da sala de Limeira.
+
+Consequências: a proposta de promoção do padrão baixo continua a mesma, com os valores novos. O apartamento urbano não vira alvo (DEC-0191 promove só o padrão baixo; DEC-0193). As perguntas 12 a 17 do relatório esperam o responsável.
+Status: Aprovada quanto à execução (DEC-0191); as leituras [X] e a proposta de promoção são Proposta.
+
+**DEC-0193 — Critério de força da D5: teto de 60 % para a fonte dominante**
+Data: 2026-12-10 · Sessão: S13 · Autor: Agente (achado da terceira rodada, corrigido na revisão) · Categoria: Dados
+Contexto: com Natal, o apartamento urbano passa no critério de força da DEC-0188 (≥ 10 plantas, ≥ 2 fontes, IC), mas uma fonte tem 79 % das plantas.
+Decisão proposta: acrescentar ao critério que nenhuma fonte tenha mais de 60 % das plantas do recorte × tipo. O limiar foi escolhido depois de ver os dados e é arbitrário: 50 % tiraria a lavanderia e a circulação do MCMV (Aracaju com 8 de 14, 57 %).
+Consequências, contadas no script:
+- a era MCMV passa em todos os tipos;
+- no urbano, só a cozinha passa (Natal com 47 %), e fica fora da promoção por ser padrão normal;
+- o apartamento do padrão baixo, sozinho, não passa (67 % a 73 %);
+- casa de catálogo e praia, de fonte única, não passam.
+
+É a pergunta 14 do relatório.
+Status: Proposta.
+
+### Pendências abertas (S13) — atualização
+
+- **Responsável:** responder às perguntas 12 a 17 do relatório da D5, principalmente:
+  - o teto para a fonte dominante (14, DEC-0193);
+  - se pede a dissertação de Barcelos à UFMT ou ao orientador (16);
+  - as leituras de Limeira (12 e 13).
+- **Agente:**
+  - promover o padrão baixo para `data/room_areas.yaml` quando uma fase ler esses números (DEC-0191), pelo processo de `data/README.md`;
+  - depois do merge do M1.2, a tarefa curta da DEC-0191 (piso dos cômodos sem conjunto e alvo mínimo × 1,25 em `score.py`);
+  - transcrever as cerca de 36 plantas PAR se a dissertação de Barcelos chegar;
+  - conferir Oliveira 2014 na origem quando o repositório da UFC voltar;
+  - na E3 do M1.3, levar ao design o que o adendo da D4 muda.
+- **Estado:** a **terceira rodada da D5 está concluída**. Três frentes foram pesquisadas, e as fontes que não abriram estão registradas. A estatística é reprodutível (duas execuções idênticas; a variante sem a fonte nova devolve a versão 1.0). A revisão independente teve 1 crítico e 6 importantes, todos corrigidos, e conferiu na origem todos os valores novos. `src/`, `tests/` e `data/` não mudaram. A **trilha D5 segue pausada**: a promoção espera uma fase que leia os números. Nada aqui bloqueia o M1.2 nem a E1.
