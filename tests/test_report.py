@@ -7,7 +7,9 @@ from pygridplan.export.report import write_report
 from pygridplan.export.svg import plan_to_svg
 from pygridplan.generators.cpsat import Alternative
 from pygridplan.model.catalog import load_catalog
-from pygridplan.model.plan import load_plan
+from pygridplan.model.plan import PlacedItem, Rect, load_plan
+from pygridplan.model.walls import useful_dims_mm
+from pygridplan.validation.checks import Issue
 from pygridplan.model.request import Request, RoomRequest
 from pygridplan.scoring.score import score_plan
 from test_request import BASIC_PROGRAM
@@ -112,3 +114,42 @@ def test_report_has_category_legend(basic_house, tmp_path):
     html = path.read_text(encoding="utf-8")
     assert all(label in html for label in ("Interna seca", "Interna molhada", "Externa construída", "Externa verde"))
     assert "Alinhamento" in html
+
+
+def _furnished(plan):
+    item = PlacedItem(room_id="quarto1", item="cama_casal", rect=Rect(x=1700, y=9200, w=1600, h=2000), rotation=0,
+                      zones=(Rect(x=1700, y=11200, w=1600, h=600),))
+    return plan.model_copy(update={"furniture": (item,)})
+
+
+def test_report_shows_profile_and_furniture_table(basic_house, tmp_path):
+    plan = _furnished(basic_house)
+    no_fit = Issue(code="furniture_no_fit", message="quarto2: o mobiliário não cabe", room_ids=("quarto2",))
+    alt = _alternative(plan).model_copy(update={"warnings": (no_fit,)})
+    minimums = {"quarto1": (2600, 3000), "quarto2": (3000, 3200)}
+    path = tmp_path / "report.html"
+    write_report([alt], load_catalog(), path, furniture_label="Médio, impor", minimums=minimums)
+    html = path.read_text(encoding="utf-8")
+    assert "Perfil de mobiliário: Médio, impor" in html
+    assert "<td>quarto1</td><td>cabe</td><td class='v'>2,60 × 3,00 m</td>" in html
+    assert "<td>quarto2</td><td>não cabe</td><td class='v'>3,00 × 3,20 m</td>" in html
+    w, d = useful_dims_mm(next(r for r in plan.rooms if r.id == "quarto1"), plan)
+    assert f"{w / 1000:.2f} × {d / 1000:.2f} m".replace(".", ",") in html
+
+
+def test_svg_draws_furniture_with_titles(basic_house):
+    plan = _furnished(basic_house)
+    svg = plan_to_svg(plan, load_catalog(), item_names={"cama_casal": "Cama de casal"})
+    assert svg.count("<rect") == len(plan.rooms) + 2 + 1 + 1  # + corpo + zona
+    assert "<title>Cama de casal</title>" in svg
+    assert svg.count("stroke-dasharray") == 1
+    assert "<title>cama_casal</title>" in plan_to_svg(plan, load_catalog())
+
+
+def test_report_without_furniture_is_unchanged(basic_house, tmp_path):
+    path = tmp_path / "report.html"
+    write_report([_alternative(basic_house)], load_catalog(), path)
+    html = path.read_text(encoding="utf-8")
+    assert "Perfil de mobiliário" not in html
+    assert "cabe" not in html
+    assert "<title>" not in html.replace("<title>PyGridPlan — alternativas</title>", "")

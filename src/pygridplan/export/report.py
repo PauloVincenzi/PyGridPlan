@@ -1,11 +1,14 @@
 """Página HTML autocontida para comparar as alternativas geradas."""
 
+from collections.abc import Mapping
 from html import escape
 from pathlib import Path
 
 from pygridplan.export.svg import CATEGORY_STYLE, plan_to_svg
 from pygridplan.generators.cpsat import Alternative
 from pygridplan.model.catalog import Catalog
+from pygridplan.model.plan import Plan
+from pygridplan.model.walls import useful_dims_mm
 
 LABELS = {
     "relations": "Relações", "area_fit": "Áreas", "compactness": "Compacidade",
@@ -27,7 +30,34 @@ def _fmt(v: float) -> str:
     return f"{v:.2f}".replace(".", ",")
 
 
-def write_report(alternatives: list[Alternative], catalog: Catalog, path: Path) -> None:
+def _meters(mm: int) -> str:
+    cm = (mm + 5) // 10  # arredonda meio para cima, não para o par
+    return f"{cm // 100},{cm % 100:02d}"
+
+
+def _size(w: int, d: int) -> str:
+    return f"{_meters(w)} × {_meters(d)} m"
+
+
+def _furniture_table(alt: Alternative, minimums: Mapping[str, tuple[int, int]]) -> str:
+    plan: Plan = alt.plan
+    placed = {p.room_id for p in plan.furniture}
+    no_fit = {rid for w in alt.warnings if w.code == "furniture_no_fit" for rid in w.room_ids}
+    rows = ""
+    for room in plan.rooms:
+        if room.id not in minimums:
+            continue
+        status = "cabe" if room.id in placed else "não cabe" if room.id in no_fit else "—"
+        rows += (f"<tr><td>{escape(room.id)}</td><td>{status}</td><td class='v'>{_size(*minimums[room.id])}</td>"
+                 f"<td class='v'>{_size(*useful_dims_mm(room, plan))}</td></tr>")
+    if not rows:
+        return ""
+    return ("<table class='furniture'><tr><th align='left'>Cômodo</th><th align='left'>Mobiliário</th><th align='right'>Mínimo</th><th align='right'>Útil</th></tr>"
+            f"{rows}</table>")
+
+
+def write_report(alternatives: list[Alternative], catalog: Catalog, path: Path, furniture_label: str = "",
+                 minimums: Mapping[str, tuple[int, int]] = {}, item_names: Mapping[str, str] = {}) -> None:
     cards = []
     for n, alt in enumerate(alternatives, 1):
         rows = "".join(
@@ -36,16 +66,18 @@ def write_report(alternatives: list[Alternative], catalog: Catalog, path: Path) 
             for c in alt.score.criteria
         )
         warns = "".join(f"<div class='warn'>⚠ {escape(w.message)}</div>" for w in alt.warnings)
+        furniture = _furniture_table(alt, minimums) if minimums else ""
         cards.append(
             f"<section class='alt'><h2>Alternativa {n} — nota <b>{_fmt(alt.score.total)}</b></h2>"
-            f"{plan_to_svg(alt.plan, catalog)}<table>{rows}</table>{warns}</section>"
+            f"{plan_to_svg(alt.plan, catalog, item_names=item_names)}<table>{rows}</table>{furniture}{warns}</section>"
         )
     legend = "".join(f"<span><i style='background:{c}'></i>{label}</span>" for c, _, label in CATEGORY_STYLE.values())
+    profile = f"<p>Perfil de mobiliário: {escape(furniture_label)}</p>" if furniture_label else ""
     html = (
         "<!doctype html><html lang='pt-BR'><head><meta charset='utf-8'>"
         "<meta name='viewport' content='width=device-width, initial-scale=1'>"
         f"<title>PyGridPlan — alternativas</title><style>{STYLE}</style></head><body>"
-        f"<h1>PyGridPlan — {len(alternatives)} alternativas</h1><p class='legend'>{legend}</p>"
+        f"<h1>PyGridPlan — {len(alternatives)} alternativas</h1>{profile}<p class='legend'>{legend}</p>"
         f"<div class='grid'>{''.join(cards)}</div></body></html>"
     )
     Path(path).write_text(html, encoding="utf-8")

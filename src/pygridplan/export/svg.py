@@ -1,5 +1,6 @@
 """SVG autocontido de uma planta (frente do terreno embaixo, como no DXF)."""
 
+from collections.abc import Mapping
 from html import escape
 
 from pygridplan.model.catalog import Catalog
@@ -15,9 +16,11 @@ CATEGORY_STYLE = {
     "green": ("#6fae7a", 3, "Externa verde"),
 }
 FENCE_FILL = "#5c5c55"
+ITEM_FILL = "#ecebe6"  # móveis e zonas de uso: claros sobre o cômodo colorido
 
 
-def plan_to_svg(plan: Plan, catalog: Catalog, defaults: SiteDefaults | None = None) -> str:
+def plan_to_svg(plan: Plan, catalog: Catalog, defaults: SiteDefaults | None = None,
+                item_names: Mapping[str, str] = {}) -> str:
     fence = (defaults or load_site_defaults()).fence_thickness_mm
     w, d = plan.site.width_mm, plan.site.depth_mm
     pad = 500
@@ -45,6 +48,18 @@ def plan_to_svg(plan: Plan, catalog: Catalog, defaults: SiteDefaults | None = No
             f'<text x="{cx}" y="{cy}" font-size="{font}" fill="#ecebe6" text-anchor="middle" '
             f'font-family="system-ui, sans-serif">{escape(kind.name)}'
             f'<tspan x="{cx}" dy="{font * 1.2}">{area} m²</tspan></text>'
+        )
+    for placed in plan.furniture:
+        for z in placed.zones:  # zonas de uso (vão livre): tracejadas, sem preenchimento
+            parts.append(
+                f'<rect x="{z.x}" y="{y(z.y2)}" width="{z.w}" height="{z.h}" fill="none" stroke="{ITEM_FILL}" '
+                f'stroke-width="{font / 12}" stroke-dasharray="{font / 3} {font / 4}"/>'
+            )
+        r = placed.rect
+        parts.append(
+            f'<rect x="{r.x}" y="{y(r.y2)}" width="{r.w}" height="{r.h}" fill="{ITEM_FILL}" fill-opacity="0.35" '
+            f'stroke="{ITEM_FILL}" stroke-width="{font / 12}"><title>{escape(item_names.get(placed.item, placed.item))}'
+            f'</title></rect>'
         )
     parts.append("</svg>")
     return "".join(parts)

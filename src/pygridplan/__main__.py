@@ -18,11 +18,11 @@ from pygridplan.generators.cpsat import (
     DEFAULT_BATCHES, FEWER_CODE, GRID, MAX_ASPECT, GenerationError, generate_alternatives,
 )
 from pygridplan.model.catalog import load_catalog
-from pygridplan.model.furniture import load_furniture, set_spec
+from pygridplan.model.furniture import load_furniture, profile_label, room_specs, set_spec
 from pygridplan.model.plan import Plan, load_plan, save_plan
 from pygridplan.model.request import load_request
 from pygridplan.validation.checks import check_recommendations, validate_geometry
-from pygridplan.validation.furniture import STAIR_MAX_SIDE_MM, staircase
+from pygridplan.validation.furniture import STAIR_MAX_SIDE_MM, furniture_minimums, staircase
 
 
 def _input_error(exc: Exception) -> int:
@@ -74,7 +74,10 @@ def _generate(args: argparse.Namespace) -> int:
     for issue in alternatives[0].warnings:
         if issue.code == FEWER_CODE:
             print(f"AVISO: {issue.message}", file=sys.stderr)
-    write_report(alternatives, catalog, args.output / "report.html")
+    data = load_furniture()
+    minimums = furniture_minimums(room_specs(request, data), Plan(site=request.site).wall_ext_mm, MAX_ASPECT)
+    write_report(alternatives, catalog, args.output / "report.html", profile_label(request, data), minimums,
+                 {iid: item.name for iid, item in data.items.items()})
     print(f"{len(alternatives)} alternativas em {time.perf_counter() - start:.1f} s → {args.output / 'report.html'}")
     return 0
 
