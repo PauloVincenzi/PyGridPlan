@@ -341,3 +341,88 @@ Commits próprios, antes da tarefa 1.
 ## Medições
 
 (Preenchida nas tarefas 5, 7 e 10.)
+
+### Tarefa 5: escada (2026-12-10)
+
+**Como foi medido.**
+- Script `measure.py` no scratchpad da sessão (fora do repositório), na máquina do responsável (Windows 11, venv da `main`).
+- Um processo por vez, sem outro Python do agente rodando. A carga da máquina não foi controlada, e outras conversas podem ter usado o processador. Os tempos são indicativos: as mesmas escadas, medidas de novo sem mudança no código, variaram até cerca de 10 %. O número de chamadas a `fits` é determinístico.
+- Escada medida, a do commit (decisão do controlador): o menor quadrado que cabe, a partir do maior lado de corpo, zona da porta ou área livre; depois, para cada largura menor, a profundidade sobe a partir do mínimo da largura seguinte até caber ou passar do lado máximo; o resto sai por simetria. Lado útil `100k − 150` mm.
+
+**1. Escada por conjunto**, lado máximo de 8000 mm: tempo · chamadas a `fits`.
+
+| Conjunto | nbr | mcmv | ergonomico | folgado |
+|---|---|---|---|---|
+| quarto_casal | 1,74 s · 66 | 2,60 s · 68 | 1,44 s · 66 | 1,47 s · 66 |
+| quarto_duplo | 4,75 s · 76 | 16,68 s · 74 | 4,04 s · 76 | 7,76 s · 75 |
+| quarto_solteiro | 1,48 s · 69 | 1,52 s · 71 | 1,03 s · 67 | 1,14 s · 66 |
+| sala_estar | 0,06 s · 1 | 0,05 s · 1 | 0,04 s · 1 | 0,05 s · 1 |
+| sala_jantar | 0,05 s · 1 | 0,05 s · 1 | 0,05 s · 1 | 0,05 s · 1 |
+| copa | 1,13 s · 72 | 1,14 s · 70 | 1,14 s · 72 | 1,22 s · 71 |
+| cozinha | 0,33 s · 10 | 0,20 s · 7 | 0,27 s · 10 | 0,22 s · 12 |
+| banheiro | 0,19 s · 13 | 0,44 s · 22 | 0,41 s · 18 | 0,55 s · 72 |
+| lavabo | 0,18 s · 17 | 0,22 s · 14 | 0,20 s · 18 | 0,22 s · 18 |
+| lavanderia | 0,20 s · 18 | 0,27 s · 13 | 0,16 s · 19 | 0,15 s · 19 |
+
+- Soma das 40 escadas: 54,9 s e 1433 chamadas.
+- O orçamento do CP-SAT (`SOLVE_BUDGET_S = 1,0`) só se esgotou no `quarto_duplo` `mcmv`, em 4 chamadas (2150 × 4550 a 4850, cerca de 2 s cada). Refeitas com 60 s, as 4 dão INFEASIBLE, de 1,6 a 2,7 s: não houve "não cabe" falso.
+
+**2. Mínimos**, em mm úteis: lado mínimo · retângulo mínimo (o de menor área, `w ≤ d`). É o que o `furniture-minimums` imprime, em m e m².
+
+| Conjunto | nbr | mcmv | ergonomico | folgado |
+|---|---|---|---|---|
+| quarto_casal | 2450 · 2450 × 2950 | 2450 · 2450 × 3650 | 2550 · 2550 × 3150 | 2850 · 2850 × 3750 |
+| quarto_duplo | 1450 · 1950 × 3350 | 1750 · 2450 × 3350 | 1450 · 1950 × 3350 | 1750 · 2450 × 3150 |
+| quarto_solteiro | 1350 · 1350 × 2950 | 1450 · 1950 × 2650 | 1450 · 1950 × 2050 | 1750 · 1950 × 2250 |
+| sala_estar | 2450 · 2450 × 2450 | 2450 · 2450 × 2450 | 2450 · 2450 × 2450 | 2450 · 2450 × 2450 |
+| sala_jantar | 2450 · 2450 × 2450 | 2450 · 2450 × 2450 | 2450 · 2450 × 2450 | 2450 · 2450 × 2450 |
+| copa | 1950 · 1950 × 2350 | 1950 · 1950 × 2750 | 1950 · 1950 × 2350 | 2050 · 2050 × 2350 |
+| cozinha | 1550 · 1550 × 2050 | 1850 · 1950 × 2050 | 1550 · 1550 × 2050 | 1550 · 1750 × 1950 |
+| banheiro | 1150 · 1350 × 1450 | 1550 · 1550 × 2750 | 1150 · 1450 × 1650 | 1450 · 1450 × 2450 |
+| lavabo | 650 · 650 × 1850 | 1250 · 1250 × 2250 | 650 · 650 × 1850 | 850 · 850 × 1850 |
+| lavanderia | 650 · 1150 × 1150 | 1250 · 1250 × 2150 | 650 · 650 × 2050 | 850 · 1150 × 1450 |
+
+- Nas salas, o mínimo é o quadrado da largura mínima de 2400 (2450 na grade): o conjunto base cabe nele.
+- O lado mínimo do `quarto_duplo` (1450 e 1750) só vale com 5,35 m de profundidade, proporção acima de 2,5, que o gerador não aceita.
+- O lavabo e a lavanderia não têm largura mínima no `nbr` nem no `ergonomico`, e a zona da porta entra girada: daí os 650 mm. O gerador já exige 950 de todo cômodo (uma porta entre as paredes).
+
+**3. Pré-cálculo dos 5 pedidos da bancada.** Perfil `ergonomico` em todos; lado máximo = o maior lado do lote.
+
+| Pedido | conjuntos distintos | lado máximo (mm) | tempo · chamadas | escadas mais caras: tempo (chamadas) |
+|---|---|---|---|---|
+| basic-program | 6 | 25000 | 18,3 s · 543 | duplo 7,9 s (246); sala com mesa 5,1 s (14); casal 4,3 s (236) |
+| large-house | 8 | 30000 | 18,6 s · 918 | duplo 8,7 s (296); casal 5,2 s (286); solteiro 3,8 s (287) |
+| one-bedroom | 4 | 20000 | 8,7 s · 228 | sala com mesa 4,6 s (14); casal 3,5 s (186) |
+| small-lot | 5 | 15000 | 14,0 s · 324 | duplo 6,2 s (146); sala com mesa 4,6 s (14); casal 2,6 s (136) |
+| three-bedroom | 7 | 30000 | 25,1 s · 936 | duplo 9,0 s (296); sala com sofá de 2 e mesa 6,0 s (20); casal 5,4 s (286); solteiro 3,9 s (287) |
+
+**4. Portão (design 7.6): estourou.** 5 das 40 escadas passam de 2 s (`quarto_casal` `mcmv` e o `quarto_duplo` nos 4 perfis), e os 5 pedidos passam de 5 s (de 8,7 a 25,1 s). As saídas da tabela 7.6, na ordem, cada uma medida de novo:
+
+- **(a) Unidade do oráculo de 20 mm: revertida.**
+  - Sem ganho: o tempo das 40 escadas ficou igual (razão 1,00), e os pedidos ficaram entre 7,6 e 25,7 s.
+  - Quebra 3 testes de âncora das tarefas 3 e 4. Com o cômodo arredondado para baixo, 1950 vira 1940 (`test_table_short_side_may_touch_wall` e `test_arrangement_respects_rules` com a mesa em 1950 × 2300), e 2450 vira 2440 (`test_single_mcmv_2200_by_2450_has_reachable_arrangement`).
+  - Mínimos que mudam (lado · retângulo): copa `nbr` e `ergonomico`, de 1950 · 1950 × 2350 para 2050 · 2050 × 2350; copa `mcmv`, de 1950 · 1950 × 2750 para 2050 · 2350 × 2450; cozinha `nbr` e `ergonomico`, de 1550 × 2050 para 1550 × 2150; cozinha `folgado`, de 1750 × 1950 para 1550 × 2250; banheiro `mcmv`, de 1550 × 2750 para 1550 × 2850; lavanderia `nbr`, de 1150 × 1150 para 650 × 2050; lavanderia `mcmv`, de 1250 × 2150 para 1250 × 2250.
+- **(b) Cache em disco em `out/cache/`: não mantido.**
+  - JSON, com a chave = hash do conjunto resolvido, da grade, da parede, do lado máximo e do código do módulo.
+  - Frio: de 9,2 a 18,7 s, igual a sem cache. O three-bedroom deu 6,0 s porque reaproveitou, na mesma rodada, as escadas do large-house, de mesmo lado máximo.
+  - Quente: de 0,02 a 0,07 s.
+  - Passa só quente. Como o lado máximo está na chave, cada tamanho novo de lote começa frio.
+
+Nenhuma das duas passa o portão no primeiro uso. O commit da tarefa 5 fica com a escada da decisão, sem saída, e a decisão volta ao controlador antes da tarefa 7.
+
+**5. Diagnóstico, para a decisão.**
+
+- **Subida final.** Na primeira largura em que nada cabe, a profundidade sobe até o lado máximo, que na bancada vai de 15 a 30 m. Os quartos fazem de 136 a 296 chamadas, quase todas nessa subida.
+- **Proposta P1** (medida, não commitada): depois do primeiro "não cabe" numa largura, uma sonda em (largura, lado máximo). Se ela também não cabe, a varredura para (monotonia). Fora isso, a mesma subida até o primeiro "cabe".
+  - As 40 escadas saíram idênticas, inteiras, às do commit.
+  - Chamadas: 767 contra 1433 nas 40 escadas; de 69 a 172 contra 228 a 936 nos pedidos. A sonda custou de 0,02 a 0,17 s nos perfis medidos.
+  - Pedidos: basic-program 10,4 s, large-house 6,3 s, one-bedroom 6,5 s, small-lot 10,2 s, three-bedroom 13,0 s.
+  - Escadas acima de 2 s: só o `quarto_duplo`, de 4,0 a 16,4 s.
+- **O que sobra depois da P1:**
+  - a sala com a mesa de 4 (pedido sem sala de jantar nem copa) custa cerca de 280 ms por chamada, de 0,4 a 1,1 s perto da fronteira: de 4,8 a 6,6 s por escada, com 16 a 23 chamadas. Sozinha, ela já passa dos 5 s no three-bedroom;
+  - o `quarto_duplo` sobe nas larguras estreitas (de 1450 a 1850, que pedem 5,35 m). No `mcmv`, a largura 2150 tem 7 provas de "não cabe" de 0,5 a 2 s, entre elas as 4 do orçamento.
+- **Opções** (nenhuma aplicada):
+  1. P1 com o cache em disco: de 6 a 13 s no frio, uma vez por lote, e perto de zero no quente;
+  2. P1 e a escada só até a proporção 2,5 do gerador: poupa a subida estreita do duplo, mas muda o sentido do lado mínimo;
+  3. rever a meta de 5 s à luz do tempo total do gerador (meta da tarefa 7: +20 %);
+  4. acelerar o modelo do oráculo, fora desta tarefa.

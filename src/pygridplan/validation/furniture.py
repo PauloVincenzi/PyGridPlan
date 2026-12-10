@@ -5,11 +5,13 @@ No giro 0, as costas do móvel olham para -y (a parede de baixo) e a frente para
 `left` é o lado -x e `right` o lado +x. O giro r ∈ {0, 90, 180, 270} roda o móvel r graus no sentido anti-horário
 (o mesmo ângulo do INSERT no DXF). Zona de uso: retângulo colado a um lado do corpo, com o comprimento desse lado e a
 profundidade da folga. O alcance (regra 6) entra no modelo como condição suficiente, com retângulos de passagem, e
-`reachable` o confere à parte.
+`reachable` o confere à parte. A escada (design 7.3) dá, a partir de `fits`, a menor profundidade útil de cada largura
+útil na grade do gerador.
 """
 
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
+from functools import lru_cache
 
 from ortools.sat.python import cp_model
 
@@ -454,3 +456,78 @@ def arrangement_errors(
             if p.body.overlaps_interior(z.body):
                 errors.append(f"{item.name} invade a {label}")
     return errors
+
+
+@dataclass(frozen=True)
+class Staircase:
+    """Escada de um conjunto (design 7.3): de cada largura útil (mm) na grade `grid·k − wall_ext` à menor profundidade
+    útil (mm) em que ele cabe. Uma largura em que ele não cabe até o lado máximo fica de fora."""
+
+    min_depth: dict[int, int]
+
+    @property
+    def min_side(self) -> int | None:
+        """O menor lado de um retângulo em que o conjunto cabe (a escada é simétrica)."""
+        return min(self.min_depth, default=None)
+
+    @property
+    def min_rect(self) -> tuple[int, int] | None:
+        """(w, d) de menor área, com w ≤ d; no empate, o menor w."""
+        rects = [(w, d) for w, d in self.min_depth.items() if w <= d]
+        return min(rects, key=lambda r: (r[0] * r[1], r[0]), default=None)
+
+
+@lru_cache(maxsize=None)
+def staircase(spec: RoomSpec, grid: int, wall_ext: int, max_side: int) -> Staircase:
+    """Varredura em escada na metade largura ≤ profundidade (índices k ≤ j da grade, lado externo `grid·k` até
+    `max_side`), sempre subindo até o primeiro "cabe":
+    1. o menor quadrado k × k que cabe;
+    2. para cada k menor, j sobe a partir do mínimo de k + 1 até o primeiro que cabe; para quando j passa do máximo.
+    O resto sai por simetria (o arranjo gira com o cômodo). Subir não resolve os cômodos folgados, em que cabe com
+    sobra, e um None falso do oráculo conservador só sobe aquele mínimo, sem se propagar às outras larguras. O custo
+    cresce com `max_side`: na primeira largura em que nada cabe, j sobe até o máximo (plano, Medições da tarefa 5)."""
+
+    def side(k: int) -> int:
+        return grid * k - wall_ext
+
+    def index(mm: int) -> int:  # o menor k com side(k) >= mm
+        return -(-(mm + wall_ext) // grid)
+
+    def ok(k: int, j: int) -> bool:
+        return fits(spec, side(k), side(j)) is not None
+
+    # Pontos de partida certos: todo corpo, a zona da porta e as áreas livres ficam dentro do cômodo, que respeita a
+    # largura mínima. Logo, o quadrado comporta o maior lado de cada um, e todo cômodo, o menor lado de cada um.
+    boxes = [(i.w, i.d) for i in spec.items] + [(f.w, f.d) for f in spec.free_zones]
+    boxes.append((spec.door_width, spec.door_depth))
+    floor = spec.min_width or 0
+    narrowest = index(max([floor] + [min(b) for b in boxes]))
+    top = max_side // grid
+    square = index(max([floor] + [max(b) for b in boxes]))
+    while square <= top and not ok(square, square):
+        square += 1
+    if square > top:
+        return Staircase({})
+    half = {square: square}  # largura k -> menor profundidade j >= k
+    j = square
+    for k in range(square - 1, narrowest - 1, -1):
+        while j <= top and not ok(k, j):
+            j += 1
+        if j > top:
+            break
+        half[k] = j
+    # Largura k: por simetria, a menor largura i da metade que cabe com a profundidade k. Abaixo do quadrado não há
+    # nenhuma, e vale a profundidade da própria metade.
+    depth = {}
+    for k in range(min(half), top + 1):
+        mirrored = [i for i, h in half.items() if h <= k]
+        depth[side(k)] = side(min(mirrored) if mirrored else half[k])
+    return Staircase(depth)
+
+
+def furniture_minimums(
+    specs: Mapping[str, RoomSpec], wall_ext: int, max_side: int, grid: int = 100
+) -> dict[str, tuple[int, int]]:
+    """O `min_rect` de cada cômodo com escada não vazia, para a checagem, o relatório e as mensagens."""
+    rects = {room: staircase(spec, grid, wall_ext, max_side).min_rect for room, spec in specs.items()}
+    return {room: rect for room, rect in rects.items() if rect is not None}
