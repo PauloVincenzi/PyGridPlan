@@ -129,3 +129,81 @@ def test_cli_prints_warnings(tmp_path, capsys):
 
 def test_dxf_has_fence_layer_with_four_bands(doc):
     assert len(doc.modelspace().query("HATCH[layer=='A-MURO']")) == 4
+
+
+def _furnished_plan():
+    from pygridplan.model.plan import PlacedItem, Rect, Room
+
+    room = Room(id="q1", type="quarto", rect=Rect(x=1000, y=1000, w=4000, h=3000))
+    items = (
+        PlacedItem(room_id="q1", item="cama", rect=Rect(x=1100, y=1100, w=1400, h=1900), rotation=90,
+                   zones=(Rect(x=1100, y=3000, w=1400, h=600),)),
+        PlacedItem(room_id="q1", item="cama", rect=Rect(x=3000, y=1100, w=1900, h=1400), rotation=0, zones=()),
+        PlacedItem(room_id="q1", item="armario", rect=Rect(x=3000, y=3000, w=1000, h=500), rotation=180, zones=()),
+        PlacedItem(room_id="q1", item="criado", rect=Rect(x=1100, y=3500, w=500, h=400), rotation=270, zones=()),
+    )
+    return Plan(site=Site(width_mm=10000, depth_mm=10000), rooms=(room,), furniture=items)
+
+
+def _export(plan, tmp_path, **kwargs):
+    path = tmp_path / "f.dxf"
+    export_dxf(plan, path, load_catalog(), **kwargs)
+    return ezdxf.readfile(path)
+
+
+def _inserted_box(doc, insert):
+    """Caixa (xmin, ymin, xmax, ymax) do contorno do bloco depois de inserido (giro e ponto de inserção)."""
+    from ezdxf.math import Matrix44
+
+    outline = next(e for e in doc.blocks.get(insert.dxf.name) if e.dxftype() == "LWPOLYLINE")
+    m = Matrix44.chain(Matrix44.z_rotate(insert.dxf.rotation * 3.141592653589793 / 180),
+                       Matrix44.translate(*insert.dxf.insert))
+    pts = [m.transform((p[0], p[1], 0)) for p in outline.get_points()]
+    xs, ys = [p[0] for p in pts], [p[1] for p in pts]
+    return round(min(xs)), round(min(ys)), round(max(xs)), round(max(ys))
+
+
+def test_dxf_furniture_blocks_on_mobiliario_layer(tmp_path):
+    plan = _furnished_plan()
+    doc = _export(plan, tmp_path, item_names={"cama": "Cama de casal"})
+    inserts = list(doc.modelspace().query("INSERT[layer=='A-MOBILIARIO']"))
+    assert len(inserts) == len(plan.furniture)
+    assert sorted(i.dxf.name for i in inserts) == sorted(
+        ["MOB-cama-1900x1400", "MOB-cama-1900x1400", "MOB-armario-1000x500", "MOB-criado-400x500"])
+    assert len([b for b in doc.blocks if b.name.startswith("MOB-")]) == 3  # uma definição por nome
+    for insert, placed in zip(inserts, plan.furniture):
+        r = placed.rect
+        assert insert.dxf.rotation == placed.rotation
+        assert _inserted_box(doc, insert) == (r.x, r.y, r.x2, r.y2)
+    texts = [e.dxf.text for e in doc.blocks.get("MOB-cama-1900x1400") if e.dxftype() == "TEXT"]
+    assert texts == ["Cama de casal"]
+    assert [e.dxf.text for e in doc.blocks.get("MOB-armario-1000x500") if e.dxftype() == "TEXT"] == ["armario"]
+
+
+def test_dxf_clearances_on_non_plot_layer(tmp_path):
+    doc = _export(_furnished_plan(), tmp_path)
+    layer = doc.layers.get("A-MOBILIARIO-FOLGAS")
+    assert layer.dxf.plot == 0
+    assert layer.color == 8
+    zones = doc.modelspace().query("LWPOLYLINE[layer=='A-MOBILIARIO-FOLGAS']")
+    assert len(zones) == 1
+    assert zones[0].closed
+    assert [(p[0], p[1]) for p in zones[0].get_points()] == [(1100, 3000), (2500, 3000), (2500, 3600), (1100, 3600)]
+
+
+def test_dxf_without_furniture_has_no_blocks(doc):
+    assert not [b for b in doc.blocks if b.name.startswith("MOB-")]
+    assert len(doc.modelspace().query("INSERT")) == 0
+    for layer in ("A-AVISOS", "A-MOBILIARIO-FOLGAS"):
+        assert len(doc.modelspace().query(f"*[layer=='{layer}']")) == 0
+
+
+def test_dxf_furniture_warning_note_on_avisos_layer(tmp_path):
+    plan = _furnished_plan()
+    note = "mobiliário não cabe (perfil Ergonômico)"
+    doc = _export(plan, tmp_path, notes={"q1": note})
+    notes = doc.modelspace().query("TEXT[layer=='A-AVISOS']")
+    assert [t.dxf.text for t in notes] == [note]
+    label = doc.modelspace().query("TEXT[layer=='A-TEXTOS']")[0]
+    assert notes[0].dxf.insert.y < label.dxf.insert.y or notes[0].dxf.align_point.y < label.dxf.align_point.y
+    assert notes[0].dxf.height == label.dxf.height

@@ -67,17 +67,21 @@ def _generate(args: argparse.Namespace) -> int:
         print(f"ERRO: {exc}", file=sys.stderr)
         return 1
     args.output.mkdir(parents=True, exist_ok=True)
+    data = load_furniture()
+    item_names = {iid: item.name for iid, item in data.items.items()}
+    profile_name = data.profiles[request.furniture_profile].name
     for n, alt in enumerate(alternatives, 1):
         save_plan(alt.plan, args.output / f"alt-{n}.json")
-        export_dxf(alt.plan, args.output / f"alt-{n}.dxf", catalog)
+        notes = {rid: f"mobiliário não cabe (perfil {profile_name})"
+                 for w in alt.warnings if w.code == "furniture_no_fit" for rid in w.room_ids}
+        export_dxf(alt.plan, args.output / f"alt-{n}.dxf", catalog, item_names=item_names, notes=notes)
         print(f"alt-{n}  nota {alt.score.total:.2f}".replace(".", ",") + f"  avisos {len(alt.warnings)}")
     for issue in alternatives[0].warnings:
         if issue.code == FEWER_CODE:
             print(f"AVISO: {issue.message}", file=sys.stderr)
-    data = load_furniture()
     minimums = furniture_minimums(room_specs(request, data), Plan(site=request.site).wall_ext_mm, MAX_ASPECT)
     write_report(alternatives, catalog, args.output / "report.html", profile_label(request, data), minimums,
-                 {iid: item.name for iid, item in data.items.items()})
+                 item_names)
     print(f"{len(alternatives)} alternativas em {time.perf_counter() - start:.1f} s → {args.output / 'report.html'}")
     return 0
 
