@@ -76,6 +76,20 @@ def test_interchangeable_rooms_have_the_same_type_target_and_relations(name, gro
     assert interchangeable(_request(name)) == groups
 
 
+def test_interchangeable_requires_same_furniture():
+    # na ordem fixa do modelo (design 7.3), só se trocam cômodos com o mesmo conjunto: com escadas diferentes, a troca
+    # não dá a mesma planta viável
+    from pygridplan.model.furniture import load_furniture, room_specs
+    from pygridplan.scoring.diversity import interchangeable
+
+    data, request = load_furniture(), _request("small-lot")
+    assert interchangeable(request, room_specs(request, data)) == []  # casal e duplo (ordem da NBR)
+    assert interchangeable(request) == SMALL_LOT_GROUPS  # sem os conjuntos, como antes
+    same = request.model_copy(update={"rooms": tuple(
+        r.model_copy(update={"furniture": "quarto_solteiro"}) if r.type == "quarto" else r for r in request.rooms)})
+    assert interchangeable(same, room_specs(same, data)) == SMALL_LOT_GROUPS
+
+
 def test_rooms_related_to_each_other_stay_interchangeable():
     from pygridplan.model.request import Relation, Request, RoomRequest
     from pygridplan.scoring.diversity import interchangeable

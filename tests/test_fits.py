@@ -381,8 +381,11 @@ def test_check_furniture_without_door_wall_or_useful_area_is_no_fit():
     assert {p.room_id for p in checked.furniture} == {"q1"}
     [issue] = issues
     assert issue.room_ids == ("q2",)
-    assert issue.message == "q2: o mobiliário não cabe em 2,80 × 3,10 m úteis"  # sem mínimo: escada vazia
-    assert issue.recommended is None
+    # o cômodo é maior que o mínimo: o motivo é a falta de parede de porta, e não as medidas
+    assert issue.message == "q2: o mobiliário não cabe porque o cômodo não tem parede de porta válida"
+    assert issue.code == "furniture_no_fit" and issue.recommended is None
+    _, issues = check_furniture(plan, {"q2": SINGLE_NBR}, CATALOG, DEFAULTS, {"q2": (1450, 2050)})
+    assert [i.message for i in issues] == ["q2: o mobiliário não cabe porque o cômodo não tem parede de porta válida"]
 
     tiny = Plan(site=SITE, rooms=(Room(id="q", type="quarto", rect=Rect(x=1000, y=1000, w=100, h=3000)),))
     _, issues = check_furniture(tiny, {"q": SINGLE_NBR}, CATALOG, DEFAULTS, {})  # útil invertido: não cabe, sem erro

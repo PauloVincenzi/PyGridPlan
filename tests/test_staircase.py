@@ -179,3 +179,47 @@ def test_cli_furniture_minimums_lists_types(capsys):
 def test_cli_furniture_minimums_rejects_unknown_profile(capsys):
     assert main(["furniture-minimums", "--profile", "inexistente"]) == 1
     assert "Perfil de mobiliário desconhecido" in capsys.readouterr().err
+
+
+# O gerador (design 7.3 e 7.5): o piso de cada cômodo e o erro de conjunto que não cabe no lote.
+def test_room_floor_rule():
+    from pygridplan.generators.cpsat import room_floor
+    from pygridplan.model.catalog import load_catalog
+
+    catalog = load_catalog()
+    bath = set_spec("banheiro", "ergonomico", DATA)
+    stair = staircase(bath, GRID, EXT, MAX_ASPECT)
+    assert stair.min_side is not None and stair.min_rect is not None
+    w, d = stair.min_rect
+    assert room_floor(catalog.get("banheiro"), True, stair) == (stair.min_side, w * d)  # a escada, não o catálogo
+    assert stair.min_side != 1500  # os 1500 do catálogo
+    assert room_floor(catalog.get("banheiro"), True, None) == (0, 0)  # com conjunto em `warn`: sem piso de mobiliário
+    assert room_floor(catalog.get("quarto"), False, None) == (2400, 7_600_000)  # sem conjunto: o catálogo, como antes
+
+
+@pytest.mark.parametrize("wardrobe", [7000, STAIR_MAX_SIDE_MM + 1000])  # não cabe no lote; escada vazia
+def test_empty_staircase_raises_named_error(wardrobe):
+    from pygridplan.generators.cpsat import GenerationError, generate_alternatives
+    from pygridplan.model.catalog import load_catalog
+    from pygridplan.model.plan import Site
+    from pygridplan.model.request import ItemSize, Request, RoomRequest
+
+    rooms = (RoomRequest(id="sala", type="sala", furniture=()),  # sem a escada da sala (a mesa custa segundos no frio)
+             RoomRequest(id="q1", type="quarto", furniture=("cama_king", "guarda_roupa_casal")))
+    overrides = FurnitureOverrides(items={"guarda_roupa_casal": ItemSize(w=wardrobe, d=500)})
+    request = Request(site=Site(width_mm=6000, depth_mm=6000), rooms=rooms, furniture_overrides=overrides)
+    with pytest.raises(GenerationError, match=r"q1 .*Cama king.*Guarda-roupa de casal"):
+        generate_alternatives(request, load_catalog())
+
+
+def test_cache_dir_follows_the_environment(tmp_path):
+    # o processo filho (a CLI num subprocess) não herda o monkeypatch: herda a variável de ambiente
+    import os
+    import subprocess
+    import sys
+
+    env = {**os.environ, "PYGRIDPLAN_CACHE_DIR": str(tmp_path)}
+    run = subprocess.run([sys.executable, "-c", "import pygridplan.validation.furniture as f; print(f.CACHE_DIR)"],
+                         capture_output=True, text=True, env=env, check=True)
+    assert run.stdout.strip() == str(tmp_path)
+    assert os.environ["PYGRIDPLAN_CACHE_DIR"] == str(oracle.CACHE_DIR)  # a suíte já a define para os filhos

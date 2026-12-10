@@ -22,11 +22,14 @@ def frozen_plan(request_name, n):
 
 @pytest.fixture(autouse=True, scope="session")
 def _staircase_cache_in_tmp(tmp_path_factory):
-    """A escada grava cache em disco: nos testes, numa pasta temporária que começa vazia, e nunca no out/."""
+    """A escada grava cache em disco: nos testes, numa pasta temporária que começa vazia, e nunca no out/. A variável de
+    ambiente leva a mesma pasta aos subprocessos (a CLI rodada por subprocess)."""
     import pygridplan.validation.furniture as oracle
 
+    cache = tmp_path_factory.mktemp("staircase-cache")
     with pytest.MonkeyPatch.context() as mp:
-        mp.setattr(oracle, "CACHE_DIR", tmp_path_factory.mktemp("staircase-cache"))
+        mp.setattr(oracle, "CACHE_DIR", cache)
+        mp.setenv("PYGRIDPLAN_CACHE_DIR", str(cache))
         yield
 
 

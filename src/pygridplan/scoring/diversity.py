@@ -1,8 +1,9 @@
 """Diversidade entre plantas pelo padrão de posições relativas (design 9)."""
 
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from itertools import permutations, product
 
+from pygridplan.model.furniture import RoomSpec
 from pygridplan.model.plan import Plan
 from pygridplan.model.request import Request
 from pygridplan.scoring.score import bounding_box
@@ -33,8 +34,10 @@ def mirror_plan(plan: Plan) -> Plan:
         r.model_copy(update={"rect": r.rect.model_copy(update={"x": box.x + box.x2 - r.rect.x2})}) for r in plan.rooms)})
 
 
-def interchangeable(request: Request) -> list[list[str]]:
-    """Grupos de cômodos com o mesmo pedido (tipo, área-alvo e relações): trocá-los de lugar dá a mesma planta."""
+def interchangeable(request: Request, specs: Mapping[str, RoomSpec] | None = None) -> list[list[str]]:
+    """Grupos de cômodos com o mesmo pedido (tipo, área-alvo e relações): trocá-los de lugar dá a mesma planta. Com
+    `specs`, também o mesmo conjunto de mobiliário (ou os dois sem): a ordem fixa do modelo (design 7.3)."""
+    specs = specs or {}
     relations = {(frozenset((r.a, r.b)), r.kind, r.intensity) for r in request.relations}
 
     def same(a: str, b: str) -> bool:
@@ -42,9 +45,9 @@ def interchangeable(request: Request) -> list[list[str]]:
         return {(frozenset(swap.get(x, x) for x in pair), kind, level) for pair, kind, level in relations} == relations
 
     groups: list[list[str]] = []
-    first: dict[str, tuple[str, float | None]] = {}
+    first: dict[str, tuple[str, float | None, RoomSpec | None]] = {}
     for r in request.rooms:
-        key = (r.type, r.target_area_m2)
+        key = (r.type, r.target_area_m2, specs.get(r.id))
         group = next((g for g in groups if first[g[0]] == key and same(g[0], r.id)), None)
         if group is not None:
             group.append(r.id)

@@ -21,7 +21,7 @@ def _fake_phase(monkeypatch, answer):
     """Troca a resolução por answer(lados encostados, tentativa, nº da fase 1) -> planta ou situação."""
     tried = []
 
-    def phase(request, catalog, defaults, seed, batches, forbidden, min_diff, topology, attempt):
+    def phase(request, catalog, defaults, seed, batches, forbidden, min_diff, topology, attempt, furnishing):
         sides = sorted(request.site.attached_sides)
         if topology is None:  # fase 1
             tried.append((sides, attempt))
@@ -89,7 +89,7 @@ def test_windows_come_after_the_boundary_and_before_the_shape(monkeypatch):
 
 
 def test_later_alternatives_never_relax_windows(monkeypatch):
-    plan = frozen_plan("three-bedroom", 1)
+    plan = frozen_plan("three-bedroom", 4)  # a 1ª não comporta o mobiliário da suíte (design 7.4): seria rejeitada
     tried = _fake_phase(monkeypatch, lambda sides, attempt, n: plan if n == 1 else "infeasible")
     (alt,) = g.generate_alternatives(THREE, CATALOG, k=2)
     assert [a for _, a in tried] == [ALL[0], *ALL]
@@ -117,7 +117,7 @@ def test_relaxed_plan_says_the_windows_were_not_proven_impossible(monkeypatch):
 
 
 def test_no_window_warning_when_every_window_fits(monkeypatch):
-    plan = frozen_plan("three-bedroom", 1)
+    plan = frozen_plan("three-bedroom", 4)  # a 1ª não comporta o mobiliário da suíte (design 7.4): seria rejeitada
     codes = _warnings(monkeypatch, lambda sides, attempt, n: "timeout" if attempt[0] else plan)
     assert not {"windows_relaxed", "windows_unproven"} & codes.keys()
 

@@ -52,8 +52,9 @@ SOLVE_BUDGET_S = 1.0
 STAIR_MAX_SIDE_MM = 8000
 # Cache em disco das escadas (design 7.6), no out/ da raiz do repositório, fora do git. A chave leva, além dos
 # argumentos, o código deste módulo, o lado universal (MIN_PASSAGE_MM) e a versão do OR-Tools, que decide quais
-# chamadas esgotam o orçamento: mudar qualquer um invalida o cache. Um arquivo ilegível é recalculado.
-CACHE_DIR = DATA_DIR.parent / "out" / "cache"
+# chamadas esgotam o orçamento: mudar qualquer um invalida o cache. Um arquivo ilegível é recalculado. A variável de
+# ambiente PYGRIDPLAN_CACHE_DIR troca a pasta (os testes a usam, e os subprocessos a herdam).
+CACHE_DIR = Path(os.environ.get("PYGRIDPLAN_CACHE_DIR") or DATA_DIR.parent / "out" / "cache")
 _SOURCE_HASH = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
 
 Segment = tuple[str, int, int]  # (parede, início, fim) em mm locais: ao longo de x em bottom/top, de y em left/right
@@ -643,8 +644,8 @@ def check_furniture(
 ) -> tuple[Plan, list[Issue]]:
     """Checagem exata (design 7.4): cada cômodo de `specs`, na ordem da planta, arranjado no retângulo útil real com a
     porta em `door_walls`. Devolve o plano com `furniture` (mm absolutos) e um `furniture_no_fit` por cômodo que não
-    cabe, com o mínimo de `minimums` (o `min_rect` da escada; sem ele, a mensagem não traz o mínimo). Um retângulo útil
-    vazio ou invertido não cabe."""
+    cabe, com o mínimo de `minimums` (o `min_rect` da escada; sem ele, a mensagem não traz o mínimo). Sem parede de
+    porta, a mensagem dá esse motivo no lugar das medidas. Um retângulo útil vazio ou invertido não cabe."""
     furniture: list[PlacedItem] = []
     issues: list[Issue] = []
     for room in plan.rooms:
@@ -652,12 +653,16 @@ def check_furniture(
             continue
         x1, y1, x2, y2 = useful_bounds(room, plan)
         w, d = max(x2 - x1, 0), max(y2 - y1, 0)
-        placed = fits(spec, w, d, door_walls(plan, room.id, catalog, defaults)) if w and d else None
+        walls = door_walls(plan, room.id, catalog, defaults)
+        placed = fits(spec, w, d, walls) if w and d and walls else None
         if placed is None:
             minimum = minimums.get(room.id)
-            text = f"{room.id}: o mobiliário não cabe em {_m(w)} × {_m(d)} m úteis"
-            if minimum:
-                text += f" (mínimo {_m(minimum[0])} × {_m(minimum[1])} m)"
+            if w and d and not walls:  # as medidas não são o motivo: o cômodo pode ser maior que o mínimo
+                text = f"{room.id}: o mobiliário não cabe porque o cômodo não tem parede de porta válida"
+            else:
+                text = f"{room.id}: o mobiliário não cabe em {_m(w)} × {_m(d)} m úteis"
+                if minimum:
+                    text += f" (mínimo {_m(minimum[0])} × {_m(minimum[1])} m)"
             issues.append(Issue(code="furniture_no_fit", message=text, room_ids=(room.id,),
                                 recommended=minimum[0] * minimum[1] / 1e6 if minimum else None, actual=w * d / 1e6))
             continue
