@@ -3055,3 +3055,97 @@ Status: Proposta (pergunta ao responsável).
   - Na revisão independente, o crítico e os importantes foram corrigidos.
   - As recomendações são propostas e não mudam o design até a aprovação.
   - Nada aqui bloqueia o M1.2, que é o próximo passo da ordem aprovada.
+
+## Sessão S13 — 2026-12-06
+
+### Log da sessão (prompts e ações, em resumo)
+
+1. **Responsável:** respondeu às pendências da S12, aceitou as recomendações da orquestradora e autorizou a limpeza pós-merge. **Agente (orquestradora `pygridplan-3b`):** conferiu e entregou os PRs #17 e #18; depois do merge, removeu os worktrees `docs-s12-prep` e `docs-m1-3-e0-spikes`, os branches locais, os caches (`__pycache__`, `.pytest_cache`) e os rascunhos das ferramentas (`.superpowers/brainstorm`, `.playwright-mcp`) (DEC-0187).
+2. **Responsável (pela orquestradora):** pediu, numa conversa própria, a trilha D5 (áreas por cômodo) com a skill `deep-research`, pelo método aprovado; as notas de cabeçalho com as correções da D4 nos relatórios e notas da D1 e da D3; e, se houvesse tempo, as lacunas altas da D4 como adendo. Sem promoção para `data/`, sem tocar em `src/`, `tests/` e `data/` (o M1.2 corre em paralelo). Autorizou os commits, com o plano mostrado antes, sem push nem PR.
+
+   **Agente:**
+   - **Branch:** `docs/d5-room-areas`, no worktree `../PyGridPlan-worktrees/docs-d5-room-areas`, a partir da `main` (`e27c3b8`); a orquestradora informou que este branch vai primeiro na fila e que a última decisão era a DEC-0186.
+   - **D5, primeira rodada:** quatro frentes em paralelo (habitação social e MCMV, apartamentos de mercado, casas e projetos-padrão da NBR 12721, lacunas altas da D4). Cada valor lido foi transcrito em CSV por planta, com página ou figura.
+   - **D5, segunda rodada:** dirigida às fontes que não abriram (dissertação USP de 2010, tese de Brandão, LNEC 2011, casas do MCMV). As duas frentes pararam no limite de uso da conta e foram retomadas do ponto em que estavam. O LNEC continuou fechado (HTTP 500), e os valores dele que só apareceram em trecho de busca ficaram fora.
+   - **Estatística:** script só com a biblioteca padrão, que reproduz a saída (DEC-0188). Um teste de sensibilidade revelou que o bootstrap dependia da ordem dos recortes; corrigido com uma semente por recorte × tipo, e as tabelas do relatório foram regeneradas da saída nova.
+   - **Relatório:** [docs/research/Áreas por cômodo.md](<docs/research/Áreas por cômodo.md>), versão 1.0 (DEC-0188); proposta do que uma fase leria e 11 perguntas ao responsável.
+   - **Achado no código, só lido:** o gerador aplica `min_area_m2` como restrição dura, e a fonte do mínimo do casal é um valor praticado (DEC-0189).
+   - **Notas de cabeçalho e adendo da D4** (DEC-0190).
+   - **Revisão independente** do relatório, das notas, dos CSVs, do script e das notas de cabeçalho, por um agente que não os escreveu: nenhum achado crítico, 5 importantes e 16 menores. Conferiu 14 fontes na origem (todas batem; Oliveira 2014 ficou sem conferência, com o repositório da UFC fora do ar), as 67 linhas das tabelas contra a saída do script e 3 leis do adendo. Corrigidos: Ibirubá descrita como "maior em todos os cômodos"; uma conclusão de duas fontes únicas listada entre as que se sustentam; o argumento e os outros usos de `min_area_m2` na pergunta 5; a regra "o maior quarto é o de casal" sem marca [X]; e os menores (explicação do P10 e do IC, Reis e Lay, o zero de Brandão como inferência, faixas de Brandão, regra da faixa no script, critérios de hall e de plantas idênticas declarados, datas de cabeçalho, nota de POA que faltava, caminho do comando, lista de casais abaixo de 7,6, "catálogo" ambíguo, mediana no lugar da média justificada, razão de área útil). Não procedeu: a DEC-0187 citada antes de existir (o número foi dado pela orquestradora e entra neste registro).
+   - **Verificação:** testes de registro, catálogo e mobiliário de `data/` (`tests/test_data_registry.py`, `test_catalog.py`, `test_furniture_data.py`) com 25 passando contra o worktree; `data/`, `src/` e `tests/` sem diferença em relação à `main`. A estatística se repete idêntica em duas execuções e depois das correções.
+
+### Decisões
+
+**DEC-0187 — Aprovações do responsável às pendências da S12**
+Data: 2026-12-06 · Sessão: S13 · Autor: Responsável (proposta do Agente) · Categoria: Processo
+Decisão:
+- DEC-0180: a informação de ventilação entra no relatório no começo da E1, e não na E0;
+- DEC-0173: confirmada a leitura de que a área do lote pequeno foi aceita (alt-4, sala de 7,7 m²);
+- DEC-0178 e DEC-0180: confirmado o aviso "confira a lei" para o abrigo no recuo frontal e o nome D6 para a trilha de vento;
+- DEC-0175: método da D5 aprovado;
+- ventilação cruzada: sem preferências específicas além das já registradas;
+- E0 (DEC-0182 a DEC-0186), recomendações da orquestradora aceitas: teto de resoluções = 4 (= K); objetivos da E1 como propostos (variedade e ventilação, meta de 3 famílias, "4 de 4 com janela" como regressão, janela pela face do recorte); famílias como propostas (comprido 4×8, L num dos dois cantos do fundo escolhido pelo solver, U 8×8 com fundo ≤ largura e sem alas); implantação em 100 mm com orçamento em lotes, sem prova, sonda não adotada; aviso de mínimo de ventilação só como informação nos lotes com casa encostada.
+Consequências: DEC-0175 e DEC-0182 a DEC-0186 passam a Aprovada. A E1 vem depois do M1.2, com a repetição do S1 e do S2.
+Status: Aprovada
+
+**DEC-0188 — D5: relatório de áreas por cômodo e método aplicado**
+Data: 2026-12-06 · Sessão: S13 · Autor: Agente (método aprovado na DEC-0187) · Categoria: Dados
+Contexto: a DEC-0174 pede mínimo, média e faixa de área por cômodo, por renda e função, com intervalo de confiança.
+Decisão:
+- **Saída:** relatório [docs/research/Áreas por cômodo.md](<docs/research/Áreas por cômodo.md>), 5 notas de pesquisa, 21 CSVs por planta e 3 de agregados publicados em `docs/research/notes/Áreas por cômodo/raw-data/`, e o script `estatistica.py`, que gera `estatistica.md` e `estatistica.csv` (DEC-0141). Nada foi promovido para `data/`.
+- **Método, detalhes do agente:**
+  - o padrão baixo foi dividido em "desde 2009" (era do MCMV; inclui um CDHU de 2011) e "antes de 2009" (COHAB e DEMHAB, 1980 a 1996);
+  - ficam fora `outro`, os registros de conjunto, os extremos citados só no texto de Reis e Lay e as cópias "superior" das casas sobrepostas;
+  - percentis do tipo 7 só com n ≥ 10;
+  - IC 95 % do P10 e da mediana por bootstrap **por planta**, 2000 réplicas, semente por recorte × tipo;
+  - a média e o desvio padrão ficam na saída como informação; o alvo proposto é a mediana, porque a amostra é pequena e assimétrica.
+- **Resultados principais (1.080 registros):**
+  - só o padrão baixo desde 2009 tem amostra suficiente (17 plantas de 7 fontes, casa e apartamento juntos). Medianas: sala 11,00, casal 8,28 (P10 7,41, IC 7,20–7,98; P90 9,82), 2º quarto 8,23, cozinha 5,04, banheiro 2,91 e lavanderia 2,02 m²;
+  - três casais reais do MCMV ficam abaixo do mínimo de 7,6 m² do catálogo;
+  - a faixa de conforto do quarto (10,0–14,0) fica na altura da casa de catálogo de padrão normal (mediana 11,48), não do MCMV; a do 2º quarto (6,0–8,0) fica abaixo da prática;
+  - casa normal e alta: um só catálogo comercial [P] (13 e 4 casas); apartamento de mercado: quase todo segunda residência de praia em Aquiraz-CE (86 tipos); apartamento urbano: 4 plantas; R1-N: um ponto, em área real; faixas 2 e 3 do MCMV: nenhum dado.
+- **Proposta do agente, não promovida:** um futuro `data/room_areas.yaml` só com o padrão baixo: a mediana como alvo sugerido, o P10–P90 como faixa de preferência, o mínimo observado como informação; nos outros recortes, manter o conforto do catálogo.
+
+Consequências: a promoção espera as respostas do responsável às 11 perguntas do relatório. O método aprovado na DEC-0187 ganhou os detalhes acima.
+Status: Aprovada quanto ao método (DEC-0187); os detalhes do método, os critérios de força e a proposta de promoção são Proposta.
+
+**DEC-0189 — Mínimo do casal (7,6 m²) aplicado como restrição dura: proposta de virar aviso**
+Data: 2026-12-06 · Sessão: S13 · Autor: Agente (achado da D5, conferido no código) · Categoria: Dados / Algoritmo
+Contexto:
+- `generators/cpsat.py` (linhas 240–241) impõe `a >= min_area_m2`; o validador (`validation/checks.py`, linha 118) só avisa;
+- a fonte do 7,6 do `quarto`, `giro-2021`, é descrita em `data/sources.yaml` como "dormitório de casal de 7,62 m² resultante num MCMV real", ou seja, um valor praticado de uma planta;
+- a D5 achou três casais reais do MCMV abaixo dele (7,20 derivado, 7,32 e 7,47 m²); as notas indicam (fonte secundária) que o MCMV não fixa área por cômodo.
+
+Decisão proposta: tirar `min_area_m2` do gerador como restrição dura e deixá-lo como aviso, como pede a DEC-0108. A tarefa precisa cobrir os outros usos (`cpsat.py`, linhas 221 e 768; `scoring/score.py`, linha 43) e rever os outros tipos com `min_area_m2` (`quarto_solteiro`, `closet`, `varanda`, `garagem`) pelo mesmo critério.
+Consequências: nada mudou em `src/` nesta tarefa. É a pergunta 5 do relatório da D5.
+Status: Proposta.
+
+**DEC-0190 — Correções da D4 anotadas na D1 e na D3; lacunas altas da D4 pesquisadas**
+Data: 2026-12-06 · Sessão: S13 · Autor: Agente (pendência da S12) · Categoria: Dados / Processo
+Decisão:
+- **notas de cabeçalho**, sem reescrever o corpo, apontando para a seção "Correções às pesquisas anteriores" do relatório da D4:
+  - D1: relatório e notas `programa_de_comodos.md`, `implantacao_conforto.md` e `circulacao_aberturas_garagem.md`. Os pontos são BH multifamiliar, Curitiba (Decreto 2.397/2023, art. 73), POA (art. 160) e a fonte dos 25 %;
+  - D3: relatório e nota `janelas-iluminacao-ventilacao-divisa.md`. Os pontos são BH art. 61, o poço interno do MCMV e Rio art. 31, par. único;
+- **adendo da D4:** [adendo-lacunas-altas.md](<docs/research/notes/Implantação e áreas externas/adendo-lacunas-altas.md>), com nota de cabeçalho no relatório da D4. Três lacunas fechadas e duas estreitadas:
+  - Fortaleza: a Lei 5.530/1981 está revogada pela LC 270/2019. O abrigo de carro pode ocupar os recuos, inclusive o frontal (art. 349), e a passagem coberta não tem largura (art. 358);
+  - DF: o Anexo IV do Decreto 43.056/2022 admite iluminar e ventilar qualquer cômodo da casa pela varanda e pela garagem (notas "e" e "f");
+  - Florianópolis: a LC 739/2023 altera o Plano Diretor e dispensa edícula e abrigo dos afastamentos laterais e de fundos, com condições;
+  - SP: o Decreto 12.342/1978 está "sem revogação expressa" na ALESP;
+  - Rio: o art. 31 da LC 198/2019 não foi alterado; a edícula da casa na TO segue não demonstrada;
+- os relatórios da D3 e da D4 ficam com a data de atualização de hoje e a mesma versão (1.1).
+
+Consequências: o adendo mostra que linhas da D4 mudariam (Fortaleza na pergunta 5 e na passagem; DF na garagem como fachada). O relatório da D4 não foi reescrito. Aplicar isso ao design do M1.3 fica para quando a E3 chegar.
+Status: Aprovada na S12 como pendência; o conteúdo do adendo é Proposta.
+
+### Pendências abertas (S13)
+
+- **Responsável:**
+  - responder às 11 perguntas do relatório da D5, principalmente: recortes e exclusões (1), casa e apartamento juntos (2), o mínimo de 7,6 m² (5, DEC-0189), o que promover e quando (6) e se há terceira rodada (7);
+  - dizer se tem acesso à NBR 12721:2006 ou à cartilha do Sinduscon-MG (2007), para as áreas por cômodo de R1-B e R1-A (pergunta 8).
+- **Agente:**
+  - depois das respostas, promover o padrão baixo para `data/` pelo processo de `data/README.md`, com teste de registro;
+  - numa tarefa de `src/`, a DEC-0189, se aprovada, junto com as pendências da DEC-0177;
+  - na E3 do M1.3, levar ao design o que o adendo da D4 muda (Fortaleza, DF, Florianópolis);
+  - conferir Oliveira 2014 na origem quando o repositório da UFC voltar;
+  - se houver terceira rodada: Barcelos (UFMT, 2011), o anexo 12 de Lapetina, LabCidade, Kowaltowski e Palermo, apartamentos urbanos de outras capitais e o LNEC 2011.
+- **Estado:** a **trilha D5 está pausada**: a pesquisa está concluída e funcional (relatório com fontes conferidas por amostragem, revisão independente sem críticos e com os importantes corrigidos, estatística reprodutível, testes de `data/` sem falhas), e a promoção para `data/` espera as respostas. As **notas de cabeçalho** (pendência da S12) e as **lacunas altas da D4** estão concluídas. Nada aqui bloqueia o M1.2 nem a E1.

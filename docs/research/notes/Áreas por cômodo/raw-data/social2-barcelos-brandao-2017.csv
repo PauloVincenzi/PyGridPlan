@@ -1,0 +1,13 @@
+source_id,unit_id,housing,standard,city,year,room_label_original,room_type,area_m2,locator,reading
+barcelos-brandao-2017,pmcmv-m1,casa,baixo,Cuiabá/Várzea Grande (MT),2014,QUARTO,quarto,9.28,Fig. 2 p. 54 (maior quarto; casal não indicado),prim
+barcelos-brandao-2017,pmcmv-m1,casa,baixo,Cuiabá/Várzea Grande (MT),2014,QUARTO,quarto_solteiro,8.40,Fig. 2 p. 54,prim
+barcelos-brandao-2017,pmcmv-m1,casa,baixo,Cuiabá/Várzea Grande (MT),2014,SALA,sala,9.37,Fig. 2 p. 54,prim
+barcelos-brandao-2017,pmcmv-m1,casa,baixo,Cuiabá/Várzea Grande (MT),2014,COZINHA,cozinha,4.63,Fig. 2 p. 54,prim
+barcelos-brandao-2017,pmcmv-m1,casa,baixo,Cuiabá/Várzea Grande (MT),2014,WC,banheiro,3.23,Fig. 2 p. 54,prim
+barcelos-brandao-2017,pmcmv-m1,casa,baixo,Cuiabá/Várzea Grande (MT),2014,CIRC.,circulacao,1.64,Fig. 2 p. 54,prim
+barcelos-brandao-2017,pmcmv-m2,casa,baixo,Cuiabá/Várzea Grande (MT),2014,QUARTO,quarto,9.80,Fig. 3 p. 54 (maior quarto; casal não indicado),prim
+barcelos-brandao-2017,pmcmv-m2,casa,baixo,Cuiabá/Várzea Grande (MT),2014,QUARTO,quarto_solteiro,8.64,Fig. 3 p. 54,prim
+barcelos-brandao-2017,pmcmv-m2,casa,baixo,Cuiabá/Várzea Grande (MT),2014,SALA,sala,11.29,Fig. 3 p. 54,prim
+barcelos-brandao-2017,pmcmv-m2,casa,baixo,Cuiabá/Várzea Grande (MT),2014,COZ.,cozinha,4.27,Fig. 3 p. 54,prim
+barcelos-brandao-2017,pmcmv-m2,casa,baixo,Cuiabá/Várzea Grande (MT),2014,WC,banheiro,4.16,Fig. 3 p. 54,prim
+barcelos-brandao-2017,pmcmv-m2,casa,baixo,Cuiabá/Várzea Grande (MT),2014,CIRC.,circulacao,1.35,Fig. 3 p. 54,prim

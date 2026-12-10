@@ -1,5 +1,10 @@
 # Janelas: área mínima para iluminação e ventilação, peitoril e distância à divisa (Brasil, nov/2026)
 
+> **Nota de correção (2026-12-06, trilha D5).** O corpo deste arquivo não foi reescrito. O relatório da D4 ([Implantação e áreas externas](<../../Implantação e áreas externas.md>), seção "Correções às pesquisas anteriores") corrige um ponto desta nota e confirma outro:
+>
+> - **Rio, artigo para casa:** a nota não localizou o artigo dos afastamentos da casa. É o **art. 31, par. único, da LC 198/2019**: prismas e afastamentos "laterais, de fundos e entre edificações", de unifamiliar e bifamiliar, "**quando exigidos**", de no mínimo 1,50 m. O artigo dá o número e não cria a exigência. A nota `ventilacao-indireta…` já o citava.
+> - **BH, art. 61:** o escopo multifamiliar e não residencial marcado aqui está certo; o relatório da D3 é que o omitiu.
+
 > Notas de pesquisa (trilha D3, portas e janelas). Coletado em 2026-11-22/23.
 > Rótulos: **[N]** norma ABNT · **[L-fed]** lei federal · **[F]** programa federal · **[L-est]** lei/decreto estadual (rótulo extra, usado só para o Paraná) · **[L-mun]** lei municipal · **[A]** acadêmico · **[P]** prática · **[X]** inferência.
 > Cada item diz se a fonte é **primária** (texto da lei/norma lido) ou **secundária** (resumo de terceiros).

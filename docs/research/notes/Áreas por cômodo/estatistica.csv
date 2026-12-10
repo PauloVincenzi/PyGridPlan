@@ -1,0 +1,134 @@
+recorte,room_type,n,plantas,fontes,min,max,media,dp,p10,p10_ic_inf,p10_ic_sup,mediana,mediana_ic_inf,mediana_ic_sup,p90
+apartamento · mercado · praia (Aquiraz-CE),banheiro,193,86,1,1.50,7.32,3.26,0.92,2.15,1.98,2.36,3.09,3.00,3.33,4.42
+apartamento · mercado · praia (Aquiraz-CE),circulacao,78,78,1,0.83,13.98,3.61,2.41,1.10,1.04,1.26,3.52,2.85,3.73,6.06
+apartamento · mercado · praia (Aquiraz-CE),despensa,5,5,1,0.35,3.57,1.08,1.39,,,,0.49,,,
+apartamento · mercado · praia (Aquiraz-CE),lavabo,4,4,1,1.44,1.82,1.62,0.16,,,,1.62,,,
+apartamento · mercado · praia (Aquiraz-CE),quarto,86,86,1,7.83,19.17,11.95,2.12,9.83,9.40,10.20,11.58,11.09,12.04,14.68
+apartamento · mercado · praia (Aquiraz-CE),quarto_solteiro,109,81,1,6.05,18.68,9.75,1.96,7.71,7.14,8.12,9.57,9.14,9.98,11.72
+apartamento · mercado · praia (Aquiraz-CE),sala,86,86,1,7.78,36.37,20.22,5.74,13.61,12.50,14.74,19.84,18.02,21.18,28.26
+apartamento · mercado · praia (Aquiraz-CE),varanda,86,86,1,2.56,25.87,12.58,5.78,5.67,3.60,7.67,11.87,10.26,14.51,21.46
+apartamento · mercado · urbano,banheiro,5,4,2,2.40,3.07,2.70,0.27,,,,2.60,,,
+apartamento · mercado · urbano,circulacao,1,1,1,3.39,3.39,3.39,,,,,3.39,,,
+apartamento · mercado · urbano,cozinha,17,17,3,3.67,14.32,6.27,2.62,4.26,3.67,5.00,5.69,4.69,6.00,8.92
+apartamento · mercado · urbano,lavanderia,4,4,2,1.85,2.39,2.10,0.26,,,,2.07,,,
+apartamento · mercado · urbano,quarto,4,4,2,7.20,9.11,8.41,0.84,,,,8.66,,,
+apartamento · mercado · urbano,quarto_solteiro,6,4,2,7.20,8.24,7.80,0.38,,,,7.77,,,
+apartamento · mercado · urbano,sala,4,4,2,10.86,21.48,14.59,4.76,,,,13.02,,,
+apartamento · mercado · urbano,varanda,1,1,1,3.64,3.64,3.64,,,,,3.64,,,
+baixo · antes de 2009,banheiro,9,9,1,1.80,2.52,2.31,0.24,,,,2.39,,,
+baixo · antes de 2009,circulacao,8,8,1,0.90,2.26,1.61,0.52,,,,1.44,,,
+baixo · antes de 2009,cozinha,9,9,1,2.22,5.06,3.80,0.92,,,,3.96,,,
+baixo · antes de 2009,lavanderia,5,5,1,1.20,2.17,1.72,0.45,,,,1.80,,,
+baixo · antes de 2009,quarto,9,9,1,5.60,9.12,7.74,1.08,,,,7.67,,,
+baixo · antes de 2009,quarto_solteiro,10,9,1,5.60,8.43,7.15,0.92,5.60,,,7.35,,,7.93
+baixo · antes de 2009,sala,9,9,1,7.87,9.90,9.19,0.64,,,,9.24,,,
+baixo · apartamento · antes de 2009,banheiro,5,5,1,2.20,2.52,2.41,0.13,,,,2.44,,,
+baixo · apartamento · antes de 2009,circulacao,5,5,1,0.90,1.52,1.25,0.24,,,,1.35,,,
+baixo · apartamento · antes de 2009,cozinha,5,5,1,3.12,5.06,4.25,0.81,,,,4.10,,,
+baixo · apartamento · antes de 2009,lavanderia,5,5,1,1.20,2.17,1.72,0.45,,,,1.80,,,
+baixo · apartamento · antes de 2009,quarto,5,5,1,7.20,9.12,8.35,0.79,,,,8.43,,,
+baixo · apartamento · antes de 2009,quarto_solteiro,5,5,1,7.00,8.43,7.60,0.57,,,,7.50,,,
+baixo · apartamento · antes de 2009,sala,5,5,1,8.80,9.75,9.25,0.34,,,,9.24,,,
+baixo · apartamento · desde 2009,banheiro,11,11,4,2.04,3.86,2.93,0.62,2.26,2.04,2.89,2.89,2.40,3.66,3.77
+baixo · apartamento · desde 2009,circulacao,10,9,2,0.94,4.98,2.29,1.16,1.41,,,1.85,,,3.31
+baixo · apartamento · desde 2009,cozinha,12,12,5,3.90,6.50,4.96,0.86,3.95,3.90,4.54,4.94,4.16,5.66,5.85
+baixo · apartamento · desde 2009,hall,1,1,1,1.20,1.20,1.20,,,,,1.20,,,
+baixo · apartamento · desde 2009,lavanderia,12,12,5,1.38,3.06,2.05,0.57,1.50,1.38,1.85,1.98,1.57,2.28,3.01
+baixo · apartamento · desde 2009,quarto,11,11,4,7.32,9.86,8.49,0.82,7.80,7.32,8.04,8.26,7.95,9.17,9.60
+baixo · apartamento · desde 2009,quarto_solteiro,12,11,4,6.60,9.35,8.10,0.67,7.60,6.60,8.00,8.12,7.70,8.32,8.76
+baixo · apartamento · desde 2009,sala,11,11,4,10.00,15.22,12.31,2.03,10.52,10.00,11.00,11.00,10.89,15.12,15.12
+baixo · apartamento · sem ano,quarto,2,2,1,8.06,8.18,8.12,0.08,,,,8.12,,,
+baixo · apartamento · sem ano,quarto_solteiro,2,2,1,7.74,8.18,7.96,0.31,,,,7.96,,,
+baixo · apartamento · sem ano,sala,2,2,1,11.79,12.93,12.36,0.81,,,,12.36,,,
+baixo · casa · antes de 2009,banheiro,4,4,1,1.80,2.48,2.18,0.30,,,,2.21,,,
+baixo · casa · antes de 2009,circulacao,3,3,1,2.06,2.26,2.19,0.12,,,,2.26,,,
+baixo · casa · antes de 2009,cozinha,4,4,1,2.22,4.13,3.24,0.78,,,,3.30,,,
+baixo · casa · antes de 2009,quarto,4,4,1,5.60,7.67,6.98,0.97,,,,7.33,,,
+baixo · casa · antes de 2009,quarto_solteiro,5,4,1,5.60,7.67,6.71,1.04,,,,7.05,,,
+baixo · casa · antes de 2009,sala,4,4,1,7.87,9.90,9.12,0.97,,,,9.36,,,
+baixo · casa · desde 2009,banheiro,6,6,5,2.30,4.52,3.33,0.91,,,,3.33,,,
+baixo · casa · desde 2009,circulacao,4,4,3,1.09,2.40,1.62,0.57,,,,1.50,,,
+baixo · casa · desde 2009,cozinha,6,6,5,4.27,8.60,5.60,1.55,,,,5.24,,,
+baixo · casa · desde 2009,lavanderia,2,2,2,2.13,3.78,2.96,1.17,,,,2.96,,,
+baixo · casa · desde 2009,quarto,6,6,5,7.20,10.24,8.79,1.24,,,,9.02,,,
+baixo · casa · desde 2009,quarto_solteiro,6,6,5,7.20,9.60,8.27,0.86,,,,8.36,,,
+baixo · casa · desde 2009,sala,6,6,5,9.10,13.34,10.59,1.60,,,,10.23,,,
+baixo · casa · desde 2009,varanda,1,1,1,4.90,4.90,4.90,,,,,4.90,,,
+baixo · desde 2009,banheiro,17,17,7,2.04,4.52,3.07,0.73,2.28,2.04,2.67,2.91,2.40,3.66,3.98
+baixo · desde 2009,circulacao,14,13,5,0.94,4.98,2.10,1.05,1.17,0.94,1.77,1.81,1.46,2.40,3.13
+baixo · desde 2009,cozinha,18,18,8,3.90,8.60,5.17,1.13,3.95,3.90,4.46,5.04,4.44,5.51,6.04
+baixo · desde 2009,hall,1,1,1,1.20,1.20,1.20,,,,,1.20,,,
+baixo · desde 2009,lavanderia,14,14,7,1.38,3.78,2.18,0.70,1.51,1.38,1.88,2.02,1.69,2.33,3.06
+baixo · desde 2009,quarto,17,17,7,7.20,10.24,8.60,0.96,7.41,7.20,7.98,8.28,7.95,9.28,9.82
+baixo · desde 2009,quarto_solteiro,18,17,7,6.60,9.60,8.16,0.72,7.39,6.60,8.00,8.23,7.70,8.40,8.97
+baixo · desde 2009,sala,17,17,7,9.10,15.22,11.70,2.02,9.51,9.10,10.74,11.00,10.52,13.34,15.12
+baixo · desde 2009,varanda,1,1,1,4.90,4.90,4.90,,,,,4.90,,,
+baixo · sem ano,quarto,2,2,1,8.06,8.18,8.12,0.08,,,,8.12,,,
+baixo · sem ano,quarto_solteiro,2,2,1,7.74,8.18,7.96,0.31,,,,7.96,,,
+baixo · sem ano,sala,2,2,1,11.79,12.93,12.36,0.81,,,,12.36,,,
+baixo · todos,banheiro,26,26,8,1.80,4.52,2.81,0.71,2.15,1.92,2.34,2.51,2.37,2.96,3.81
+baixo · todos,circulacao,22,21,6,0.90,4.98,1.92,0.91,1.10,0.90,1.35,1.78,1.40,2.06,3.05
+baixo · todos,cozinha,27,27,9,2.22,8.60,4.71,1.24,3.31,2.76,4.02,4.63,4.10,5.07,5.85
+baixo · todos,hall,1,1,1,1.20,1.20,1.20,,,,,1.20,,,
+baixo · todos,lavanderia,19,19,8,1.20,3.78,2.06,0.66,1.37,1.20,1.75,2.00,1.60,2.13,3.06
+baixo · todos,quarto,28,28,9,5.60,10.24,8.29,1.03,7.20,6.62,7.62,8.12,7.90,8.88,9.66
+baixo · todos,quarto_solteiro,30,28,9,5.60,9.60,7.81,0.89,6.96,5.60,7.49,7.94,7.59,8.21,8.66
+baixo · todos,sala,28,28,9,7.87,15.22,10.94,2.02,9.02,8.52,9.37,10.68,9.68,11.14,13.88
+baixo · todos,varanda,1,1,1,4.90,4.90,4.90,,,,,4.90,,,
+casa · catálogo · alto,area_gourmet,3,3,1,17.47,35.88,25.89,9.30,,,,24.32,,,
+casa · catálogo · alto,banheiro,11,4,1,2.45,5.19,4.23,0.78,3.75,,,4.12,,,5.17
+casa · catálogo · alto,circulacao,7,4,1,1.77,12.27,5.78,3.78,,,,4.64,,,
+casa · catálogo · alto,closet,1,1,1,5.19,5.19,5.19,,,,,5.19,,,
+casa · catálogo · alto,cozinha,4,4,1,8.02,19.35,13.41,4.99,,,,13.13,,,
+casa · catálogo · alto,escritorio,2,2,1,6.93,8.54,7.73,1.14,,,,7.73,,,
+casa · catálogo · alto,garagem,4,4,1,20.20,45.28,33.24,10.45,,,,33.75,,,
+casa · catálogo · alto,hall,2,2,1,4.23,4.50,4.37,0.19,,,,4.37,,,
+casa · catálogo · alto,lavabo,4,3,1,1.69,2.76,2.37,0.51,,,,2.51,,,
+casa · catálogo · alto,lavanderia,4,4,1,3.81,8.36,6.56,2.00,,,,7.04,,,
+casa · catálogo · alto,quarto,4,4,1,12.63,23.20,17.23,4.42,,,,16.55,,,
+casa · catálogo · alto,quarto_solteiro,8,4,1,9.56,15.09,12.71,1.59,,,,12.73,,,
+casa · catálogo · alto,sala,4,4,1,16.45,21.40,17.93,2.33,,,,16.93,,,
+casa · catálogo · alto,sala_jantar,3,3,1,11.24,23.01,16.45,6.00,,,,15.11,,,
+casa · catálogo · alto,varanda,1,1,1,17.29,17.29,17.29,,,,,17.29,,,
+casa · catálogo · normal,banheiro,25,13,1,2.40,5.85,3.94,0.80,3.27,2.40,3.40,3.88,3.66,4.27,4.79
+casa · catálogo · normal,circulacao,14,13,1,2.90,11.64,4.98,2.64,3.02,2.90,3.55,4.06,3.35,5.85,8.68
+casa · catálogo · normal,closet,1,1,1,3.87,3.87,3.87,,,,,3.87,,,
+casa · catálogo · normal,cozinha,9,9,1,5.15,21.84,12.62,5.07,,,,11.31,,,
+casa · catálogo · normal,garagem,13,13,1,13.44,36.35,24.03,7.91,14.42,13.44,20.21,23.75,17.13,31.29,33.38
+casa · catálogo · normal,hall,5,5,1,1.08,6.24,3.24,2.11,,,,3.65,,,
+casa · catálogo · normal,lavabo,2,2,1,1.80,1.91,1.85,0.08,,,,1.85,,,
+casa · catálogo · normal,lavanderia,3,3,1,4.20,4.98,4.50,0.42,,,,4.32,,,
+casa · catálogo · normal,quarto,13,13,1,8.05,18.03,12.08,2.55,10.12,8.05,10.98,11.48,10.38,13.36,14.79
+casa · catálogo · normal,quarto_solteiro,26,13,1,8.04,12.73,9.67,1.43,8.16,8.08,8.54,9.35,8.54,9.97,11.40
+casa · catálogo · normal,sala,13,13,1,7.91,29.60,17.95,5.98,12.04,7.91,15.67,17.80,13.60,22.00,25.11
+casa · catálogo · normal,sala_jantar,4,4,1,12.96,16.68,14.96,1.62,,,,15.10,,,
+casa · catálogo · normal,varanda,2,2,1,7.71,9.42,8.56,1.21,,,,8.56,,,
+casa · catálogo · todos,area_gourmet,3,3,1,17.47,35.88,25.89,9.30,,,,24.32,,,
+casa · catálogo · todos,banheiro,36,17,1,2.40,5.85,4.03,0.80,3.28,2.40,3.49,4.05,3.79,4.27,5.12
+casa · catálogo · todos,circulacao,21,17,1,1.77,12.27,5.25,2.99,2.90,2.08,3.35,4.08,3.35,5.85,9.79
+casa · catálogo · todos,closet,2,2,1,3.87,5.19,4.53,0.93,,,,4.53,,,
+casa · catálogo · todos,cozinha,13,13,1,5.15,21.84,12.86,4.85,8.00,5.15,10.94,11.31,9.97,15.40,19.06
+casa · catálogo · todos,escritorio,2,2,1,6.93,8.54,7.73,1.14,,,,7.73,,,
+casa · catálogo · todos,garagem,17,17,1,13.44,45.28,26.20,9.15,14.83,13.44,20.20,26.47,20.09,33.05,36.27
+casa · catálogo · todos,hall,7,7,1,1.08,6.24,3.56,1.81,,,,3.87,,,
+casa · catálogo · todos,lavabo,6,5,1,1.69,2.76,2.20,0.48,,,,2.08,,,
+casa · catálogo · todos,lavanderia,7,7,1,3.81,8.36,5.68,1.81,,,,4.98,,,
+casa · catálogo · todos,quarto,17,17,1,8.05,23.20,13.29,3.69,10.21,8.05,11.25,12.63,10.91,15.12,17.53
+casa · catálogo · todos,quarto_solteiro,34,17,1,8.04,15.09,10.38,1.95,8.23,8.12,8.75,9.79,8.97,11.40,12.99
+casa · catálogo · todos,sala,17,17,1,7.91,29.60,17.94,5.27,12.23,7.91,16.15,17.39,15.24,21.40,23.74
+casa · catálogo · todos,sala_jantar,7,7,1,11.24,23.01,15.60,3.73,,,,15.11,,,
+casa · catálogo · todos,varanda,3,3,1,7.71,17.29,11.47,5.11,,,,9.42,,,
+casa · ibape-maia (ponto isolado),banheiro,1,1,1,2.09,2.09,2.09,,,,,2.09,,,
+casa · ibape-maia (ponto isolado),circulacao,1,1,1,0.99,0.99,0.99,,,,,0.99,,,
+casa · ibape-maia (ponto isolado),cozinha,1,1,1,5.31,5.31,5.31,,,,,5.31,,,
+casa · ibape-maia (ponto isolado),quarto,1,1,1,7.40,7.40,7.40,,,,,7.40,,,
+casa · ibape-maia (ponto isolado),quarto_solteiro,1,1,1,6.93,6.93,6.93,,,,,6.93,,,
+casa · ibape-maia (ponto isolado),sala,1,1,1,9.88,9.88,9.88,,,,,9.88,,,
+casa · ifsertao-lopes-2025 (ponto isolado),banheiro,3,1,1,3.21,3.61,3.48,0.23,,,,3.61,,,
+casa · ifsertao-lopes-2025 (ponto isolado),circulacao,1,1,1,4.17,4.17,4.17,,,,,4.17,,,
+casa · ifsertao-lopes-2025 (ponto isolado),cozinha,1,1,1,8.97,8.97,8.97,,,,,8.97,,,
+casa · ifsertao-lopes-2025 (ponto isolado),lavanderia,1,1,1,5.55,5.55,5.55,,,,,5.55,,,
+casa · ifsertao-lopes-2025 (ponto isolado),quarto,1,1,1,11.91,11.91,11.91,,,,,11.91,,,
+casa · ifsertao-lopes-2025 (ponto isolado),quarto_solteiro,2,1,1,10.18,10.44,10.31,0.18,,,,10.31,,,
+casa · ifsertao-lopes-2025 (ponto isolado),sala,1,1,1,17.43,17.43,17.43,,,,,17.43,,,
+casa · ifsertao-lopes-2025 (ponto isolado),varanda,1,1,1,28.48,28.48,28.48,,,,,28.48,,,

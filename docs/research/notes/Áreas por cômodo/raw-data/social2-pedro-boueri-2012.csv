@@ -1,0 +1,14 @@
+source_id,unit_id,housing,standard,city,year,room_label_original,room_type,area_m2,locator,reading
+pedro-boueri-2012,cef-projeto-tipo-casa-faixa-ate-3sm,casa,baixo,São Paulo (projeto-tipo CEF),2009,Quarto casal,quarto,7.2,"CIHEL 2010 Fig. 5 p. 19 = Pós v.19 n.32 Fig. 1 p. 126; glifo sobreposto 7,8/7,2; valor = área útil 33,6 menos os demais 26,4",derivado
+pedro-boueri-2012,cef-projeto-tipo-casa-faixa-ate-3sm,casa,baixo,São Paulo (projeto-tipo CEF),2009,Quarto duplo,quarto_solteiro,7.2,CIHEL 2010 Fig. 5 p. 19 = Pós v.19 n.32 Fig. 1 p. 126,prim
+pedro-boueri-2012,cef-projeto-tipo-casa-faixa-ate-3sm,casa,baixo,São Paulo (projeto-tipo CEF),2009,Sala,sala,9.1,CIHEL 2010 Fig. 5 p. 19 = Pós v.19 n.32 Fig. 1 p. 126,prim
+pedro-boueri-2012,cef-projeto-tipo-casa-faixa-ate-3sm,casa,baixo,São Paulo (projeto-tipo CEF),2009,Cozinha,cozinha,5.4,CIHEL 2010 Fig. 5 p. 19 = Pós v.19 n.32 Fig. 1 p. 126,prim
+pedro-boueri-2012,cef-projeto-tipo-casa-faixa-ate-3sm,casa,baixo,São Paulo (projeto-tipo CEF),2009,I.S.,banheiro,2.3,CIHEL 2010 Fig. 5 p. 19 = Pós v.19 n.32 Fig. 1 p. 126,prim
+pedro-boueri-2012,cef-projeto-tipo-casa-faixa-ate-3sm,casa,baixo,São Paulo (projeto-tipo CEF),2009,Circulação,circulacao,2.4,CIHEL 2010 Fig. 5 p. 19 = Pós v.19 n.32 Fig. 1 p. 126,prim
+pedro-boueri-2012,cef-projeto-tipo-apto-faixa-ate-3sm,apartamento,baixo,São Paulo (projeto-tipo CEF),2009,Quarto casal,quarto,7.8,"CIHEL 2010 Fig. 4 p. 18 (soma das peças = área útil 36,2)",prim
+pedro-boueri-2012,cef-projeto-tipo-apto-faixa-ate-3sm,apartamento,baixo,São Paulo (projeto-tipo CEF),2009,Quarto duplo,quarto_solteiro,6.6,CIHEL 2010 Fig. 4 p. 18,prim
+pedro-boueri-2012,cef-projeto-tipo-apto-faixa-ate-3sm,apartamento,baixo,São Paulo (projeto-tipo CEF),2009,Sala,sala,12.2,CIHEL 2010 Fig. 4 p. 18,prim
+pedro-boueri-2012,cef-projeto-tipo-apto-faixa-ate-3sm,apartamento,baixo,São Paulo (projeto-tipo CEF),2009,Cozinha,cozinha,3.9,CIHEL 2010 Fig. 4 p. 18,prim
+pedro-boueri-2012,cef-projeto-tipo-apto-faixa-ate-3sm,apartamento,baixo,São Paulo (projeto-tipo CEF),2009,Marquise,lavanderia,2.0,"CIHEL 2010 Fig. 4 p. 18; marquise (termo PT-PT) = área de tratamento de roupa, com tanque e máquina no leiaute",prim
+pedro-boueri-2012,cef-projeto-tipo-apto-faixa-ate-3sm,apartamento,baixo,São Paulo (projeto-tipo CEF),2009,I.S.,banheiro,2.5,CIHEL 2010 Fig. 4 p. 18,prim
+pedro-boueri-2012,cef-projeto-tipo-apto-faixa-ate-3sm,apartamento,baixo,São Paulo (projeto-tipo CEF),2009,Hall,hall,1.2,CIHEL 2010 Fig. 4 p. 18,prim

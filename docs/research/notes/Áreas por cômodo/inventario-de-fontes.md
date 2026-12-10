@@ -2,6 +2,8 @@
 
 Criado em: 2026-11-29 · Atualizado em: 2026-12-06 · Sessão: preparação da S12 (orquestradora) · Status: **inventário**, primeiro passo do processo de `data/README.md`. Nenhum valor foi lido nem promovido. Na S12, o responsável decidiu que a área de um cômodo é preferência de quem usa o programa, e o agente propôs esta trilha como D5 (DECISOES.md); o método abaixo espera aprovação.
 
+> **Atualização (2026-12-06, S13).** O método proposto no fim desta nota foi aprovado (DEC-0187), com duas mudanças registradas no relatório: o padrão baixo foi dividido em era MCMV e antes de 2009, e o intervalo de confiança, por bootstrap por planta, é calculado para o P10 e a mediana (a média e o desvio padrão entram sem intervalo). A pesquisa está no [relatório da D5](<../../Áreas por cômodo.md>).
+
 ## Por que esta trilha
 
 Na conferência da calibração 2, o responsável disse que o tamanho de um cômodo (a sala de 7,7 m² do lote pequeno) é preferência de quem usa o programa. O papel das trilhas D é coletar dados para essa escolha: **mínimo, média e faixa de área por cômodo**, por renda (padrão) e por função, com **intervalo de confiança** e atenção especial ao **mínimo**.

@@ -1,0 +1,741 @@
+source_id,unit_id,housing,standard,city,year,room_label_original,room_type,area_m2,locator,reading
+oliveira-2014-ufc,tipo01-proj01,apartamento,indefinido,Aquiraz-CE,1998,Área Útil de Sacadas e Varandas,varanda,9.98,Apêndice B Tabela B.1 (p. PDF 79; tipo de apto 1),prim
+oliveira-2014-ufc,tipo01-proj01,apartamento,indefinido,Aquiraz-CE,1998,Área Útil de Cozinha/Lavanderia,outro,4.56,Apêndice B Tabela B.1 (p. PDF 79; tipo de apto 1),prim
+oliveira-2014-ufc,tipo01-proj01,apartamento,indefinido,Aquiraz-CE,1998,Área Útil do Banheiro de Casal,banheiro,5.19,Apêndice B Tabela B.1 (p. PDF 79; tipo de apto 1),prim
+oliveira-2014-ufc,tipo01-proj01,apartamento,indefinido,Aquiraz-CE,1998,Área Útil do Banheiro 02,banheiro,3.40,Apêndice B Tabela B.1 (p. PDF 79; tipo de apto 1),prim
+oliveira-2014-ufc,tipo01-proj01,apartamento,indefinido,Aquiraz-CE,1998,Área Útil do Banheiro 03,banheiro,3.40,Apêndice B Tabela B.1 (p. PDF 79; tipo de apto 1),prim
+oliveira-2014-ufc,tipo01-proj01,apartamento,indefinido,Aquiraz-CE,1998,Área Útil do Quarto de Casal,quarto,18.68,Apêndice B Tabela B.1 (p. PDF 79; tipo de apto 1),prim
+oliveira-2014-ufc,tipo01-proj01,apartamento,indefinido,Aquiraz-CE,1998,Área Útil do Quarto 02,quarto_solteiro,18.68,Apêndice B Tabela B.1 (p. PDF 79; tipo de apto 1),prim
+oliveira-2014-ufc,tipo01-proj01,apartamento,indefinido,Aquiraz-CE,1998,Área Útil da Sala,sala,23.92,Apêndice B Tabela B.1 (p. PDF 79; tipo de apto 1),prim
+oliveira-2014-ufc,tipo02-proj01,apartamento,indefinido,Aquiraz-CE,1998,Área Útil de Sacadas e Varandas,varanda,15.48,Apêndice B Tabela B.1 (p. PDF 79; tipo de apto 2),prim
+oliveira-2014-ufc,tipo02-proj01,apartamento,indefinido,Aquiraz-CE,1998,Área Útil de Circulação Interna dos Apartamentos,circulacao,1.10,Apêndice B Tabela B.1 (p. PDF 79; tipo de apto 2),prim
+oliveira-2014-ufc,tipo02-proj01,apartamento,indefinido,Aquiraz-CE,1998,Área Útil de Cozinha/Lavanderia,outro,12.04,Apêndice B Tabela B.1 (p. PDF 79; tipo de apto 2),prim
+oliveira-2014-ufc,tipo02-proj01,apartamento,indefinido,Aquiraz-CE,1998,Área Útil do Banheiro de Casal,banheiro,4.42,Apêndice B Tabela B.1 (p. PDF 79; tipo de apto 2),prim
+oliveira-2014-ufc,tipo02-proj01,apartamento,indefinido,Aquiraz-CE,1998,Área Útil do Banheiro 02,banheiro,4.42,Apêndice B Tabela B.1 (p. PDF 79; tipo de apto 2),prim
+oliveira-2014-ufc,tipo02-proj01,apartamento,indefinido,Aquiraz-CE,1998,Área Útil do Banheiro Serviços,banheiro,1.93,Apêndice B Tabela B.1 (p. PDF 79; tipo de apto 2),prim
+oliveira-2014-ufc,tipo02-proj01,apartamento,indefinido,Aquiraz-CE,1998,Área Útil do Quarto de Casal,quarto,11.13,Apêndice B Tabela B.1 (p. PDF 79; tipo de apto 2),prim
+oliveira-2014-ufc,tipo02-proj01,apartamento,indefinido,Aquiraz-CE,1998,Área Útil do Quarto 02,quarto_solteiro,11.56,Apêndice B Tabela B.1 (p. PDF 79; tipo de apto 2),prim
+oliveira-2014-ufc,tipo02-proj01,apartamento,indefinido,Aquiraz-CE,1998,Área Útil da Sala,sala,27.58,Apêndice B Tabela B.1 (p. PDF 79; tipo de apto 2),prim
+oliveira-2014-ufc,tipo03-proj01,apartamento,indefinido,Aquiraz-CE,1998,Área Útil de Sacadas e Varandas,varanda,15.58,Apêndice B Tabela B.1 (p. PDF 79; tipo de apto 3),prim
+oliveira-2014-ufc,tipo03-proj01,apartamento,indefinido,Aquiraz-CE,1998,Área Útil de Circulação Interna dos Apartamentos,circulacao,1.10,Apêndice B Tabela B.1 (p. PDF 79; tipo de apto 3),prim
+oliveira-2014-ufc,tipo03-proj01,apartamento,indefinido,Aquiraz-CE,1998,Área Útil de Cozinha/Lavanderia,outro,12.40,Apêndice B Tabela B.1 (p. PDF 79; tipo de apto 3),prim
+oliveira-2014-ufc,tipo03-proj01,apartamento,indefinido,Aquiraz-CE,1998,Área Útil do Banheiro de Casal,banheiro,4.42,Apêndice B Tabela B.1 (p. PDF 79; tipo de apto 3),prim
+oliveira-2014-ufc,tipo03-proj01,apartamento,indefinido,Aquiraz-CE,1998,Área Útil do Banheiro 02,banheiro,4.42,Apêndice B Tabela B.1 (p. PDF 79; tipo de apto 3),prim
+oliveira-2014-ufc,tipo03-proj01,apartamento,indefinido,Aquiraz-CE,1998,Área Útil do Banheiro Serviços,banheiro,1.93,Apêndice B Tabela B.1 (p. PDF 79; tipo de apto 3),prim
+oliveira-2014-ufc,tipo03-proj01,apartamento,indefinido,Aquiraz-CE,1998,Área Útil do Quarto de Casal,quarto,11.13,Apêndice B Tabela B.1 (p. PDF 79; tipo de apto 3),prim
+oliveira-2014-ufc,tipo03-proj01,apartamento,indefinido,Aquiraz-CE,1998,Área Útil do Quarto 02,quarto_solteiro,11.56,Apêndice B Tabela B.1 (p. PDF 79; tipo de apto 3),prim
+oliveira-2014-ufc,tipo03-proj01,apartamento,indefinido,Aquiraz-CE,1998,Área Útil da Sala,sala,27.58,Apêndice B Tabela B.1 (p. PDF 79; tipo de apto 3),prim
+oliveira-2014-ufc,tipo04-proj02,apartamento,indefinido,Aquiraz-CE,2004,Área Útil de Sacadas e Varandas,varanda,12.60,Apêndice B Tabela B.1 (p. PDF 79; tipo de apto 4),prim
+oliveira-2014-ufc,tipo04-proj02,apartamento,indefinido,Aquiraz-CE,2004,Área Útil de Circulação Interna dos Apartamentos,circulacao,4.42,Apêndice B Tabela B.1 (p. PDF 79; tipo de apto 4),prim
+oliveira-2014-ufc,tipo04-proj02,apartamento,indefinido,Aquiraz-CE,2004,Área Útil de Cozinha/Lavanderia,outro,8.35,Apêndice B Tabela B.1 (p. PDF 79; tipo de apto 4),prim
+oliveira-2014-ufc,tipo04-proj02,apartamento,indefinido,Aquiraz-CE,2004,Área Útil do Banheiro de Casal,banheiro,3.22,Apêndice B Tabela B.1 (p. PDF 79; tipo de apto 4),prim
+oliveira-2014-ufc,tipo04-proj02,apartamento,indefinido,Aquiraz-CE,2004,Área Útil do Banheiro 02,banheiro,2.30,Apêndice B Tabela B.1 (p. PDF 79; tipo de apto 4),prim
+oliveira-2014-ufc,tipo04-proj02,apartamento,indefinido,Aquiraz-CE,2004,Área Útil do Banheiro Serviços,banheiro,1.98,Apêndice B Tabela B.1 (p. PDF 79; tipo de apto 4),prim
+oliveira-2014-ufc,tipo04-proj02,apartamento,indefinido,Aquiraz-CE,2004,Área Útil do Quarto de Casal,quarto,12.90,Apêndice B Tabela B.1 (p. PDF 79; tipo de apto 4),prim
+oliveira-2014-ufc,tipo04-proj02,apartamento,indefinido,Aquiraz-CE,2004,Área Útil do Quarto 02,quarto_solteiro,8.26,Apêndice B Tabela B.1 (p. PDF 79; tipo de apto 4),prim
+oliveira-2014-ufc,tipo04-proj02,apartamento,indefinido,Aquiraz-CE,2004,Área Útil do Quarto 03,quarto_solteiro,8.12,Apêndice B Tabela B.1 (p. PDF 79; tipo de apto 4),prim
+oliveira-2014-ufc,tipo04-proj02,apartamento,indefinido,Aquiraz-CE,2004,Área Útil da Sala,sala,22.60,Apêndice B Tabela B.1 (p. PDF 79; tipo de apto 4),prim
+oliveira-2014-ufc,tipo05-proj03,apartamento,indefinido,Aquiraz-CE,2005,Área Útil de Sacadas e Varandas,varanda,12.07,Apêndice B Tabela B.1 (p. PDF 79; tipo de apto 5),prim
+oliveira-2014-ufc,tipo05-proj03,apartamento,indefinido,Aquiraz-CE,2005,Área Útil de Circulação Interna dos Apartamentos,circulacao,1.35,Apêndice B Tabela B.1 (p. PDF 79; tipo de apto 5),prim
+oliveira-2014-ufc,tipo05-proj03,apartamento,indefinido,Aquiraz-CE,2005,Área Útil de Cozinha/Lavanderia,outro,10.20,Apêndice B Tabela B.1 (p. PDF 79; tipo de apto 5),prim
+oliveira-2014-ufc,tipo05-proj03,apartamento,indefinido,Aquiraz-CE,2005,Área Útil do Banheiro de Casal,banheiro,3.08,Apêndice B Tabela B.1 (p. PDF 79; tipo de apto 5),prim
+oliveira-2014-ufc,tipo05-proj03,apartamento,indefinido,Aquiraz-CE,2005,Área Útil do Banheiro 02,banheiro,3.30,Apêndice B Tabela B.1 (p. PDF 79; tipo de apto 5),prim
+oliveira-2014-ufc,tipo05-proj03,apartamento,indefinido,Aquiraz-CE,2005,Área Útil do Banheiro Serviços,banheiro,1.50,Apêndice B Tabela B.1 (p. PDF 79; tipo de apto 5),prim
+oliveira-2014-ufc,tipo05-proj03,apartamento,indefinido,Aquiraz-CE,2005,Área Útil do Quarto de Casal,quarto,12.23,Apêndice B Tabela B.1 (p. PDF 79; tipo de apto 5),prim
+oliveira-2014-ufc,tipo05-proj03,apartamento,indefinido,Aquiraz-CE,2005,Área Útil do Quarto 02,quarto_solteiro,10.50,Apêndice B Tabela B.1 (p. PDF 79; tipo de apto 5),prim
+oliveira-2014-ufc,tipo05-proj03,apartamento,indefinido,Aquiraz-CE,2005,Área Útil do Quarto 03,quarto_solteiro,9.94,Apêndice B Tabela B.1 (p. PDF 79; tipo de apto 5),prim
+oliveira-2014-ufc,tipo05-proj03,apartamento,indefinido,Aquiraz-CE,2005,Área Útil da Sala,sala,24.67,Apêndice B Tabela B.1 (p. PDF 79; tipo de apto 5),prim
+oliveira-2014-ufc,tipo06-proj04,apartamento,indefinido,Aquiraz-CE,2005,Área Útil de Sacadas e Varandas,varanda,8.96,Apêndice B Tabela B.1 (p. PDF 79; tipo de apto 6),prim
+oliveira-2014-ufc,tipo06-proj04,apartamento,indefinido,Aquiraz-CE,2005,Área Útil de Circulação Interna dos Apartamentos,circulacao,1.08,Apêndice B Tabela B.1 (p. PDF 79; tipo de apto 6),prim
+oliveira-2014-ufc,tipo06-proj04,apartamento,indefinido,Aquiraz-CE,2005,Área Útil de Cozinha/Lavanderia,outro,9.70,Apêndice B Tabela B.1 (p. PDF 79; tipo de apto 6),prim
+oliveira-2014-ufc,tipo06-proj04,apartamento,indefinido,Aquiraz-CE,2005,Área Útil do Banheiro de Casal,banheiro,4.33,Apêndice B Tabela B.1 (p. PDF 79; tipo de apto 6),prim
+oliveira-2014-ufc,tipo06-proj04,apartamento,indefinido,Aquiraz-CE,2005,Área Útil do Banheiro 02,banheiro,4.50,Apêndice B Tabela B.1 (p. PDF 79; tipo de apto 6),prim
+oliveira-2014-ufc,tipo06-proj04,apartamento,indefinido,Aquiraz-CE,2005,Área Útil do Quarto de Casal,quarto,15.69,Apêndice B Tabela B.1 (p. PDF 79; tipo de apto 6),prim
+oliveira-2014-ufc,tipo06-proj04,apartamento,indefinido,Aquiraz-CE,2005,Área Útil do Quarto 02,quarto_solteiro,10.89,Apêndice B Tabela B.1 (p. PDF 79; tipo de apto 6),prim
+oliveira-2014-ufc,tipo06-proj04,apartamento,indefinido,Aquiraz-CE,2005,Área Útil da Sala,sala,14.69,Apêndice B Tabela B.1 (p. PDF 79; tipo de apto 6),prim
+oliveira-2014-ufc,tipo07-proj05,apartamento,indefinido,Aquiraz-CE,2006,Área Útil de Sacadas e Varandas,varanda,19.00,Apêndice B Tabela B.1 (p. PDF 80; tipo de apto 7),prim
+oliveira-2014-ufc,tipo07-proj05,apartamento,indefinido,Aquiraz-CE,2006,Área Útil de Circulação Interna dos Apartamentos,circulacao,6.00,Apêndice B Tabela B.1 (p. PDF 80; tipo de apto 7),prim
+oliveira-2014-ufc,tipo07-proj05,apartamento,indefinido,Aquiraz-CE,2006,Área Útil de Cozinha/Lavanderia,outro,10.78,Apêndice B Tabela B.1 (p. PDF 80; tipo de apto 7),prim
+oliveira-2014-ufc,tipo07-proj05,apartamento,indefinido,Aquiraz-CE,2006,Área Útil da Despensa,despensa,3.57,Apêndice B Tabela B.1 (p. PDF 80; tipo de apto 7),prim
+oliveira-2014-ufc,tipo07-proj05,apartamento,indefinido,Aquiraz-CE,2006,Área Útil do Banheiro de Casal,banheiro,2.97,Apêndice B Tabela B.1 (p. PDF 80; tipo de apto 7),prim
+oliveira-2014-ufc,tipo07-proj05,apartamento,indefinido,Aquiraz-CE,2006,Área Útil do Banheiro 02,banheiro,3.57,Apêndice B Tabela B.1 (p. PDF 80; tipo de apto 7),prim
+oliveira-2014-ufc,tipo07-proj05,apartamento,indefinido,Aquiraz-CE,2006,Área Útil do Lavabo,lavabo,1.82,Apêndice B Tabela B.1 (p. PDF 80; tipo de apto 7),prim
+oliveira-2014-ufc,tipo07-proj05,apartamento,indefinido,Aquiraz-CE,2006,Área Útil do Quarto de Casal,quarto,12.15,Apêndice B Tabela B.1 (p. PDF 80; tipo de apto 7),prim
+oliveira-2014-ufc,tipo07-proj05,apartamento,indefinido,Aquiraz-CE,2006,Área Útil do Quarto 02,quarto_solteiro,9.74,Apêndice B Tabela B.1 (p. PDF 80; tipo de apto 7),prim
+oliveira-2014-ufc,tipo07-proj05,apartamento,indefinido,Aquiraz-CE,2006,Área Útil do Quarto 03,quarto_solteiro,8.48,Apêndice B Tabela B.1 (p. PDF 80; tipo de apto 7),prim
+oliveira-2014-ufc,tipo07-proj05,apartamento,indefinido,Aquiraz-CE,2006,Área Útil da Sala,sala,28.55,Apêndice B Tabela B.1 (p. PDF 80; tipo de apto 7),prim
+oliveira-2014-ufc,tipo08-proj06,apartamento,indefinido,Aquiraz-CE,2006,Área Útil de Sacadas e Varandas,varanda,7.25,Apêndice B Tabela B.1 (p. PDF 80; tipo de apto 8),prim
+oliveira-2014-ufc,tipo08-proj06,apartamento,indefinido,Aquiraz-CE,2006,Área Útil de Circulação Interna dos Apartamentos,circulacao,1.10,Apêndice B Tabela B.1 (p. PDF 80; tipo de apto 8),prim
+oliveira-2014-ufc,tipo08-proj06,apartamento,indefinido,Aquiraz-CE,2006,Área Útil de Cozinha/Lavanderia,outro,5.14,Apêndice B Tabela B.1 (p. PDF 80; tipo de apto 8),prim
+oliveira-2014-ufc,tipo08-proj06,apartamento,indefinido,Aquiraz-CE,2006,Área Útil do Banheiro de Casal,banheiro,3.04,Apêndice B Tabela B.1 (p. PDF 80; tipo de apto 8),prim
+oliveira-2014-ufc,tipo08-proj06,apartamento,indefinido,Aquiraz-CE,2006,Área Útil do Banheiro 02,banheiro,2.90,Apêndice B Tabela B.1 (p. PDF 80; tipo de apto 8),prim
+oliveira-2014-ufc,tipo08-proj06,apartamento,indefinido,Aquiraz-CE,2006,Área Útil do Quarto de Casal,quarto,12.27,Apêndice B Tabela B.1 (p. PDF 80; tipo de apto 8),prim
+oliveira-2014-ufc,tipo08-proj06,apartamento,indefinido,Aquiraz-CE,2006,Área Útil do Quarto 02,quarto_solteiro,9.42,Apêndice B Tabela B.1 (p. PDF 80; tipo de apto 8),prim
+oliveira-2014-ufc,tipo08-proj06,apartamento,indefinido,Aquiraz-CE,2006,Área Útil da Sala,sala,17.50,Apêndice B Tabela B.1 (p. PDF 80; tipo de apto 8),prim
+oliveira-2014-ufc,tipo09-proj07,apartamento,indefinido,Aquiraz-CE,2006,Área Útil de Sacadas e Varandas,varanda,16.46,Apêndice B Tabela B.1 (p. PDF 80; tipo de apto 9),prim
+oliveira-2014-ufc,tipo09-proj07,apartamento,indefinido,Aquiraz-CE,2006,Área Útil de Cozinha/Lavanderia,outro,8.44,Apêndice B Tabela B.1 (p. PDF 80; tipo de apto 9),prim
+oliveira-2014-ufc,tipo09-proj07,apartamento,indefinido,Aquiraz-CE,2006,Área Útil do Banheiro de Casal,banheiro,2.82,Apêndice B Tabela B.1 (p. PDF 80; tipo de apto 9),prim
+oliveira-2014-ufc,tipo09-proj07,apartamento,indefinido,Aquiraz-CE,2006,Área Útil do Banheiro 02,banheiro,3.11,Apêndice B Tabela B.1 (p. PDF 80; tipo de apto 9),prim
+oliveira-2014-ufc,tipo09-proj07,apartamento,indefinido,Aquiraz-CE,2006,Área Útil do Quarto de Casal,quarto,9.71,Apêndice B Tabela B.1 (p. PDF 80; tipo de apto 9),prim
+oliveira-2014-ufc,tipo09-proj07,apartamento,indefinido,Aquiraz-CE,2006,Área Útil do Quarto 02,quarto_solteiro,10.44,Apêndice B Tabela B.1 (p. PDF 80; tipo de apto 9),prim
+oliveira-2014-ufc,tipo09-proj07,apartamento,indefinido,Aquiraz-CE,2006,Área Útil da Sala,sala,16.62,Apêndice B Tabela B.1 (p. PDF 80; tipo de apto 9),prim
+oliveira-2014-ufc,tipo10-proj07,apartamento,indefinido,Aquiraz-CE,2006,Área Útil de Sacadas e Varandas,varanda,10.31,Apêndice B Tabela B.1 (p. PDF 80; tipo de apto 10),prim
+oliveira-2014-ufc,tipo10-proj07,apartamento,indefinido,Aquiraz-CE,2006,Área Útil de Circulação Interna dos Apartamentos,circulacao,5.90,Apêndice B Tabela B.1 (p. PDF 80; tipo de apto 10),prim
+oliveira-2014-ufc,tipo10-proj07,apartamento,indefinido,Aquiraz-CE,2006,Área Útil de Cozinha/Lavanderia,outro,8.14,Apêndice B Tabela B.1 (p. PDF 80; tipo de apto 10),prim
+oliveira-2014-ufc,tipo10-proj07,apartamento,indefinido,Aquiraz-CE,2006,Área Útil do Banheiro de Casal,banheiro,2.58,Apêndice B Tabela B.1 (p. PDF 80; tipo de apto 10),prim
+oliveira-2014-ufc,tipo10-proj07,apartamento,indefinido,Aquiraz-CE,2006,Área Útil do Banheiro 02,banheiro,2.58,Apêndice B Tabela B.1 (p. PDF 80; tipo de apto 10),prim
+oliveira-2014-ufc,tipo10-proj07,apartamento,indefinido,Aquiraz-CE,2006,Área Útil do Quarto de Casal,quarto,10.56,Apêndice B Tabela B.1 (p. PDF 80; tipo de apto 10),prim
+oliveira-2014-ufc,tipo10-proj07,apartamento,indefinido,Aquiraz-CE,2006,Área Útil do Quarto 02,quarto_solteiro,10.56,Apêndice B Tabela B.1 (p. PDF 80; tipo de apto 10),prim
+oliveira-2014-ufc,tipo10-proj07,apartamento,indefinido,Aquiraz-CE,2006,Área Útil da Sala,sala,14.89,Apêndice B Tabela B.1 (p. PDF 80; tipo de apto 10),prim
+oliveira-2014-ufc,tipo11-proj07,apartamento,indefinido,Aquiraz-CE,2006,Área Útil de Sacadas e Varandas,varanda,12.47,Apêndice B Tabela B.1 (p. PDF 80; tipo de apto 11),prim
+oliveira-2014-ufc,tipo11-proj07,apartamento,indefinido,Aquiraz-CE,2006,Área Útil de Cozinha/Lavanderia,outro,9.49,Apêndice B Tabela B.1 (p. PDF 80; tipo de apto 11),prim
+oliveira-2014-ufc,tipo11-proj07,apartamento,indefinido,Aquiraz-CE,2006,Área Útil do Banheiro de Casal,banheiro,3.23,Apêndice B Tabela B.1 (p. PDF 80; tipo de apto 11),prim
+oliveira-2014-ufc,tipo11-proj07,apartamento,indefinido,Aquiraz-CE,2006,Área Útil do Banheiro 02,banheiro,2.82,Apêndice B Tabela B.1 (p. PDF 80; tipo de apto 11),prim
+oliveira-2014-ufc,tipo11-proj07,apartamento,indefinido,Aquiraz-CE,2006,Área Útil do Quarto de Casal,quarto,11.44,Apêndice B Tabela B.1 (p. PDF 80; tipo de apto 11),prim
+oliveira-2014-ufc,tipo11-proj07,apartamento,indefinido,Aquiraz-CE,2006,Área Útil do Quarto 02,quarto_solteiro,9.69,Apêndice B Tabela B.1 (p. PDF 80; tipo de apto 11),prim
+oliveira-2014-ufc,tipo11-proj07,apartamento,indefinido,Aquiraz-CE,2006,Área Útil da Sala,sala,18.03,Apêndice B Tabela B.1 (p. PDF 80; tipo de apto 11),prim
+oliveira-2014-ufc,tipo12-proj08,apartamento,indefinido,Aquiraz-CE,2006,Área Útil de Sacadas e Varandas,varanda,8.83,Apêndice B Tabela B.1 (p. PDF 80; tipo de apto 12),prim
+oliveira-2014-ufc,tipo12-proj08,apartamento,indefinido,Aquiraz-CE,2006,Área Útil de Circulação Interna dos Apartamentos,circulacao,2.00,Apêndice B Tabela B.1 (p. PDF 80; tipo de apto 12),prim
+oliveira-2014-ufc,tipo12-proj08,apartamento,indefinido,Aquiraz-CE,2006,Área Útil de Cozinha/Lavanderia,outro,4.26,Apêndice B Tabela B.1 (p. PDF 80; tipo de apto 12),prim
+oliveira-2014-ufc,tipo12-proj08,apartamento,indefinido,Aquiraz-CE,2006,Área Útil do Banheiro de Casal,banheiro,5.03,Apêndice B Tabela B.1 (p. PDF 80; tipo de apto 12),prim
+oliveira-2014-ufc,tipo12-proj08,apartamento,indefinido,Aquiraz-CE,2006,Área Útil do Quarto de Casal,quarto,16.48,Apêndice B Tabela B.1 (p. PDF 80; tipo de apto 12),prim
+oliveira-2014-ufc,tipo12-proj08,apartamento,indefinido,Aquiraz-CE,2006,Área Útil da Sala,sala,20.94,Apêndice B Tabela B.1 (p. PDF 80; tipo de apto 12),prim
+oliveira-2014-ufc,tipo13-proj08,apartamento,indefinido,Aquiraz-CE,2006,Área Útil de Sacadas e Varandas,varanda,16.93,Apêndice B Tabela B.1 (p. PDF 81; tipo de apto 13),prim
+oliveira-2014-ufc,tipo13-proj08,apartamento,indefinido,Aquiraz-CE,2006,Área Útil de Circulação Interna dos Apartamentos,circulacao,6.46,Apêndice B Tabela B.1 (p. PDF 81; tipo de apto 13),prim
+oliveira-2014-ufc,tipo13-proj08,apartamento,indefinido,Aquiraz-CE,2006,Área Útil de Cozinha/Lavanderia,outro,4.06,Apêndice B Tabela B.1 (p. PDF 81; tipo de apto 13),prim
+oliveira-2014-ufc,tipo13-proj08,apartamento,indefinido,Aquiraz-CE,2006,Área Útil do Banheiro de Casal,banheiro,4.35,Apêndice B Tabela B.1 (p. PDF 81; tipo de apto 13),prim
+oliveira-2014-ufc,tipo13-proj08,apartamento,indefinido,Aquiraz-CE,2006,Área Útil do Banheiro 02,banheiro,3.78,Apêndice B Tabela B.1 (p. PDF 81; tipo de apto 13),prim
+oliveira-2014-ufc,tipo13-proj08,apartamento,indefinido,Aquiraz-CE,2006,Área Útil do Quarto de Casal,quarto,13.50,Apêndice B Tabela B.1 (p. PDF 81; tipo de apto 13),prim
+oliveira-2014-ufc,tipo13-proj08,apartamento,indefinido,Aquiraz-CE,2006,Área Útil do Quarto 02,quarto_solteiro,11.76,Apêndice B Tabela B.1 (p. PDF 81; tipo de apto 13),prim
+oliveira-2014-ufc,tipo13-proj08,apartamento,indefinido,Aquiraz-CE,2006,Área Útil do Quarto 03,quarto_solteiro,9.90,Apêndice B Tabela B.1 (p. PDF 81; tipo de apto 13),prim
+oliveira-2014-ufc,tipo13-proj08,apartamento,indefinido,Aquiraz-CE,2006,Área Útil da Sala,sala,20.00,Apêndice B Tabela B.1 (p. PDF 81; tipo de apto 13),prim
+oliveira-2014-ufc,tipo14-proj08,apartamento,indefinido,Aquiraz-CE,2006,Área Útil de Sacadas e Varandas,varanda,14.62,Apêndice B Tabela B.1 (p. PDF 81; tipo de apto 14),prim
+oliveira-2014-ufc,tipo14-proj08,apartamento,indefinido,Aquiraz-CE,2006,Área Útil de Circulação Interna dos Apartamentos,circulacao,1.92,Apêndice B Tabela B.1 (p. PDF 81; tipo de apto 14),prim
+oliveira-2014-ufc,tipo14-proj08,apartamento,indefinido,Aquiraz-CE,2006,Área Útil de Cozinha/Lavanderia,outro,3.00,Apêndice B Tabela B.1 (p. PDF 81; tipo de apto 14),prim
+oliveira-2014-ufc,tipo14-proj08,apartamento,indefinido,Aquiraz-CE,2006,Área Útil do Banheiro de Casal,banheiro,3.96,Apêndice B Tabela B.1 (p. PDF 81; tipo de apto 14),prim
+oliveira-2014-ufc,tipo14-proj08,apartamento,indefinido,Aquiraz-CE,2006,Área Útil do Banheiro 02,banheiro,4.80,Apêndice B Tabela B.1 (p. PDF 81; tipo de apto 14),prim
+oliveira-2014-ufc,tipo14-proj08,apartamento,indefinido,Aquiraz-CE,2006,Área Útil do Quarto de Casal,quarto,14.90,Apêndice B Tabela B.1 (p. PDF 81; tipo de apto 14),prim
+oliveira-2014-ufc,tipo14-proj08,apartamento,indefinido,Aquiraz-CE,2006,Área Útil do Quarto 02,quarto_solteiro,11.16,Apêndice B Tabela B.1 (p. PDF 81; tipo de apto 14),prim
+oliveira-2014-ufc,tipo14-proj08,apartamento,indefinido,Aquiraz-CE,2006,Área Útil da Sala,sala,22.91,Apêndice B Tabela B.1 (p. PDF 81; tipo de apto 14),prim
+oliveira-2014-ufc,tipo15-proj08,apartamento,indefinido,Aquiraz-CE,2006,Área Útil de Sacadas e Varandas,varanda,14.50,Apêndice B Tabela B.1 (p. PDF 81; tipo de apto 15),prim
+oliveira-2014-ufc,tipo15-proj08,apartamento,indefinido,Aquiraz-CE,2006,Área Útil de Circulação Interna dos Apartamentos,circulacao,1.92,Apêndice B Tabela B.1 (p. PDF 81; tipo de apto 15),prim
+oliveira-2014-ufc,tipo15-proj08,apartamento,indefinido,Aquiraz-CE,2006,Área Útil de Cozinha/Lavanderia,outro,3.08,Apêndice B Tabela B.1 (p. PDF 81; tipo de apto 15),prim
+oliveira-2014-ufc,tipo15-proj08,apartamento,indefinido,Aquiraz-CE,2006,Área Útil do Banheiro de Casal,banheiro,3.90,Apêndice B Tabela B.1 (p. PDF 81; tipo de apto 15),prim
+oliveira-2014-ufc,tipo15-proj08,apartamento,indefinido,Aquiraz-CE,2006,Área Útil do Banheiro 02,banheiro,4.80,Apêndice B Tabela B.1 (p. PDF 81; tipo de apto 15),prim
+oliveira-2014-ufc,tipo15-proj08,apartamento,indefinido,Aquiraz-CE,2006,Área Útil do Quarto de Casal,quarto,12.48,Apêndice B Tabela B.1 (p. PDF 81; tipo de apto 15),prim
+oliveira-2014-ufc,tipo15-proj08,apartamento,indefinido,Aquiraz-CE,2006,Área Útil do Quarto 02,quarto_solteiro,11.16,Apêndice B Tabela B.1 (p. PDF 81; tipo de apto 15),prim
+oliveira-2014-ufc,tipo15-proj08,apartamento,indefinido,Aquiraz-CE,2006,Área Útil da Sala,sala,20.33,Apêndice B Tabela B.1 (p. PDF 81; tipo de apto 15),prim
+oliveira-2014-ufc,tipo16-proj08,apartamento,indefinido,Aquiraz-CE,2006,Área Útil de Sacadas e Varandas,varanda,14.06,Apêndice B Tabela B.1 (p. PDF 81; tipo de apto 16),prim
+oliveira-2014-ufc,tipo16-proj08,apartamento,indefinido,Aquiraz-CE,2006,Área Útil de Circulação Interna dos Apartamentos,circulacao,1.92,Apêndice B Tabela B.1 (p. PDF 81; tipo de apto 16),prim
+oliveira-2014-ufc,tipo16-proj08,apartamento,indefinido,Aquiraz-CE,2006,Área Útil de Cozinha/Lavanderia,outro,2.97,Apêndice B Tabela B.1 (p. PDF 81; tipo de apto 16),prim
+oliveira-2014-ufc,tipo16-proj08,apartamento,indefinido,Aquiraz-CE,2006,Área Útil do Banheiro de Casal,banheiro,3.90,Apêndice B Tabela B.1 (p. PDF 81; tipo de apto 16),prim
+oliveira-2014-ufc,tipo16-proj08,apartamento,indefinido,Aquiraz-CE,2006,Área Útil do Banheiro 02,banheiro,4.80,Apêndice B Tabela B.1 (p. PDF 81; tipo de apto 16),prim
+oliveira-2014-ufc,tipo16-proj08,apartamento,indefinido,Aquiraz-CE,2006,Área Útil do Quarto de Casal,quarto,12.48,Apêndice B Tabela B.1 (p. PDF 81; tipo de apto 16),prim
+oliveira-2014-ufc,tipo16-proj08,apartamento,indefinido,Aquiraz-CE,2006,Área Útil do Quarto 02,quarto_solteiro,11.16,Apêndice B Tabela B.1 (p. PDF 81; tipo de apto 16),prim
+oliveira-2014-ufc,tipo16-proj08,apartamento,indefinido,Aquiraz-CE,2006,Área Útil da Sala,sala,27.97,Apêndice B Tabela B.1 (p. PDF 81; tipo de apto 16),prim
+oliveira-2014-ufc,tipo17-proj08,apartamento,indefinido,Aquiraz-CE,2006,Área Útil de Sacadas e Varandas,varanda,15.21,Apêndice B Tabela B.1 (p. PDF 81; tipo de apto 17),prim
+oliveira-2014-ufc,tipo17-proj08,apartamento,indefinido,Aquiraz-CE,2006,Área Útil de Circulação Interna dos Apartamentos,circulacao,3.43,Apêndice B Tabela B.1 (p. PDF 81; tipo de apto 17),prim
+oliveira-2014-ufc,tipo17-proj08,apartamento,indefinido,Aquiraz-CE,2006,Área Útil de Cozinha/Lavanderia,outro,3.87,Apêndice B Tabela B.1 (p. PDF 81; tipo de apto 17),prim
+oliveira-2014-ufc,tipo17-proj08,apartamento,indefinido,Aquiraz-CE,2006,Área Útil do Banheiro de Casal,banheiro,3.60,Apêndice B Tabela B.1 (p. PDF 81; tipo de apto 17),prim
+oliveira-2014-ufc,tipo17-proj08,apartamento,indefinido,Aquiraz-CE,2006,Área Útil do Banheiro 02,banheiro,4.19,Apêndice B Tabela B.1 (p. PDF 81; tipo de apto 17),prim
+oliveira-2014-ufc,tipo17-proj08,apartamento,indefinido,Aquiraz-CE,2006,Área Útil do Quarto de Casal,quarto,12.60,Apêndice B Tabela B.1 (p. PDF 81; tipo de apto 17),prim
+oliveira-2014-ufc,tipo17-proj08,apartamento,indefinido,Aquiraz-CE,2006,Área Útil do Quarto 02,quarto_solteiro,9.45,Apêndice B Tabela B.1 (p. PDF 81; tipo de apto 17),prim
+oliveira-2014-ufc,tipo17-proj08,apartamento,indefinido,Aquiraz-CE,2006,Área Útil do Quarto 03,quarto_solteiro,8.84,Apêndice B Tabela B.1 (p. PDF 81; tipo de apto 17),prim
+oliveira-2014-ufc,tipo17-proj08,apartamento,indefinido,Aquiraz-CE,2006,Área Útil da Sala,sala,19.67,Apêndice B Tabela B.1 (p. PDF 81; tipo de apto 17),prim
+oliveira-2014-ufc,tipo18-proj08,apartamento,indefinido,Aquiraz-CE,2006,Área Útil de Sacadas e Varandas,varanda,20.77,Apêndice B Tabela B.1 (p. PDF 81; tipo de apto 18),prim
+oliveira-2014-ufc,tipo18-proj08,apartamento,indefinido,Aquiraz-CE,2006,Área Útil de Circulação Interna dos Apartamentos,circulacao,2.11,Apêndice B Tabela B.1 (p. PDF 81; tipo de apto 18),prim
+oliveira-2014-ufc,tipo18-proj08,apartamento,indefinido,Aquiraz-CE,2006,Área Útil de Cozinha/Lavanderia,outro,4.25,Apêndice B Tabela B.1 (p. PDF 81; tipo de apto 18),prim
+oliveira-2014-ufc,tipo18-proj08,apartamento,indefinido,Aquiraz-CE,2006,Área Útil do Banheiro de Casal,banheiro,3.59,Apêndice B Tabela B.1 (p. PDF 81; tipo de apto 18),prim
+oliveira-2014-ufc,tipo18-proj08,apartamento,indefinido,Aquiraz-CE,2006,Área Útil do Banheiro 02,banheiro,3.63,Apêndice B Tabela B.1 (p. PDF 81; tipo de apto 18),prim
+oliveira-2014-ufc,tipo18-proj08,apartamento,indefinido,Aquiraz-CE,2006,Área Útil do Quarto de Casal,quarto,14.45,Apêndice B Tabela B.1 (p. PDF 81; tipo de apto 18),prim
+oliveira-2014-ufc,tipo18-proj08,apartamento,indefinido,Aquiraz-CE,2006,Área Útil do Quarto 02,quarto_solteiro,11.08,Apêndice B Tabela B.1 (p. PDF 81; tipo de apto 18),prim
+oliveira-2014-ufc,tipo18-proj08,apartamento,indefinido,Aquiraz-CE,2006,Área Útil do Quarto 03,quarto_solteiro,9.57,Apêndice B Tabela B.1 (p. PDF 81; tipo de apto 18),prim
+oliveira-2014-ufc,tipo18-proj08,apartamento,indefinido,Aquiraz-CE,2006,Área Útil da Sala,sala,19.69,Apêndice B Tabela B.1 (p. PDF 81; tipo de apto 18),prim
+oliveira-2014-ufc,tipo19-proj08,apartamento,indefinido,Aquiraz-CE,2006,Área Útil de Sacadas e Varandas,varanda,15.78,Apêndice B Tabela B.1 (p. PDF 82; tipo de apto 19),prim
+oliveira-2014-ufc,tipo19-proj08,apartamento,indefinido,Aquiraz-CE,2006,Área Útil de Circulação Interna dos Apartamentos,circulacao,2.85,Apêndice B Tabela B.1 (p. PDF 82; tipo de apto 19),prim
+oliveira-2014-ufc,tipo19-proj08,apartamento,indefinido,Aquiraz-CE,2006,Área Útil de Cozinha/Lavanderia,outro,3.72,Apêndice B Tabela B.1 (p. PDF 82; tipo de apto 19),prim
+oliveira-2014-ufc,tipo19-proj08,apartamento,indefinido,Aquiraz-CE,2006,Área Útil do Banheiro de Casal,banheiro,5.00,Apêndice B Tabela B.1 (p. PDF 82; tipo de apto 19),prim
+oliveira-2014-ufc,tipo19-proj08,apartamento,indefinido,Aquiraz-CE,2006,Área Útil do Banheiro 02,banheiro,4.06,Apêndice B Tabela B.1 (p. PDF 82; tipo de apto 19),prim
+oliveira-2014-ufc,tipo19-proj08,apartamento,indefinido,Aquiraz-CE,2006,Área Útil do Quarto de Casal,quarto,14.80,Apêndice B Tabela B.1 (p. PDF 82; tipo de apto 19),prim
+oliveira-2014-ufc,tipo19-proj08,apartamento,indefinido,Aquiraz-CE,2006,Área Útil do Quarto 02,quarto_solteiro,10.40,Apêndice B Tabela B.1 (p. PDF 82; tipo de apto 19),prim
+oliveira-2014-ufc,tipo19-proj08,apartamento,indefinido,Aquiraz-CE,2006,Área Útil da Sala,sala,16.70,Apêndice B Tabela B.1 (p. PDF 82; tipo de apto 19),prim
+oliveira-2014-ufc,tipo20-proj09,apartamento,indefinido,Aquiraz-CE,2007,Área Útil de Sacadas e Varandas,varanda,10.30,Apêndice B Tabela B.1 (p. PDF 82; tipo de apto 20),prim
+oliveira-2014-ufc,tipo20-proj09,apartamento,indefinido,Aquiraz-CE,2007,Área Útil de Circulação Interna dos Apartamentos,circulacao,1.18,Apêndice B Tabela B.1 (p. PDF 82; tipo de apto 20),prim
+oliveira-2014-ufc,tipo20-proj09,apartamento,indefinido,Aquiraz-CE,2007,Área Útil de Cozinha/Lavanderia,outro,5.00,Apêndice B Tabela B.1 (p. PDF 82; tipo de apto 20),prim
+oliveira-2014-ufc,tipo20-proj09,apartamento,indefinido,Aquiraz-CE,2007,Área Útil do Banheiro de Casal,banheiro,3.38,Apêndice B Tabela B.1 (p. PDF 82; tipo de apto 20),prim
+oliveira-2014-ufc,tipo20-proj09,apartamento,indefinido,Aquiraz-CE,2007,Área Útil do Banheiro 02,banheiro,3.60,Apêndice B Tabela B.1 (p. PDF 82; tipo de apto 20),prim
+oliveira-2014-ufc,tipo20-proj09,apartamento,indefinido,Aquiraz-CE,2007,Área Útil do Quarto de Casal,quarto,9.58,Apêndice B Tabela B.1 (p. PDF 82; tipo de apto 20),prim
+oliveira-2014-ufc,tipo20-proj09,apartamento,indefinido,Aquiraz-CE,2007,Área Útil do Quarto 02,quarto_solteiro,7.75,Apêndice B Tabela B.1 (p. PDF 82; tipo de apto 20),prim
+oliveira-2014-ufc,tipo20-proj09,apartamento,indefinido,Aquiraz-CE,2007,Área Útil da Sala,sala,15.36,Apêndice B Tabela B.1 (p. PDF 82; tipo de apto 20),prim
+oliveira-2014-ufc,tipo21-proj10,apartamento,indefinido,Aquiraz-CE,2007,Área Útil de Sacadas e Varandas,varanda,22.09,Apêndice B Tabela B.1 (p. PDF 82; tipo de apto 21),prim
+oliveira-2014-ufc,tipo21-proj10,apartamento,indefinido,Aquiraz-CE,2007,Área Útil de Circulação Interna dos Apartamentos,circulacao,2.46,Apêndice B Tabela B.1 (p. PDF 82; tipo de apto 21),prim
+oliveira-2014-ufc,tipo21-proj10,apartamento,indefinido,Aquiraz-CE,2007,Área Útil de Cozinha/Lavanderia,outro,8.17,Apêndice B Tabela B.1 (p. PDF 82; tipo de apto 21),prim
+oliveira-2014-ufc,tipo21-proj10,apartamento,indefinido,Aquiraz-CE,2007,Área Útil do Banheiro de Casal,banheiro,3.09,Apêndice B Tabela B.1 (p. PDF 82; tipo de apto 21),prim
+oliveira-2014-ufc,tipo21-proj10,apartamento,indefinido,Aquiraz-CE,2007,Área Útil do Banheiro 02,banheiro,2.98,Apêndice B Tabela B.1 (p. PDF 82; tipo de apto 21),prim
+oliveira-2014-ufc,tipo21-proj10,apartamento,indefinido,Aquiraz-CE,2007,Área Útil do Banheiro 03,banheiro,2.83,Apêndice B Tabela B.1 (p. PDF 82; tipo de apto 21),prim
+oliveira-2014-ufc,tipo21-proj10,apartamento,indefinido,Aquiraz-CE,2007,Área Útil do Lavabo,lavabo,1.62,Apêndice B Tabela B.1 (p. PDF 82; tipo de apto 21),prim
+oliveira-2014-ufc,tipo21-proj10,apartamento,indefinido,Aquiraz-CE,2007,Área Útil do Quarto de Casal,quarto,11.24,Apêndice B Tabela B.1 (p. PDF 82; tipo de apto 21),prim
+oliveira-2014-ufc,tipo21-proj10,apartamento,indefinido,Aquiraz-CE,2007,Área Útil do Quarto 02,quarto_solteiro,11.46,Apêndice B Tabela B.1 (p. PDF 82; tipo de apto 21),prim
+oliveira-2014-ufc,tipo21-proj10,apartamento,indefinido,Aquiraz-CE,2007,Área Útil do Quarto 03,quarto_solteiro,6.89,Apêndice B Tabela B.1 (p. PDF 82; tipo de apto 21),prim
+oliveira-2014-ufc,tipo21-proj10,apartamento,indefinido,Aquiraz-CE,2007,Área Útil da Sala,sala,29.89,Apêndice B Tabela B.1 (p. PDF 82; tipo de apto 21),prim
+oliveira-2014-ufc,tipo22-proj10,apartamento,indefinido,Aquiraz-CE,2007,Área Útil de Sacadas e Varandas,varanda,16.97,Apêndice B Tabela B.1 (p. PDF 82; tipo de apto 22),prim
+oliveira-2014-ufc,tipo22-proj10,apartamento,indefinido,Aquiraz-CE,2007,Área Útil de Cozinha/Lavanderia,outro,8.17,Apêndice B Tabela B.1 (p. PDF 82; tipo de apto 22),prim
+oliveira-2014-ufc,tipo22-proj10,apartamento,indefinido,Aquiraz-CE,2007,Área Útil do Banheiro de Casal,banheiro,2.48,Apêndice B Tabela B.1 (p. PDF 82; tipo de apto 22),prim
+oliveira-2014-ufc,tipo22-proj10,apartamento,indefinido,Aquiraz-CE,2007,Área Útil do Banheiro 02,banheiro,2.98,Apêndice B Tabela B.1 (p. PDF 82; tipo de apto 22),prim
+oliveira-2014-ufc,tipo22-proj10,apartamento,indefinido,Aquiraz-CE,2007,Área Útil do Banheiro 03,banheiro,2.26,Apêndice B Tabela B.1 (p. PDF 82; tipo de apto 22),prim
+oliveira-2014-ufc,tipo22-proj10,apartamento,indefinido,Aquiraz-CE,2007,Área Útil do Quarto de Casal,quarto,11.24,Apêndice B Tabela B.1 (p. PDF 82; tipo de apto 22),prim
+oliveira-2014-ufc,tipo22-proj10,apartamento,indefinido,Aquiraz-CE,2007,Área Útil do Quarto 02,quarto_solteiro,11.46,Apêndice B Tabela B.1 (p. PDF 82; tipo de apto 22),prim
+oliveira-2014-ufc,tipo22-proj10,apartamento,indefinido,Aquiraz-CE,2007,Área Útil do Quarto 03,quarto_solteiro,6.05,Apêndice B Tabela B.1 (p. PDF 82; tipo de apto 22),prim
+oliveira-2014-ufc,tipo22-proj10,apartamento,indefinido,Aquiraz-CE,2007,Área Útil da Sala,sala,36.37,Apêndice B Tabela B.1 (p. PDF 82; tipo de apto 22),prim
+oliveira-2014-ufc,tipo23-proj10,apartamento,indefinido,Aquiraz-CE,2007,Área Útil de Sacadas e Varandas,varanda,16.97,Apêndice B Tabela B.1 (p. PDF 82; tipo de apto 23),prim
+oliveira-2014-ufc,tipo23-proj10,apartamento,indefinido,Aquiraz-CE,2007,Área Útil de Circulação Interna dos Apartamentos,circulacao,2.46,Apêndice B Tabela B.1 (p. PDF 82; tipo de apto 23),prim
+oliveira-2014-ufc,tipo23-proj10,apartamento,indefinido,Aquiraz-CE,2007,Área Útil de Cozinha/Lavanderia,outro,8.17,Apêndice B Tabela B.1 (p. PDF 82; tipo de apto 23),prim
+oliveira-2014-ufc,tipo23-proj10,apartamento,indefinido,Aquiraz-CE,2007,Área Útil do Banheiro de Casal,banheiro,3.10,Apêndice B Tabela B.1 (p. PDF 82; tipo de apto 23),prim
+oliveira-2014-ufc,tipo23-proj10,apartamento,indefinido,Aquiraz-CE,2007,Área Útil do Banheiro 02,banheiro,2.98,Apêndice B Tabela B.1 (p. PDF 82; tipo de apto 23),prim
+oliveira-2014-ufc,tipo23-proj10,apartamento,indefinido,Aquiraz-CE,2007,Área Útil do Banheiro 03,banheiro,2.83,Apêndice B Tabela B.1 (p. PDF 82; tipo de apto 23),prim
+oliveira-2014-ufc,tipo23-proj10,apartamento,indefinido,Aquiraz-CE,2007,Área Útil do Lavabo,lavabo,1.62,Apêndice B Tabela B.1 (p. PDF 82; tipo de apto 23),prim
+oliveira-2014-ufc,tipo23-proj10,apartamento,indefinido,Aquiraz-CE,2007,Área Útil do Quarto de Casal,quarto,11.24,Apêndice B Tabela B.1 (p. PDF 82; tipo de apto 23),prim
+oliveira-2014-ufc,tipo23-proj10,apartamento,indefinido,Aquiraz-CE,2007,Área Útil do Quarto 02,quarto_solteiro,11.46,Apêndice B Tabela B.1 (p. PDF 82; tipo de apto 23),prim
+oliveira-2014-ufc,tipo23-proj10,apartamento,indefinido,Aquiraz-CE,2007,Área Útil do Quarto 03,quarto_solteiro,6.89,Apêndice B Tabela B.1 (p. PDF 82; tipo de apto 23),prim
+oliveira-2014-ufc,tipo23-proj10,apartamento,indefinido,Aquiraz-CE,2007,Área Útil da Sala,sala,29.90,Apêndice B Tabela B.1 (p. PDF 82; tipo de apto 23),prim
+oliveira-2014-ufc,tipo24-proj11,apartamento,indefinido,Aquiraz-CE,2007,Área Útil de Sacadas e Varandas,varanda,15.32,Apêndice B Tabela B.1 (p. PDF 82; tipo de apto 24),prim
+oliveira-2014-ufc,tipo24-proj11,apartamento,indefinido,Aquiraz-CE,2007,Área Útil de Cozinha/Lavanderia,outro,10.03,Apêndice B Tabela B.1 (p. PDF 82; tipo de apto 24),prim
+oliveira-2014-ufc,tipo24-proj11,apartamento,indefinido,Aquiraz-CE,2007,Área Útil do Banheiro de Casal,banheiro,3.00,Apêndice B Tabela B.1 (p. PDF 82; tipo de apto 24),prim
+oliveira-2014-ufc,tipo24-proj11,apartamento,indefinido,Aquiraz-CE,2007,Área Útil do Banheiro 02,banheiro,3.06,Apêndice B Tabela B.1 (p. PDF 82; tipo de apto 24),prim
+oliveira-2014-ufc,tipo24-proj11,apartamento,indefinido,Aquiraz-CE,2007,Área Útil do Quarto de Casal,quarto,13.59,Apêndice B Tabela B.1 (p. PDF 82; tipo de apto 24),prim
+oliveira-2014-ufc,tipo24-proj11,apartamento,indefinido,Aquiraz-CE,2007,Área Útil do Quarto 02,quarto_solteiro,10.08,Apêndice B Tabela B.1 (p. PDF 82; tipo de apto 24),prim
+oliveira-2014-ufc,tipo24-proj11,apartamento,indefinido,Aquiraz-CE,2007,Área Útil da Sala,sala,28.70,Apêndice B Tabela B.1 (p. PDF 82; tipo de apto 24),prim
+oliveira-2014-ufc,tipo25-proj12,apartamento,indefinido,Aquiraz-CE,2007,Área Útil de Sacadas e Varandas,varanda,8.31,Apêndice B Tabela B.1 (p. PDF 83; tipo de apto 25),prim
+oliveira-2014-ufc,tipo25-proj12,apartamento,indefinido,Aquiraz-CE,2007,Área Útil de Circulação Interna dos Apartamentos,circulacao,1.00,Apêndice B Tabela B.1 (p. PDF 83; tipo de apto 25),prim
+oliveira-2014-ufc,tipo25-proj12,apartamento,indefinido,Aquiraz-CE,2007,Área Útil de Cozinha/Lavanderia,outro,8.03,Apêndice B Tabela B.1 (p. PDF 83; tipo de apto 25),prim
+oliveira-2014-ufc,tipo25-proj12,apartamento,indefinido,Aquiraz-CE,2007,Área Útil do Banheiro de Casal,banheiro,3.95,Apêndice B Tabela B.1 (p. PDF 83; tipo de apto 25),prim
+oliveira-2014-ufc,tipo25-proj12,apartamento,indefinido,Aquiraz-CE,2007,Área Útil do Quarto de Casal,quarto,9.59,Apêndice B Tabela B.1 (p. PDF 83; tipo de apto 25),prim
+oliveira-2014-ufc,tipo25-proj12,apartamento,indefinido,Aquiraz-CE,2007,Área Útil da Sala,sala,22.10,Apêndice B Tabela B.1 (p. PDF 83; tipo de apto 25),prim
+oliveira-2014-ufc,tipo26-proj12,apartamento,indefinido,Aquiraz-CE,2007,Área Útil de Sacadas e Varandas,varanda,23.92,Apêndice B Tabela B.1 (p. PDF 83; tipo de apto 26),prim
+oliveira-2014-ufc,tipo26-proj12,apartamento,indefinido,Aquiraz-CE,2007,Área Útil de Circulação Interna dos Apartamentos,circulacao,1.00,Apêndice B Tabela B.1 (p. PDF 83; tipo de apto 26),prim
+oliveira-2014-ufc,tipo26-proj12,apartamento,indefinido,Aquiraz-CE,2007,Área Útil de Cozinha/Lavanderia,outro,8.03,Apêndice B Tabela B.1 (p. PDF 83; tipo de apto 26),prim
+oliveira-2014-ufc,tipo26-proj12,apartamento,indefinido,Aquiraz-CE,2007,Área Útil do Banheiro de Casal,banheiro,5.48,Apêndice B Tabela B.1 (p. PDF 83; tipo de apto 26),prim
+oliveira-2014-ufc,tipo26-proj12,apartamento,indefinido,Aquiraz-CE,2007,Área Útil do Banheiro 02,banheiro,3.95,Apêndice B Tabela B.1 (p. PDF 83; tipo de apto 26),prim
+oliveira-2014-ufc,tipo26-proj12,apartamento,indefinido,Aquiraz-CE,2007,Área Útil do Quarto de Casal,quarto,12.88,Apêndice B Tabela B.1 (p. PDF 83; tipo de apto 26),prim
+oliveira-2014-ufc,tipo26-proj12,apartamento,indefinido,Aquiraz-CE,2007,Área Útil do Quarto 02,quarto_solteiro,9.59,Apêndice B Tabela B.1 (p. PDF 83; tipo de apto 26),prim
+oliveira-2014-ufc,tipo26-proj12,apartamento,indefinido,Aquiraz-CE,2007,Área Útil da Sala,sala,22.10,Apêndice B Tabela B.1 (p. PDF 83; tipo de apto 26),prim
+oliveira-2014-ufc,tipo27-proj12,apartamento,indefinido,Aquiraz-CE,2007,Área Útil de Sacadas e Varandas,varanda,21.48,Apêndice B Tabela B.1 (p. PDF 83; tipo de apto 27),prim
+oliveira-2014-ufc,tipo27-proj12,apartamento,indefinido,Aquiraz-CE,2007,Área Útil de Circulação Interna dos Apartamentos,circulacao,3.20,Apêndice B Tabela B.1 (p. PDF 83; tipo de apto 27),prim
+oliveira-2014-ufc,tipo27-proj12,apartamento,indefinido,Aquiraz-CE,2007,Área Útil de Cozinha/Lavanderia,outro,10.97,Apêndice B Tabela B.1 (p. PDF 83; tipo de apto 27),prim
+oliveira-2014-ufc,tipo27-proj12,apartamento,indefinido,Aquiraz-CE,2007,Área Útil do Banheiro de Casal,banheiro,6.21,Apêndice B Tabela B.1 (p. PDF 83; tipo de apto 27),prim
+oliveira-2014-ufc,tipo27-proj12,apartamento,indefinido,Aquiraz-CE,2007,Área Útil do Banheiro 02,banheiro,3.91,Apêndice B Tabela B.1 (p. PDF 83; tipo de apto 27),prim
+oliveira-2014-ufc,tipo27-proj12,apartamento,indefinido,Aquiraz-CE,2007,Área Útil do Quarto de Casal,quarto,15.08,Apêndice B Tabela B.1 (p. PDF 83; tipo de apto 27),prim
+oliveira-2014-ufc,tipo27-proj12,apartamento,indefinido,Aquiraz-CE,2007,Área Útil do Quarto 02,quarto_solteiro,12.75,Apêndice B Tabela B.1 (p. PDF 83; tipo de apto 27),prim
+oliveira-2014-ufc,tipo27-proj12,apartamento,indefinido,Aquiraz-CE,2007,Área Útil da Sala,sala,22.80,Apêndice B Tabela B.1 (p. PDF 83; tipo de apto 27),prim
+oliveira-2014-ufc,tipo28-proj12,apartamento,indefinido,Aquiraz-CE,2007,Área Útil de Sacadas e Varandas,varanda,24.80,Apêndice B Tabela B.1 (p. PDF 83; tipo de apto 28),prim
+oliveira-2014-ufc,tipo28-proj12,apartamento,indefinido,Aquiraz-CE,2007,Área Útil de Circulação Interna dos Apartamentos,circulacao,6.19,Apêndice B Tabela B.1 (p. PDF 83; tipo de apto 28),prim
+oliveira-2014-ufc,tipo28-proj12,apartamento,indefinido,Aquiraz-CE,2007,Área Útil de Cozinha/Lavanderia,outro,13.68,Apêndice B Tabela B.1 (p. PDF 83; tipo de apto 28),prim
+oliveira-2014-ufc,tipo28-proj12,apartamento,indefinido,Aquiraz-CE,2007,Área Útil do Banheiro de Casal,banheiro,7.32,Apêndice B Tabela B.1 (p. PDF 83; tipo de apto 28),prim
+oliveira-2014-ufc,tipo28-proj12,apartamento,indefinido,Aquiraz-CE,2007,Área Útil do Banheiro 02,banheiro,5.36,Apêndice B Tabela B.1 (p. PDF 83; tipo de apto 28),prim
+oliveira-2014-ufc,tipo28-proj12,apartamento,indefinido,Aquiraz-CE,2007,Área Útil do Banheiro 03,banheiro,4.68,Apêndice B Tabela B.1 (p. PDF 83; tipo de apto 28),prim
+oliveira-2014-ufc,tipo28-proj12,apartamento,indefinido,Aquiraz-CE,2007,Área Útil do Quarto de Casal,quarto,17.90,Apêndice B Tabela B.1 (p. PDF 83; tipo de apto 28),prim
+oliveira-2014-ufc,tipo28-proj12,apartamento,indefinido,Aquiraz-CE,2007,Área Útil do Quarto 02,quarto_solteiro,14.98,Apêndice B Tabela B.1 (p. PDF 83; tipo de apto 28),prim
+oliveira-2014-ufc,tipo28-proj12,apartamento,indefinido,Aquiraz-CE,2007,Área Útil do Quarto 03,quarto_solteiro,14.65,Apêndice B Tabela B.1 (p. PDF 83; tipo de apto 28),prim
+oliveira-2014-ufc,tipo28-proj12,apartamento,indefinido,Aquiraz-CE,2007,Área Útil da Sala,sala,30.93,Apêndice B Tabela B.1 (p. PDF 83; tipo de apto 28),prim
+oliveira-2014-ufc,tipo29-proj13,apartamento,indefinido,Aquiraz-CE,2007,Área Útil de Sacadas e Varandas,varanda,17.65,Apêndice B Tabela B.1 (p. PDF 83; tipo de apto 29),prim
+oliveira-2014-ufc,tipo29-proj13,apartamento,indefinido,Aquiraz-CE,2007,Área Útil de Circulação Interna dos Apartamentos,circulacao,3.78,Apêndice B Tabela B.1 (p. PDF 83; tipo de apto 29),prim
+oliveira-2014-ufc,tipo29-proj13,apartamento,indefinido,Aquiraz-CE,2007,Área Útil de Cozinha/Lavanderia,outro,9.22,Apêndice B Tabela B.1 (p. PDF 83; tipo de apto 29),prim
+oliveira-2014-ufc,tipo29-proj13,apartamento,indefinido,Aquiraz-CE,2007,Área Útil do Banheiro de Casal,banheiro,3.26,Apêndice B Tabela B.1 (p. PDF 83; tipo de apto 29),prim
+oliveira-2014-ufc,tipo29-proj13,apartamento,indefinido,Aquiraz-CE,2007,Área Útil do Banheiro 02,banheiro,3.25,Apêndice B Tabela B.1 (p. PDF 83; tipo de apto 29),prim
+oliveira-2014-ufc,tipo29-proj13,apartamento,indefinido,Aquiraz-CE,2007,Área Útil do Banheiro Serviços,banheiro,2.25,Apêndice B Tabela B.1 (p. PDF 83; tipo de apto 29),prim
+oliveira-2014-ufc,tipo29-proj13,apartamento,indefinido,Aquiraz-CE,2007,Área Útil do Quarto de Empregada,outro,4.76,Apêndice B Tabela B.1 (p. PDF 83; tipo de apto 29),prim
+oliveira-2014-ufc,tipo29-proj13,apartamento,indefinido,Aquiraz-CE,2007,Área Útil do Quarto de Casal,quarto,12.02,Apêndice B Tabela B.1 (p. PDF 83; tipo de apto 29),prim
+oliveira-2014-ufc,tipo29-proj13,apartamento,indefinido,Aquiraz-CE,2007,Área Útil do Quarto 02,quarto_solteiro,10.70,Apêndice B Tabela B.1 (p. PDF 83; tipo de apto 29),prim
+oliveira-2014-ufc,tipo29-proj13,apartamento,indefinido,Aquiraz-CE,2007,Área Útil do Quarto 03,quarto_solteiro,11.10,Apêndice B Tabela B.1 (p. PDF 83; tipo de apto 29),prim
+oliveira-2014-ufc,tipo29-proj13,apartamento,indefinido,Aquiraz-CE,2007,Área Útil da Sala,sala,25.38,Apêndice B Tabela B.1 (p. PDF 83; tipo de apto 29),prim
+oliveira-2014-ufc,tipo30-proj13,apartamento,indefinido,Aquiraz-CE,2007,Área Útil de Sacadas e Varandas,varanda,15.25,Apêndice B Tabela B.1 (p. PDF 83; tipo de apto 30),prim
+oliveira-2014-ufc,tipo30-proj13,apartamento,indefinido,Aquiraz-CE,2007,Área Útil de Circulação Interna dos Apartamentos,circulacao,6.50,Apêndice B Tabela B.1 (p. PDF 83; tipo de apto 30),prim
+oliveira-2014-ufc,tipo30-proj13,apartamento,indefinido,Aquiraz-CE,2007,Área Útil de Cozinha/Lavanderia,outro,10.64,Apêndice B Tabela B.1 (p. PDF 83; tipo de apto 30),prim
+oliveira-2014-ufc,tipo30-proj13,apartamento,indefinido,Aquiraz-CE,2007,Área Útil do Banheiro de Casal,banheiro,3.62,Apêndice B Tabela B.1 (p. PDF 83; tipo de apto 30),prim
+oliveira-2014-ufc,tipo30-proj13,apartamento,indefinido,Aquiraz-CE,2007,Área Útil do Banheiro 02,banheiro,3.05,Apêndice B Tabela B.1 (p. PDF 83; tipo de apto 30),prim
+oliveira-2014-ufc,tipo30-proj13,apartamento,indefinido,Aquiraz-CE,2007,Área Útil do Banheiro Serviços,banheiro,1.75,Apêndice B Tabela B.1 (p. PDF 83; tipo de apto 30),prim
+oliveira-2014-ufc,tipo30-proj13,apartamento,indefinido,Aquiraz-CE,2007,Área Útil do Quarto de Empregada,outro,5.20,Apêndice B Tabela B.1 (p. PDF 83; tipo de apto 30),prim
+oliveira-2014-ufc,tipo30-proj13,apartamento,indefinido,Aquiraz-CE,2007,Área Útil do Quarto de Casal,quarto,11.86,Apêndice B Tabela B.1 (p. PDF 83; tipo de apto 30),prim
+oliveira-2014-ufc,tipo30-proj13,apartamento,indefinido,Aquiraz-CE,2007,Área Útil do Quarto 02,quarto_solteiro,10.45,Apêndice B Tabela B.1 (p. PDF 83; tipo de apto 30),prim
+oliveira-2014-ufc,tipo30-proj13,apartamento,indefinido,Aquiraz-CE,2007,Área Útil do Quarto 03,quarto_solteiro,10.56,Apêndice B Tabela B.1 (p. PDF 83; tipo de apto 30),prim
+oliveira-2014-ufc,tipo30-proj13,apartamento,indefinido,Aquiraz-CE,2007,Área Útil da Sala,sala,23.38,Apêndice B Tabela B.1 (p. PDF 83; tipo de apto 30),prim
+oliveira-2014-ufc,tipo31-proj13,apartamento,indefinido,Aquiraz-CE,2007,Área Útil de Sacadas e Varandas,varanda,9.39,Apêndice B Tabela B.1 (p. PDF 84; tipo de apto 31),prim
+oliveira-2014-ufc,tipo31-proj13,apartamento,indefinido,Aquiraz-CE,2007,Área Útil de Circulação Interna dos Apartamentos,circulacao,3.15,Apêndice B Tabela B.1 (p. PDF 84; tipo de apto 31),prim
+oliveira-2014-ufc,tipo31-proj13,apartamento,indefinido,Aquiraz-CE,2007,Área Útil de Cozinha/Lavanderia,outro,6.67,Apêndice B Tabela B.1 (p. PDF 84; tipo de apto 31),prim
+oliveira-2014-ufc,tipo31-proj13,apartamento,indefinido,Aquiraz-CE,2007,Área Útil do Banheiro de Casal,banheiro,3.31,Apêndice B Tabela B.1 (p. PDF 84; tipo de apto 31),prim
+oliveira-2014-ufc,tipo31-proj13,apartamento,indefinido,Aquiraz-CE,2007,Área Útil do Banheiro 02,banheiro,3.00,Apêndice B Tabela B.1 (p. PDF 84; tipo de apto 31),prim
+oliveira-2014-ufc,tipo31-proj13,apartamento,indefinido,Aquiraz-CE,2007,Área Útil do Quarto de Casal,quarto,10.96,Apêndice B Tabela B.1 (p. PDF 84; tipo de apto 31),prim
+oliveira-2014-ufc,tipo31-proj13,apartamento,indefinido,Aquiraz-CE,2007,Área Útil do Quarto 02,quarto_solteiro,8.93,Apêndice B Tabela B.1 (p. PDF 84; tipo de apto 31),prim
+oliveira-2014-ufc,tipo31-proj13,apartamento,indefinido,Aquiraz-CE,2007,Área Útil da Sala,sala,17.49,Apêndice B Tabela B.1 (p. PDF 84; tipo de apto 31),prim
+oliveira-2014-ufc,tipo32-proj13,apartamento,indefinido,Aquiraz-CE,2007,Área Útil de Sacadas e Varandas,varanda,4.50,Apêndice B Tabela B.1 (p. PDF 84; tipo de apto 32),prim
+oliveira-2014-ufc,tipo32-proj13,apartamento,indefinido,Aquiraz-CE,2007,Área Útil de Circulação Interna dos Apartamentos,circulacao,2.38,Apêndice B Tabela B.1 (p. PDF 84; tipo de apto 32),prim
+oliveira-2014-ufc,tipo32-proj13,apartamento,indefinido,Aquiraz-CE,2007,Área Útil de Cozinha/Lavanderia,outro,4.62,Apêndice B Tabela B.1 (p. PDF 84; tipo de apto 32),prim
+oliveira-2014-ufc,tipo32-proj13,apartamento,indefinido,Aquiraz-CE,2007,Área Útil do Banheiro de Casal,banheiro,3.09,Apêndice B Tabela B.1 (p. PDF 84; tipo de apto 32),prim
+oliveira-2014-ufc,tipo32-proj13,apartamento,indefinido,Aquiraz-CE,2007,Área Útil do Banheiro 02,banheiro,3.00,Apêndice B Tabela B.1 (p. PDF 84; tipo de apto 32),prim
+oliveira-2014-ufc,tipo32-proj13,apartamento,indefinido,Aquiraz-CE,2007,Área Útil do Quarto de Casal,quarto,9.22,Apêndice B Tabela B.1 (p. PDF 84; tipo de apto 32),prim
+oliveira-2014-ufc,tipo32-proj13,apartamento,indefinido,Aquiraz-CE,2007,Área Útil do Quarto 02,quarto_solteiro,8.12,Apêndice B Tabela B.1 (p. PDF 84; tipo de apto 32),prim
+oliveira-2014-ufc,tipo32-proj13,apartamento,indefinido,Aquiraz-CE,2007,Área Útil da Sala,sala,13.81,Apêndice B Tabela B.1 (p. PDF 84; tipo de apto 32),prim
+oliveira-2014-ufc,tipo33-proj14,apartamento,indefinido,Aquiraz-CE,2007,Área Útil de Sacadas e Varandas,varanda,21.71,Apêndice B Tabela B.1 (p. PDF 84; tipo de apto 33),prim
+oliveira-2014-ufc,tipo33-proj14,apartamento,indefinido,Aquiraz-CE,2007,Área Útil de Circulação Interna dos Apartamentos,circulacao,1.26,Apêndice B Tabela B.1 (p. PDF 84; tipo de apto 33),prim
+oliveira-2014-ufc,tipo33-proj14,apartamento,indefinido,Aquiraz-CE,2007,Área Útil de Cozinha/Lavanderia,outro,8.22,Apêndice B Tabela B.1 (p. PDF 84; tipo de apto 33),prim
+oliveira-2014-ufc,tipo33-proj14,apartamento,indefinido,Aquiraz-CE,2007,Área Útil do Banheiro de Casal,banheiro,2.14,Apêndice B Tabela B.1 (p. PDF 84; tipo de apto 33),prim
+oliveira-2014-ufc,tipo33-proj14,apartamento,indefinido,Aquiraz-CE,2007,Área Útil do Banheiro 02,banheiro,2.14,Apêndice B Tabela B.1 (p. PDF 84; tipo de apto 33),prim
+oliveira-2014-ufc,tipo33-proj14,apartamento,indefinido,Aquiraz-CE,2007,Área Útil do Quarto de Casal,quarto,13.58,Apêndice B Tabela B.1 (p. PDF 84; tipo de apto 33),prim
+oliveira-2014-ufc,tipo33-proj14,apartamento,indefinido,Aquiraz-CE,2007,Área Útil do Quarto 02,quarto_solteiro,12.33,Apêndice B Tabela B.1 (p. PDF 84; tipo de apto 33),prim
+oliveira-2014-ufc,tipo33-proj14,apartamento,indefinido,Aquiraz-CE,2007,Área Útil da Sala,sala,20.18,Apêndice B Tabela B.1 (p. PDF 84; tipo de apto 33),prim
+oliveira-2014-ufc,tipo34-proj14,apartamento,indefinido,Aquiraz-CE,2007,Área Útil de Sacadas e Varandas,varanda,25.87,Apêndice B Tabela B.1 (p. PDF 84; tipo de apto 34),prim
+oliveira-2014-ufc,tipo34-proj14,apartamento,indefinido,Aquiraz-CE,2007,Área Útil de Circulação Interna dos Apartamentos,circulacao,1.26,Apêndice B Tabela B.1 (p. PDF 84; tipo de apto 34),prim
+oliveira-2014-ufc,tipo34-proj14,apartamento,indefinido,Aquiraz-CE,2007,Área Útil de Cozinha/Lavanderia,outro,8.22,Apêndice B Tabela B.1 (p. PDF 84; tipo de apto 34),prim
+oliveira-2014-ufc,tipo34-proj14,apartamento,indefinido,Aquiraz-CE,2007,Área Útil do Banheiro de Casal,banheiro,2.14,Apêndice B Tabela B.1 (p. PDF 84; tipo de apto 34),prim
+oliveira-2014-ufc,tipo34-proj14,apartamento,indefinido,Aquiraz-CE,2007,Área Útil do Banheiro 02,banheiro,2.14,Apêndice B Tabela B.1 (p. PDF 84; tipo de apto 34),prim
+oliveira-2014-ufc,tipo34-proj14,apartamento,indefinido,Aquiraz-CE,2007,Área Útil do Quarto de Casal,quarto,13.58,Apêndice B Tabela B.1 (p. PDF 84; tipo de apto 34),prim
+oliveira-2014-ufc,tipo34-proj14,apartamento,indefinido,Aquiraz-CE,2007,Área Útil do Quarto 02,quarto_solteiro,12.33,Apêndice B Tabela B.1 (p. PDF 84; tipo de apto 34),prim
+oliveira-2014-ufc,tipo34-proj14,apartamento,indefinido,Aquiraz-CE,2007,Área Útil da Sala,sala,20.18,Apêndice B Tabela B.1 (p. PDF 84; tipo de apto 34),prim
+oliveira-2014-ufc,tipo35-proj14,apartamento,indefinido,Aquiraz-CE,2007,Área Útil de Sacadas e Varandas,varanda,21.45,Apêndice B Tabela B.1 (p. PDF 84; tipo de apto 35),prim
+oliveira-2014-ufc,tipo35-proj14,apartamento,indefinido,Aquiraz-CE,2007,Área Útil de Circulação Interna dos Apartamentos,circulacao,4.40,Apêndice B Tabela B.1 (p. PDF 84; tipo de apto 35),prim
+oliveira-2014-ufc,tipo35-proj14,apartamento,indefinido,Aquiraz-CE,2007,Área Útil de Cozinha/Lavanderia,outro,9.94,Apêndice B Tabela B.1 (p. PDF 84; tipo de apto 35),prim
+oliveira-2014-ufc,tipo35-proj14,apartamento,indefinido,Aquiraz-CE,2007,Área Útil do Banheiro de Casal,banheiro,2.52,Apêndice B Tabela B.1 (p. PDF 84; tipo de apto 35),prim
+oliveira-2014-ufc,tipo35-proj14,apartamento,indefinido,Aquiraz-CE,2007,Área Útil do Banheiro 02,banheiro,2.52,Apêndice B Tabela B.1 (p. PDF 84; tipo de apto 35),prim
+oliveira-2014-ufc,tipo35-proj14,apartamento,indefinido,Aquiraz-CE,2007,Área Útil do Banheiro 03,banheiro,2.52,Apêndice B Tabela B.1 (p. PDF 84; tipo de apto 35),prim
+oliveira-2014-ufc,tipo35-proj14,apartamento,indefinido,Aquiraz-CE,2007,Área Útil do Quarto de Casal,quarto,14.11,Apêndice B Tabela B.1 (p. PDF 84; tipo de apto 35),prim
+oliveira-2014-ufc,tipo35-proj14,apartamento,indefinido,Aquiraz-CE,2007,Área Útil do Quarto 02,quarto_solteiro,10.20,Apêndice B Tabela B.1 (p. PDF 84; tipo de apto 35),prim
+oliveira-2014-ufc,tipo35-proj14,apartamento,indefinido,Aquiraz-CE,2007,Área Útil do Quarto 03,quarto_solteiro,7.80,Apêndice B Tabela B.1 (p. PDF 84; tipo de apto 35),prim
+oliveira-2014-ufc,tipo35-proj14,apartamento,indefinido,Aquiraz-CE,2007,Área Útil da Sala,sala,24.48,Apêndice B Tabela B.1 (p. PDF 84; tipo de apto 35),prim
+oliveira-2014-ufc,tipo36-proj15,apartamento,indefinido,Aquiraz-CE,2007,Área Útil de Sacadas e Varandas,varanda,2.56,Apêndice B Tabela B.1 (p. PDF 84; tipo de apto 36),prim
+oliveira-2014-ufc,tipo36-proj15,apartamento,indefinido,Aquiraz-CE,2007,Área Útil de Circulação Interna dos Apartamentos,circulacao,3.07,Apêndice B Tabela B.1 (p. PDF 84; tipo de apto 36),prim
+oliveira-2014-ufc,tipo36-proj15,apartamento,indefinido,Aquiraz-CE,2007,Área Útil de Cozinha/Lavanderia,outro,6.64,Apêndice B Tabela B.1 (p. PDF 84; tipo de apto 36),prim
+oliveira-2014-ufc,tipo36-proj15,apartamento,indefinido,Aquiraz-CE,2007,Área Útil do Banheiro de Casal,banheiro,3.22,Apêndice B Tabela B.1 (p. PDF 84; tipo de apto 36),prim
+oliveira-2014-ufc,tipo36-proj15,apartamento,indefinido,Aquiraz-CE,2007,Área Útil do Quarto de Casal,quarto,10.28,Apêndice B Tabela B.1 (p. PDF 84; tipo de apto 36),prim
+oliveira-2014-ufc,tipo36-proj15,apartamento,indefinido,Aquiraz-CE,2007,Área Útil da Sala,sala,13.00,Apêndice B Tabela B.1 (p. PDF 84; tipo de apto 36),prim
+oliveira-2014-ufc,tipo37-proj15,apartamento,indefinido,Aquiraz-CE,2007,Área Útil de Sacadas e Varandas,varanda,6.80,Apêndice B Tabela B.1 (p. PDF 85; tipo de apto 37),prim
+oliveira-2014-ufc,tipo37-proj15,apartamento,indefinido,Aquiraz-CE,2007,Área Útil de Circulação Interna dos Apartamentos,circulacao,5.87,Apêndice B Tabela B.1 (p. PDF 85; tipo de apto 37),prim
+oliveira-2014-ufc,tipo37-proj15,apartamento,indefinido,Aquiraz-CE,2007,Área Útil de Cozinha/Lavanderia,outro,6.64,Apêndice B Tabela B.1 (p. PDF 85; tipo de apto 37),prim
+oliveira-2014-ufc,tipo37-proj15,apartamento,indefinido,Aquiraz-CE,2007,Área Útil do Banheiro de Casal,banheiro,4.19,Apêndice B Tabela B.1 (p. PDF 85; tipo de apto 37),prim
+oliveira-2014-ufc,tipo37-proj15,apartamento,indefinido,Aquiraz-CE,2007,Área Útil do Quarto de Casal,quarto,10.20,Apêndice B Tabela B.1 (p. PDF 85; tipo de apto 37),prim
+oliveira-2014-ufc,tipo37-proj15,apartamento,indefinido,Aquiraz-CE,2007,Área Útil do Quarto 02,quarto_solteiro,10.20,Apêndice B Tabela B.1 (p. PDF 85; tipo de apto 37),prim
+oliveira-2014-ufc,tipo37-proj15,apartamento,indefinido,Aquiraz-CE,2007,Área Útil da Sala,sala,19.13,Apêndice B Tabela B.1 (p. PDF 85; tipo de apto 37),prim
+oliveira-2014-ufc,tipo38-proj15,apartamento,indefinido,Aquiraz-CE,2007,Área Útil de Sacadas e Varandas,varanda,7.00,Apêndice B Tabela B.1 (p. PDF 85; tipo de apto 38),prim
+oliveira-2014-ufc,tipo38-proj15,apartamento,indefinido,Aquiraz-CE,2007,Área Útil de Circulação Interna dos Apartamentos,circulacao,3.70,Apêndice B Tabela B.1 (p. PDF 85; tipo de apto 38),prim
+oliveira-2014-ufc,tipo38-proj15,apartamento,indefinido,Aquiraz-CE,2007,Área Útil de Cozinha/Lavanderia,outro,6.71,Apêndice B Tabela B.1 (p. PDF 85; tipo de apto 38),prim
+oliveira-2014-ufc,tipo38-proj15,apartamento,indefinido,Aquiraz-CE,2007,Área Útil do Banheiro de Casal,banheiro,5.18,Apêndice B Tabela B.1 (p. PDF 85; tipo de apto 38),prim
+oliveira-2014-ufc,tipo38-proj15,apartamento,indefinido,Aquiraz-CE,2007,Área Útil do Quarto de Casal,quarto,10.20,Apêndice B Tabela B.1 (p. PDF 85; tipo de apto 38),prim
+oliveira-2014-ufc,tipo38-proj15,apartamento,indefinido,Aquiraz-CE,2007,Área Útil do Quarto 02,quarto_solteiro,10.02,Apêndice B Tabela B.1 (p. PDF 85; tipo de apto 38),prim
+oliveira-2014-ufc,tipo38-proj15,apartamento,indefinido,Aquiraz-CE,2007,Área Útil da Sala,sala,15.33,Apêndice B Tabela B.1 (p. PDF 85; tipo de apto 38),prim
+oliveira-2014-ufc,tipo39-proj15,apartamento,indefinido,Aquiraz-CE,2007,Área Útil de Sacadas e Varandas,varanda,2.80,Apêndice B Tabela B.1 (p. PDF 85; tipo de apto 39),prim
+oliveira-2014-ufc,tipo39-proj15,apartamento,indefinido,Aquiraz-CE,2007,Área Útil de Circulação Interna dos Apartamentos,circulacao,5.87,Apêndice B Tabela B.1 (p. PDF 85; tipo de apto 39),prim
+oliveira-2014-ufc,tipo39-proj15,apartamento,indefinido,Aquiraz-CE,2007,Área Útil de Cozinha/Lavanderia,outro,6.64,Apêndice B Tabela B.1 (p. PDF 85; tipo de apto 39),prim
+oliveira-2014-ufc,tipo39-proj15,apartamento,indefinido,Aquiraz-CE,2007,Área Útil do Banheiro de Casal,banheiro,4.19,Apêndice B Tabela B.1 (p. PDF 85; tipo de apto 39),prim
+oliveira-2014-ufc,tipo39-proj15,apartamento,indefinido,Aquiraz-CE,2007,Área Útil do Quarto de Casal,quarto,10.20,Apêndice B Tabela B.1 (p. PDF 85; tipo de apto 39),prim
+oliveira-2014-ufc,tipo39-proj15,apartamento,indefinido,Aquiraz-CE,2007,Área Útil do Quarto 02,quarto_solteiro,10.02,Apêndice B Tabela B.1 (p. PDF 85; tipo de apto 39),prim
+oliveira-2014-ufc,tipo39-proj15,apartamento,indefinido,Aquiraz-CE,2007,Área Útil da Sala,sala,19.13,Apêndice B Tabela B.1 (p. PDF 85; tipo de apto 39),prim
+oliveira-2014-ufc,tipo40-proj15,apartamento,indefinido,Aquiraz-CE,2007,Área Útil de Sacadas e Varandas,varanda,5.14,Apêndice B Tabela B.1 (p. PDF 85; tipo de apto 40),prim
+oliveira-2014-ufc,tipo40-proj15,apartamento,indefinido,Aquiraz-CE,2007,Área Útil de Circulação Interna dos Apartamentos,circulacao,6.23,Apêndice B Tabela B.1 (p. PDF 85; tipo de apto 40),prim
+oliveira-2014-ufc,tipo40-proj15,apartamento,indefinido,Aquiraz-CE,2007,Área Útil de Cozinha/Lavanderia,outro,5.77,Apêndice B Tabela B.1 (p. PDF 85; tipo de apto 40),prim
+oliveira-2014-ufc,tipo40-proj15,apartamento,indefinido,Aquiraz-CE,2007,Área Útil do Banheiro de Casal,banheiro,3.05,Apêndice B Tabela B.1 (p. PDF 85; tipo de apto 40),prim
+oliveira-2014-ufc,tipo40-proj15,apartamento,indefinido,Aquiraz-CE,2007,Área Útil do Banheiro 02,banheiro,3.05,Apêndice B Tabela B.1 (p. PDF 85; tipo de apto 40),prim
+oliveira-2014-ufc,tipo40-proj15,apartamento,indefinido,Aquiraz-CE,2007,Área Útil do Quarto de Casal,quarto,10.53,Apêndice B Tabela B.1 (p. PDF 85; tipo de apto 40),prim
+oliveira-2014-ufc,tipo40-proj15,apartamento,indefinido,Aquiraz-CE,2007,Área Útil do Quarto 02,quarto_solteiro,10.57,Apêndice B Tabela B.1 (p. PDF 85; tipo de apto 40),prim
+oliveira-2014-ufc,tipo40-proj15,apartamento,indefinido,Aquiraz-CE,2007,Área Útil da Sala,sala,23.34,Apêndice B Tabela B.1 (p. PDF 85; tipo de apto 40),prim
+oliveira-2014-ufc,tipo41-proj15,apartamento,indefinido,Aquiraz-CE,2007,Área Útil de Sacadas e Varandas,varanda,7.58,Apêndice B Tabela B.1 (p. PDF 85; tipo de apto 41),prim
+oliveira-2014-ufc,tipo41-proj15,apartamento,indefinido,Aquiraz-CE,2007,Área Útil de Circulação Interna dos Apartamentos,circulacao,5.89,Apêndice B Tabela B.1 (p. PDF 85; tipo de apto 41),prim
+oliveira-2014-ufc,tipo41-proj15,apartamento,indefinido,Aquiraz-CE,2007,Área Útil de Cozinha/Lavanderia,outro,6.71,Apêndice B Tabela B.1 (p. PDF 85; tipo de apto 41),prim
+oliveira-2014-ufc,tipo41-proj15,apartamento,indefinido,Aquiraz-CE,2007,Área Útil do Banheiro de Casal,banheiro,2.98,Apêndice B Tabela B.1 (p. PDF 85; tipo de apto 41),prim
+oliveira-2014-ufc,tipo41-proj15,apartamento,indefinido,Aquiraz-CE,2007,Área Útil do Banheiro 02,banheiro,2.98,Apêndice B Tabela B.1 (p. PDF 85; tipo de apto 41),prim
+oliveira-2014-ufc,tipo41-proj15,apartamento,indefinido,Aquiraz-CE,2007,Área Útil do Quarto de Casal,quarto,10.20,Apêndice B Tabela B.1 (p. PDF 85; tipo de apto 41),prim
+oliveira-2014-ufc,tipo41-proj15,apartamento,indefinido,Aquiraz-CE,2007,Área Útil do Quarto 02,quarto_solteiro,10.20,Apêndice B Tabela B.1 (p. PDF 85; tipo de apto 41),prim
+oliveira-2014-ufc,tipo41-proj15,apartamento,indefinido,Aquiraz-CE,2007,Área Útil da Sala,sala,21.60,Apêndice B Tabela B.1 (p. PDF 85; tipo de apto 41),prim
+oliveira-2014-ufc,tipo42-proj16,apartamento,indefinido,Aquiraz-CE,2008,Área Útil de Sacadas e Varandas,varanda,12.46,Apêndice B Tabela B.1 (p. PDF 85; tipo de apto 42),prim
+oliveira-2014-ufc,tipo42-proj16,apartamento,indefinido,Aquiraz-CE,2008,Área Útil de Cozinha/Lavanderia,outro,4.91,Apêndice B Tabela B.1 (p. PDF 85; tipo de apto 42),prim
+oliveira-2014-ufc,tipo42-proj16,apartamento,indefinido,Aquiraz-CE,2008,Área Útil do Banheiro de Casal,banheiro,3.82,Apêndice B Tabela B.1 (p. PDF 85; tipo de apto 42),prim
+oliveira-2014-ufc,tipo42-proj16,apartamento,indefinido,Aquiraz-CE,2008,Área Útil do Banheiro 02,banheiro,3.82,Apêndice B Tabela B.1 (p. PDF 85; tipo de apto 42),prim
+oliveira-2014-ufc,tipo42-proj16,apartamento,indefinido,Aquiraz-CE,2008,Área Útil do Quarto de Casal,quarto,19.17,Apêndice B Tabela B.1 (p. PDF 85; tipo de apto 42),prim
+oliveira-2014-ufc,tipo42-proj16,apartamento,indefinido,Aquiraz-CE,2008,Área Útil do Quarto 02,quarto_solteiro,14.40,Apêndice B Tabela B.1 (p. PDF 85; tipo de apto 42),prim
+oliveira-2014-ufc,tipo42-proj16,apartamento,indefinido,Aquiraz-CE,2008,Área Útil da Sala,sala,16.01,Apêndice B Tabela B.1 (p. PDF 85; tipo de apto 42),prim
+oliveira-2014-ufc,tipo43-proj17,apartamento,indefinido,Aquiraz-CE,2008,Área Útil de Sacadas e Varandas,varanda,9.45,Apêndice B Tabela B.1 (p. PDF 86; tipo de apto 43),prim
+oliveira-2014-ufc,tipo43-proj17,apartamento,indefinido,Aquiraz-CE,2008,Área Útil de Circulação Interna dos Apartamentos,circulacao,3.51,Apêndice B Tabela B.1 (p. PDF 86; tipo de apto 43),prim
+oliveira-2014-ufc,tipo43-proj17,apartamento,indefinido,Aquiraz-CE,2008,Área Útil de Cozinha/Lavanderia,outro,11.02,Apêndice B Tabela B.1 (p. PDF 86; tipo de apto 43),prim
+oliveira-2014-ufc,tipo43-proj17,apartamento,indefinido,Aquiraz-CE,2008,Área Útil do Banheiro de Casal,banheiro,3.86,Apêndice B Tabela B.1 (p. PDF 86; tipo de apto 43),prim
+oliveira-2014-ufc,tipo43-proj17,apartamento,indefinido,Aquiraz-CE,2008,Área Útil do Banheiro 02,banheiro,2.65,Apêndice B Tabela B.1 (p. PDF 86; tipo de apto 43),prim
+oliveira-2014-ufc,tipo43-proj17,apartamento,indefinido,Aquiraz-CE,2008,Área Útil do Quarto de Casal,quarto,11.32,Apêndice B Tabela B.1 (p. PDF 86; tipo de apto 43),prim
+oliveira-2014-ufc,tipo43-proj17,apartamento,indefinido,Aquiraz-CE,2008,Área Útil do Quarto 02,quarto_solteiro,11.18,Apêndice B Tabela B.1 (p. PDF 86; tipo de apto 43),prim
+oliveira-2014-ufc,tipo43-proj17,apartamento,indefinido,Aquiraz-CE,2008,Área Útil da Sala,sala,18.76,Apêndice B Tabela B.1 (p. PDF 86; tipo de apto 43),prim
+oliveira-2014-ufc,tipo44-proj17,apartamento,indefinido,Aquiraz-CE,2008,Área Útil de Sacadas e Varandas,varanda,10.93,Apêndice B Tabela B.1 (p. PDF 86; tipo de apto 44),prim
+oliveira-2014-ufc,tipo44-proj17,apartamento,indefinido,Aquiraz-CE,2008,Área Útil de Circulação Interna dos Apartamentos,circulacao,3.00,Apêndice B Tabela B.1 (p. PDF 86; tipo de apto 44),prim
+oliveira-2014-ufc,tipo44-proj17,apartamento,indefinido,Aquiraz-CE,2008,Área Útil de Cozinha/Lavanderia,outro,10.49,Apêndice B Tabela B.1 (p. PDF 86; tipo de apto 44),prim
+oliveira-2014-ufc,tipo44-proj17,apartamento,indefinido,Aquiraz-CE,2008,Área Útil do Banheiro de Casal,banheiro,3.86,Apêndice B Tabela B.1 (p. PDF 86; tipo de apto 44),prim
+oliveira-2014-ufc,tipo44-proj17,apartamento,indefinido,Aquiraz-CE,2008,Área Útil do Banheiro 02,banheiro,3.36,Apêndice B Tabela B.1 (p. PDF 86; tipo de apto 44),prim
+oliveira-2014-ufc,tipo44-proj17,apartamento,indefinido,Aquiraz-CE,2008,Área Útil do Banheiro 03,banheiro,2.63,Apêndice B Tabela B.1 (p. PDF 86; tipo de apto 44),prim
+oliveira-2014-ufc,tipo44-proj17,apartamento,indefinido,Aquiraz-CE,2008,Área Útil do Quarto de Casal,quarto,12.65,Apêndice B Tabela B.1 (p. PDF 86; tipo de apto 44),prim
+oliveira-2014-ufc,tipo44-proj17,apartamento,indefinido,Aquiraz-CE,2008,Área Útil do Quarto 02,quarto_solteiro,9.35,Apêndice B Tabela B.1 (p. PDF 86; tipo de apto 44),prim
+oliveira-2014-ufc,tipo44-proj17,apartamento,indefinido,Aquiraz-CE,2008,Área Útil do Quarto 03,quarto_solteiro,8.14,Apêndice B Tabela B.1 (p. PDF 86; tipo de apto 44),prim
+oliveira-2014-ufc,tipo44-proj17,apartamento,indefinido,Aquiraz-CE,2008,Área Útil da Sala,sala,32.72,Apêndice B Tabela B.1 (p. PDF 86; tipo de apto 44),prim
+oliveira-2014-ufc,tipo45-proj18,apartamento,indefinido,Aquiraz-CE,2008,Área Útil de Sacadas e Varandas,varanda,22.64,Apêndice B Tabela B.1 (p. PDF 86; tipo de apto 45),prim
+oliveira-2014-ufc,tipo45-proj18,apartamento,indefinido,Aquiraz-CE,2008,Área Útil de Circulação Interna dos Apartamentos,circulacao,1.12,Apêndice B Tabela B.1 (p. PDF 86; tipo de apto 45),prim
+oliveira-2014-ufc,tipo45-proj18,apartamento,indefinido,Aquiraz-CE,2008,Área Útil de Cozinha/Lavanderia,outro,9.60,Apêndice B Tabela B.1 (p. PDF 86; tipo de apto 45),prim
+oliveira-2014-ufc,tipo45-proj18,apartamento,indefinido,Aquiraz-CE,2008,Área Útil do Banheiro de Casal,banheiro,2.75,Apêndice B Tabela B.1 (p. PDF 86; tipo de apto 45),prim
+oliveira-2014-ufc,tipo45-proj18,apartamento,indefinido,Aquiraz-CE,2008,Área Útil do Banheiro 02,banheiro,2.75,Apêndice B Tabela B.1 (p. PDF 86; tipo de apto 45),prim
+oliveira-2014-ufc,tipo45-proj18,apartamento,indefinido,Aquiraz-CE,2008,Área Útil do Quarto de Casal,quarto,10.09,Apêndice B Tabela B.1 (p. PDF 86; tipo de apto 45),prim
+oliveira-2014-ufc,tipo45-proj18,apartamento,indefinido,Aquiraz-CE,2008,Área Útil do Quarto 02,quarto_solteiro,9.00,Apêndice B Tabela B.1 (p. PDF 86; tipo de apto 45),prim
+oliveira-2014-ufc,tipo45-proj18,apartamento,indefinido,Aquiraz-CE,2008,Área Útil da Sala,sala,21.59,Apêndice B Tabela B.1 (p. PDF 86; tipo de apto 45),prim
+oliveira-2014-ufc,tipo46-proj18,apartamento,indefinido,Aquiraz-CE,2008,Área Útil de Sacadas e Varandas,varanda,17.37,Apêndice B Tabela B.1 (p. PDF 86; tipo de apto 46),prim
+oliveira-2014-ufc,tipo46-proj18,apartamento,indefinido,Aquiraz-CE,2008,Área Útil de Circulação Interna dos Apartamentos,circulacao,1.90,Apêndice B Tabela B.1 (p. PDF 86; tipo de apto 46),prim
+oliveira-2014-ufc,tipo46-proj18,apartamento,indefinido,Aquiraz-CE,2008,Área Útil de Cozinha/Lavanderia,outro,7.88,Apêndice B Tabela B.1 (p. PDF 86; tipo de apto 46),prim
+oliveira-2014-ufc,tipo46-proj18,apartamento,indefinido,Aquiraz-CE,2008,Área Útil do Banheiro de Casal,banheiro,3.00,Apêndice B Tabela B.1 (p. PDF 86; tipo de apto 46),prim
+oliveira-2014-ufc,tipo46-proj18,apartamento,indefinido,Aquiraz-CE,2008,Área Útil do Banheiro 02,banheiro,3.00,Apêndice B Tabela B.1 (p. PDF 86; tipo de apto 46),prim
+oliveira-2014-ufc,tipo46-proj18,apartamento,indefinido,Aquiraz-CE,2008,Área Útil do Quarto de Casal,quarto,12.00,Apêndice B Tabela B.1 (p. PDF 86; tipo de apto 46),prim
+oliveira-2014-ufc,tipo46-proj18,apartamento,indefinido,Aquiraz-CE,2008,Área Útil do Quarto 02,quarto_solteiro,12.00,Apêndice B Tabela B.1 (p. PDF 86; tipo de apto 46),prim
+oliveira-2014-ufc,tipo46-proj18,apartamento,indefinido,Aquiraz-CE,2008,Área Útil da Sala,sala,20.46,Apêndice B Tabela B.1 (p. PDF 86; tipo de apto 46),prim
+oliveira-2014-ufc,tipo47-proj19,apartamento,indefinido,Aquiraz-CE,2008,Área Útil de Sacadas e Varandas,varanda,7.95,Apêndice B Tabela B.1 (p. PDF 86; tipo de apto 47),prim
+oliveira-2014-ufc,tipo47-proj19,apartamento,indefinido,Aquiraz-CE,2008,Área Útil de Circulação Interna dos Apartamentos,circulacao,3.66,Apêndice B Tabela B.1 (p. PDF 86; tipo de apto 47),prim
+oliveira-2014-ufc,tipo47-proj19,apartamento,indefinido,Aquiraz-CE,2008,Área Útil de Cozinha/Lavanderia,outro,6.56,Apêndice B Tabela B.1 (p. PDF 86; tipo de apto 47),prim
+oliveira-2014-ufc,tipo47-proj19,apartamento,indefinido,Aquiraz-CE,2008,Área Útil do Banheiro de Casal,banheiro,3.68,Apêndice B Tabela B.1 (p. PDF 86; tipo de apto 47),prim
+oliveira-2014-ufc,tipo47-proj19,apartamento,indefinido,Aquiraz-CE,2008,Área Útil do Banheiro 02,banheiro,3.68,Apêndice B Tabela B.1 (p. PDF 86; tipo de apto 47),prim
+oliveira-2014-ufc,tipo47-proj19,apartamento,indefinido,Aquiraz-CE,2008,Área Útil do Quarto de Casal,quarto,12.00,Apêndice B Tabela B.1 (p. PDF 86; tipo de apto 47),prim
+oliveira-2014-ufc,tipo47-proj19,apartamento,indefinido,Aquiraz-CE,2008,Área Útil do Quarto 02,quarto_solteiro,8.12,Apêndice B Tabela B.1 (p. PDF 86; tipo de apto 47),prim
+oliveira-2014-ufc,tipo47-proj19,apartamento,indefinido,Aquiraz-CE,2008,Área Útil da Sala,sala,16.50,Apêndice B Tabela B.1 (p. PDF 86; tipo de apto 47),prim
+oliveira-2014-ufc,tipo48-proj19,apartamento,indefinido,Aquiraz-CE,2008,Área Útil de Sacadas e Varandas,varanda,8.49,Apêndice B Tabela B.1 (p. PDF 87; tipo de apto 48),prim
+oliveira-2014-ufc,tipo48-proj19,apartamento,indefinido,Aquiraz-CE,2008,Área Útil de Circulação Interna dos Apartamentos,circulacao,4.67,Apêndice B Tabela B.1 (p. PDF 87; tipo de apto 48),prim
+oliveira-2014-ufc,tipo48-proj19,apartamento,indefinido,Aquiraz-CE,2008,Área Útil de Cozinha/Lavanderia,outro,7.21,Apêndice B Tabela B.1 (p. PDF 87; tipo de apto 48),prim
+oliveira-2014-ufc,tipo48-proj19,apartamento,indefinido,Aquiraz-CE,2008,Área Útil do Banheiro de Casal,banheiro,4.06,Apêndice B Tabela B.1 (p. PDF 87; tipo de apto 48),prim
+oliveira-2014-ufc,tipo48-proj19,apartamento,indefinido,Aquiraz-CE,2008,Área Útil do Banheiro 02,banheiro,4.06,Apêndice B Tabela B.1 (p. PDF 87; tipo de apto 48),prim
+oliveira-2014-ufc,tipo48-proj19,apartamento,indefinido,Aquiraz-CE,2008,Área Útil do Quarto de Casal,quarto,13.58,Apêndice B Tabela B.1 (p. PDF 87; tipo de apto 48),prim
+oliveira-2014-ufc,tipo48-proj19,apartamento,indefinido,Aquiraz-CE,2008,Área Útil do Quarto 02,quarto_solteiro,9.52,Apêndice B Tabela B.1 (p. PDF 87; tipo de apto 48),prim
+oliveira-2014-ufc,tipo48-proj19,apartamento,indefinido,Aquiraz-CE,2008,Área Útil da Sala,sala,18.02,Apêndice B Tabela B.1 (p. PDF 87; tipo de apto 48),prim
+oliveira-2014-ufc,tipo49-proj20,apartamento,indefinido,Aquiraz-CE,2008,Área Útil de Sacadas e Varandas,varanda,8.40,Apêndice B Tabela B.1 (p. PDF 87; tipo de apto 49),prim
+oliveira-2014-ufc,tipo49-proj20,apartamento,indefinido,Aquiraz-CE,2008,Área Útil de Circulação Interna dos Apartamentos,circulacao,3.92,Apêndice B Tabela B.1 (p. PDF 87; tipo de apto 49),prim
+oliveira-2014-ufc,tipo49-proj20,apartamento,indefinido,Aquiraz-CE,2008,Área Útil de Cozinha/Lavanderia,outro,7.92,Apêndice B Tabela B.1 (p. PDF 87; tipo de apto 49),prim
+oliveira-2014-ufc,tipo49-proj20,apartamento,indefinido,Aquiraz-CE,2008,Área Útil do Banheiro de Casal,banheiro,3.20,Apêndice B Tabela B.1 (p. PDF 87; tipo de apto 49),prim
+oliveira-2014-ufc,tipo49-proj20,apartamento,indefinido,Aquiraz-CE,2008,Área Útil do Banheiro 02,banheiro,3.34,Apêndice B Tabela B.1 (p. PDF 87; tipo de apto 49),prim
+oliveira-2014-ufc,tipo49-proj20,apartamento,indefinido,Aquiraz-CE,2008,Área Útil do Quarto de Casal,quarto,12.04,Apêndice B Tabela B.1 (p. PDF 87; tipo de apto 49),prim
+oliveira-2014-ufc,tipo49-proj20,apartamento,indefinido,Aquiraz-CE,2008,Área Útil do Quarto 02,quarto_solteiro,9.13,Apêndice B Tabela B.1 (p. PDF 87; tipo de apto 49),prim
+oliveira-2014-ufc,tipo49-proj20,apartamento,indefinido,Aquiraz-CE,2008,Área Útil da Sala,sala,18.11,Apêndice B Tabela B.1 (p. PDF 87; tipo de apto 49),prim
+oliveira-2014-ufc,tipo50-proj20,apartamento,indefinido,Aquiraz-CE,2008,Área Útil de Sacadas e Varandas,varanda,8.35,Apêndice B Tabela B.1 (p. PDF 87; tipo de apto 50),prim
+oliveira-2014-ufc,tipo50-proj20,apartamento,indefinido,Aquiraz-CE,2008,Área Útil de Circulação Interna dos Apartamentos,circulacao,3.74,Apêndice B Tabela B.1 (p. PDF 87; tipo de apto 50),prim
+oliveira-2014-ufc,tipo50-proj20,apartamento,indefinido,Aquiraz-CE,2008,Área Útil de Cozinha/Lavanderia,outro,7.97,Apêndice B Tabela B.1 (p. PDF 87; tipo de apto 50),prim
+oliveira-2014-ufc,tipo50-proj20,apartamento,indefinido,Aquiraz-CE,2008,Área Útil do Banheiro de Casal,banheiro,3.20,Apêndice B Tabela B.1 (p. PDF 87; tipo de apto 50),prim
+oliveira-2014-ufc,tipo50-proj20,apartamento,indefinido,Aquiraz-CE,2008,Área Útil do Banheiro 02,banheiro,3.34,Apêndice B Tabela B.1 (p. PDF 87; tipo de apto 50),prim
+oliveira-2014-ufc,tipo50-proj20,apartamento,indefinido,Aquiraz-CE,2008,Área Útil do Quarto de Casal,quarto,12.04,Apêndice B Tabela B.1 (p. PDF 87; tipo de apto 50),prim
+oliveira-2014-ufc,tipo50-proj20,apartamento,indefinido,Aquiraz-CE,2008,Área Útil do Quarto 02,quarto_solteiro,9.13,Apêndice B Tabela B.1 (p. PDF 87; tipo de apto 50),prim
+oliveira-2014-ufc,tipo50-proj20,apartamento,indefinido,Aquiraz-CE,2008,Área Útil da Sala,sala,13.40,Apêndice B Tabela B.1 (p. PDF 87; tipo de apto 50),prim
+oliveira-2014-ufc,tipo51-proj21,apartamento,indefinido,Aquiraz-CE,2008,Área Útil de Sacadas e Varandas,varanda,3.55,Apêndice B Tabela B.1 (p. PDF 87; tipo de apto 51),prim
+oliveira-2014-ufc,tipo51-proj21,apartamento,indefinido,Aquiraz-CE,2008,Área Útil de Circulação Interna dos Apartamentos,circulacao,6.92,Apêndice B Tabela B.1 (p. PDF 87; tipo de apto 51),prim
+oliveira-2014-ufc,tipo51-proj21,apartamento,indefinido,Aquiraz-CE,2008,Área Útil de Cozinha/Lavanderia,outro,9.16,Apêndice B Tabela B.1 (p. PDF 87; tipo de apto 51),prim
+oliveira-2014-ufc,tipo51-proj21,apartamento,indefinido,Aquiraz-CE,2008,Área Útil do Banheiro de Casal,banheiro,4.06,Apêndice B Tabela B.1 (p. PDF 87; tipo de apto 51),prim
+oliveira-2014-ufc,tipo51-proj21,apartamento,indefinido,Aquiraz-CE,2008,Área Útil do Banheiro 02,banheiro,4.06,Apêndice B Tabela B.1 (p. PDF 87; tipo de apto 51),prim
+oliveira-2014-ufc,tipo51-proj21,apartamento,indefinido,Aquiraz-CE,2008,Área Útil do Quarto de Casal,quarto,14.00,Apêndice B Tabela B.1 (p. PDF 87; tipo de apto 51),prim
+oliveira-2014-ufc,tipo51-proj21,apartamento,indefinido,Aquiraz-CE,2008,Área Útil do Quarto 02,quarto_solteiro,11.90,Apêndice B Tabela B.1 (p. PDF 87; tipo de apto 51),prim
+oliveira-2014-ufc,tipo51-proj21,apartamento,indefinido,Aquiraz-CE,2008,Área Útil da Sala,sala,12.36,Apêndice B Tabela B.1 (p. PDF 87; tipo de apto 51),prim
+oliveira-2014-ufc,tipo52-proj21,apartamento,indefinido,Aquiraz-CE,2008,Área Útil de Sacadas e Varandas,varanda,3.55,Apêndice B Tabela B.1 (p. PDF 87; tipo de apto 52),prim
+oliveira-2014-ufc,tipo52-proj21,apartamento,indefinido,Aquiraz-CE,2008,Área Útil de Circulação Interna dos Apartamentos,circulacao,3.78,Apêndice B Tabela B.1 (p. PDF 87; tipo de apto 52),prim
+oliveira-2014-ufc,tipo52-proj21,apartamento,indefinido,Aquiraz-CE,2008,Área Útil de Cozinha/Lavanderia,outro,6.40,Apêndice B Tabela B.1 (p. PDF 87; tipo de apto 52),prim
+oliveira-2014-ufc,tipo52-proj21,apartamento,indefinido,Aquiraz-CE,2008,Área Útil do Banheiro de Casal,banheiro,3.64,Apêndice B Tabela B.1 (p. PDF 87; tipo de apto 52),prim
+oliveira-2014-ufc,tipo52-proj21,apartamento,indefinido,Aquiraz-CE,2008,Área Útil do Banheiro 02,banheiro,3.73,Apêndice B Tabela B.1 (p. PDF 87; tipo de apto 52),prim
+oliveira-2014-ufc,tipo52-proj21,apartamento,indefinido,Aquiraz-CE,2008,Área Útil do Quarto de Casal,quarto,12.04,Apêndice B Tabela B.1 (p. PDF 87; tipo de apto 52),prim
+oliveira-2014-ufc,tipo52-proj21,apartamento,indefinido,Aquiraz-CE,2008,Área Útil do Quarto 02,quarto_solteiro,7.89,Apêndice B Tabela B.1 (p. PDF 87; tipo de apto 52),prim
+oliveira-2014-ufc,tipo52-proj21,apartamento,indefinido,Aquiraz-CE,2008,Área Útil da Sala,sala,13.22,Apêndice B Tabela B.1 (p. PDF 87; tipo de apto 52),prim
+oliveira-2014-ufc,tipo53-proj22,apartamento,indefinido,Aquiraz-CE,2008,Área Útil de Sacadas e Varandas,varanda,7.34,Apêndice B Tabela B.1 (p. PDF 87; tipo de apto 53),prim
+oliveira-2014-ufc,tipo53-proj22,apartamento,indefinido,Aquiraz-CE,2008,Área Útil de Circulação Interna dos Apartamentos,circulacao,3.68,Apêndice B Tabela B.1 (p. PDF 87; tipo de apto 53),prim
+oliveira-2014-ufc,tipo53-proj22,apartamento,indefinido,Aquiraz-CE,2008,Área Útil de Cozinha/Lavanderia,outro,6.32,Apêndice B Tabela B.1 (p. PDF 87; tipo de apto 53),prim
+oliveira-2014-ufc,tipo53-proj22,apartamento,indefinido,Aquiraz-CE,2008,Área Útil do Banheiro de Casal,banheiro,3.64,Apêndice B Tabela B.1 (p. PDF 87; tipo de apto 53),prim
+oliveira-2014-ufc,tipo53-proj22,apartamento,indefinido,Aquiraz-CE,2008,Área Útil do Banheiro 02,banheiro,3.73,Apêndice B Tabela B.1 (p. PDF 87; tipo de apto 53),prim
+oliveira-2014-ufc,tipo53-proj22,apartamento,indefinido,Aquiraz-CE,2008,Área Útil do Quarto de Casal,quarto,12.04,Apêndice B Tabela B.1 (p. PDF 87; tipo de apto 53),prim
+oliveira-2014-ufc,tipo53-proj22,apartamento,indefinido,Aquiraz-CE,2008,Área Útil do Quarto 02,quarto_solteiro,8.12,Apêndice B Tabela B.1 (p. PDF 87; tipo de apto 53),prim
+oliveira-2014-ufc,tipo53-proj22,apartamento,indefinido,Aquiraz-CE,2008,Área Útil da Sala,sala,14.24,Apêndice B Tabela B.1 (p. PDF 87; tipo de apto 53),prim
+oliveira-2014-ufc,tipo54-proj22,apartamento,indefinido,Aquiraz-CE,2008,Área Útil de Sacadas e Varandas,varanda,3.65,Apêndice B Tabela B.1 (p. PDF 88; tipo de apto 54),prim
+oliveira-2014-ufc,tipo54-proj22,apartamento,indefinido,Aquiraz-CE,2008,Área Útil de Circulação Interna dos Apartamentos,circulacao,3.68,Apêndice B Tabela B.1 (p. PDF 88; tipo de apto 54),prim
+oliveira-2014-ufc,tipo54-proj22,apartamento,indefinido,Aquiraz-CE,2008,Área Útil de Cozinha/Lavanderia,outro,6.32,Apêndice B Tabela B.1 (p. PDF 88; tipo de apto 54),prim
+oliveira-2014-ufc,tipo54-proj22,apartamento,indefinido,Aquiraz-CE,2008,Área Útil do Banheiro de Casal,banheiro,3.64,Apêndice B Tabela B.1 (p. PDF 88; tipo de apto 54),prim
+oliveira-2014-ufc,tipo54-proj22,apartamento,indefinido,Aquiraz-CE,2008,Área Útil do Banheiro 02,banheiro,3.73,Apêndice B Tabela B.1 (p. PDF 88; tipo de apto 54),prim
+oliveira-2014-ufc,tipo54-proj22,apartamento,indefinido,Aquiraz-CE,2008,Área Útil do Quarto de Casal,quarto,12.04,Apêndice B Tabela B.1 (p. PDF 88; tipo de apto 54),prim
+oliveira-2014-ufc,tipo54-proj22,apartamento,indefinido,Aquiraz-CE,2008,Área Útil do Quarto 02,quarto_solteiro,8.12,Apêndice B Tabela B.1 (p. PDF 88; tipo de apto 54),prim
+oliveira-2014-ufc,tipo54-proj22,apartamento,indefinido,Aquiraz-CE,2008,Área Útil da Sala,sala,14.24,Apêndice B Tabela B.1 (p. PDF 88; tipo de apto 54),prim
+oliveira-2014-ufc,tipo55-proj22,apartamento,indefinido,Aquiraz-CE,2008,Área Útil de Sacadas e Varandas,varanda,3.65,Apêndice B Tabela B.1 (p. PDF 88; tipo de apto 55),prim
+oliveira-2014-ufc,tipo55-proj22,apartamento,indefinido,Aquiraz-CE,2008,Área Útil de Circulação Interna dos Apartamentos,circulacao,3.68,Apêndice B Tabela B.1 (p. PDF 88; tipo de apto 55),prim
+oliveira-2014-ufc,tipo55-proj22,apartamento,indefinido,Aquiraz-CE,2008,Área Útil de Cozinha/Lavanderia,outro,6.32,Apêndice B Tabela B.1 (p. PDF 88; tipo de apto 55),prim
+oliveira-2014-ufc,tipo55-proj22,apartamento,indefinido,Aquiraz-CE,2008,Área Útil do Banheiro de Casal,banheiro,3.64,Apêndice B Tabela B.1 (p. PDF 88; tipo de apto 55),prim
+oliveira-2014-ufc,tipo55-proj22,apartamento,indefinido,Aquiraz-CE,2008,Área Útil do Banheiro 02,banheiro,3.73,Apêndice B Tabela B.1 (p. PDF 88; tipo de apto 55),prim
+oliveira-2014-ufc,tipo55-proj22,apartamento,indefinido,Aquiraz-CE,2008,Área Útil do Quarto de Casal,quarto,12.04,Apêndice B Tabela B.1 (p. PDF 88; tipo de apto 55),prim
+oliveira-2014-ufc,tipo55-proj22,apartamento,indefinido,Aquiraz-CE,2008,Área Útil do Quarto 02,quarto_solteiro,8.12,Apêndice B Tabela B.1 (p. PDF 88; tipo de apto 55),prim
+oliveira-2014-ufc,tipo55-proj22,apartamento,indefinido,Aquiraz-CE,2008,Área Útil da Sala,sala,14.24,Apêndice B Tabela B.1 (p. PDF 88; tipo de apto 55),prim
+oliveira-2014-ufc,tipo56-proj22,apartamento,indefinido,Aquiraz-CE,2008,Área Útil de Sacadas e Varandas,varanda,9.92,Apêndice B Tabela B.1 (p. PDF 88; tipo de apto 56),prim
+oliveira-2014-ufc,tipo56-proj22,apartamento,indefinido,Aquiraz-CE,2008,Área Útil de Circulação Interna dos Apartamentos,circulacao,2.93,Apêndice B Tabela B.1 (p. PDF 88; tipo de apto 56),prim
+oliveira-2014-ufc,tipo56-proj22,apartamento,indefinido,Aquiraz-CE,2008,Área Útil de Cozinha/Lavanderia,outro,9.11,Apêndice B Tabela B.1 (p. PDF 88; tipo de apto 56),prim
+oliveira-2014-ufc,tipo56-proj22,apartamento,indefinido,Aquiraz-CE,2008,Área Útil do Banheiro de Casal,banheiro,3.78,Apêndice B Tabela B.1 (p. PDF 88; tipo de apto 56),prim
+oliveira-2014-ufc,tipo56-proj22,apartamento,indefinido,Aquiraz-CE,2008,Área Útil do Banheiro 02,banheiro,4.06,Apêndice B Tabela B.1 (p. PDF 88; tipo de apto 56),prim
+oliveira-2014-ufc,tipo56-proj22,apartamento,indefinido,Aquiraz-CE,2008,Área Útil do Quarto de Casal,quarto,14.81,Apêndice B Tabela B.1 (p. PDF 88; tipo de apto 56),prim
+oliveira-2014-ufc,tipo56-proj22,apartamento,indefinido,Aquiraz-CE,2008,Área Útil do Quarto 02,quarto_solteiro,9.94,Apêndice B Tabela B.1 (p. PDF 88; tipo de apto 56),prim
+oliveira-2014-ufc,tipo56-proj22,apartamento,indefinido,Aquiraz-CE,2008,Área Útil da Sala,sala,16.21,Apêndice B Tabela B.1 (p. PDF 88; tipo de apto 56),prim
+oliveira-2014-ufc,tipo57-proj22,apartamento,indefinido,Aquiraz-CE,2008,Área Útil de Sacadas e Varandas,varanda,7.95,Apêndice B Tabela B.1 (p. PDF 88; tipo de apto 57),prim
+oliveira-2014-ufc,tipo57-proj22,apartamento,indefinido,Aquiraz-CE,2008,Área Útil de Circulação Interna dos Apartamentos,circulacao,2.66,Apêndice B Tabela B.1 (p. PDF 88; tipo de apto 57),prim
+oliveira-2014-ufc,tipo57-proj22,apartamento,indefinido,Aquiraz-CE,2008,Área Útil de Cozinha/Lavanderia,outro,8.73,Apêndice B Tabela B.1 (p. PDF 88; tipo de apto 57),prim
+oliveira-2014-ufc,tipo57-proj22,apartamento,indefinido,Aquiraz-CE,2008,Área Útil do Banheiro de Casal,banheiro,5.04,Apêndice B Tabela B.1 (p. PDF 88; tipo de apto 57),prim
+oliveira-2014-ufc,tipo57-proj22,apartamento,indefinido,Aquiraz-CE,2008,Área Útil do Banheiro 02,banheiro,3.78,Apêndice B Tabela B.1 (p. PDF 88; tipo de apto 57),prim
+oliveira-2014-ufc,tipo57-proj22,apartamento,indefinido,Aquiraz-CE,2008,Área Útil do Quarto de Casal,quarto,12.00,Apêndice B Tabela B.1 (p. PDF 88; tipo de apto 57),prim
+oliveira-2014-ufc,tipo57-proj22,apartamento,indefinido,Aquiraz-CE,2008,Área Útil do Quarto 02,quarto_solteiro,8.00,Apêndice B Tabela B.1 (p. PDF 88; tipo de apto 57),prim
+oliveira-2014-ufc,tipo57-proj22,apartamento,indefinido,Aquiraz-CE,2008,Área Útil do Quarto 03,quarto_solteiro,6.86,Apêndice B Tabela B.1 (p. PDF 88; tipo de apto 57),prim
+oliveira-2014-ufc,tipo57-proj22,apartamento,indefinido,Aquiraz-CE,2008,Área Útil da Sala,sala,27.59,Apêndice B Tabela B.1 (p. PDF 88; tipo de apto 57),prim
+oliveira-2014-ufc,tipo58-proj23,apartamento,indefinido,Aquiraz-CE,2009,Área Útil de Sacadas e Varandas,varanda,8.10,Apêndice B Tabela B.1 (p. PDF 88; tipo de apto 58),prim
+oliveira-2014-ufc,tipo58-proj23,apartamento,indefinido,Aquiraz-CE,2009,Área Útil de Circulação Interna dos Apartamentos,circulacao,1.05,Apêndice B Tabela B.1 (p. PDF 88; tipo de apto 58),prim
+oliveira-2014-ufc,tipo58-proj23,apartamento,indefinido,Aquiraz-CE,2009,Área Útil de Cozinha/Lavanderia,outro,5.27,Apêndice B Tabela B.1 (p. PDF 88; tipo de apto 58),prim
+oliveira-2014-ufc,tipo58-proj23,apartamento,indefinido,Aquiraz-CE,2009,Área Útil do Banheiro de Casal,banheiro,2.40,Apêndice B Tabela B.1 (p. PDF 88; tipo de apto 58),prim
+oliveira-2014-ufc,tipo58-proj23,apartamento,indefinido,Aquiraz-CE,2009,Área Útil do Quarto de Casal,quarto,7.83,Apêndice B Tabela B.1 (p. PDF 88; tipo de apto 58),prim
+oliveira-2014-ufc,tipo58-proj23,apartamento,indefinido,Aquiraz-CE,2009,Área Útil da Sala,sala,9.56,Apêndice B Tabela B.1 (p. PDF 88; tipo de apto 58),prim
+oliveira-2014-ufc,tipo59-proj23,apartamento,indefinido,Aquiraz-CE,2009,Área Útil de Sacadas e Varandas,varanda,16.60,Apêndice B Tabela B.1 (p. PDF 88; tipo de apto 59),prim
+oliveira-2014-ufc,tipo59-proj23,apartamento,indefinido,Aquiraz-CE,2009,Área Útil de Circulação Interna dos Apartamentos,circulacao,13.98,Apêndice B Tabela B.1 (p. PDF 88; tipo de apto 59),prim
+oliveira-2014-ufc,tipo59-proj23,apartamento,indefinido,Aquiraz-CE,2009,Área Útil de Cozinha/Lavanderia,outro,4.32,Apêndice B Tabela B.1 (p. PDF 88; tipo de apto 59),prim
+oliveira-2014-ufc,tipo59-proj23,apartamento,indefinido,Aquiraz-CE,2009,Área Útil do Banheiro de Casal,banheiro,5.12,Apêndice B Tabela B.1 (p. PDF 88; tipo de apto 59),prim
+oliveira-2014-ufc,tipo59-proj23,apartamento,indefinido,Aquiraz-CE,2009,Área Útil do Banheiro 02,banheiro,2.46,Apêndice B Tabela B.1 (p. PDF 88; tipo de apto 59),prim
+oliveira-2014-ufc,tipo59-proj23,apartamento,indefinido,Aquiraz-CE,2009,Área Útil do Quarto de Casal,quarto,14.56,Apêndice B Tabela B.1 (p. PDF 88; tipo de apto 59),prim
+oliveira-2014-ufc,tipo59-proj23,apartamento,indefinido,Aquiraz-CE,2009,Área Útil do Quarto 02,quarto_solteiro,15.56,Apêndice B Tabela B.1 (p. PDF 88; tipo de apto 59),prim
+oliveira-2014-ufc,tipo59-proj23,apartamento,indefinido,Aquiraz-CE,2009,Área Útil do Quarto 03,quarto_solteiro,9.60,Apêndice B Tabela B.1 (p. PDF 88; tipo de apto 59),prim
+oliveira-2014-ufc,tipo59-proj23,apartamento,indefinido,Aquiraz-CE,2009,Área Útil da Sala,sala,26.52,Apêndice B Tabela B.1 (p. PDF 88; tipo de apto 59),prim
+oliveira-2014-ufc,tipo60-proj23,apartamento,indefinido,Aquiraz-CE,2009,Área Útil de Sacadas e Varandas,varanda,24.52,Apêndice B Tabela B.1 (p. PDF 89; tipo de apto 60),prim
+oliveira-2014-ufc,tipo60-proj23,apartamento,indefinido,Aquiraz-CE,2009,Área Útil de Circulação Interna dos Apartamentos,circulacao,9.62,Apêndice B Tabela B.1 (p. PDF 89; tipo de apto 60),prim
+oliveira-2014-ufc,tipo60-proj23,apartamento,indefinido,Aquiraz-CE,2009,Área Útil de Cozinha/Lavanderia,outro,8.38,Apêndice B Tabela B.1 (p. PDF 89; tipo de apto 60),prim
+oliveira-2014-ufc,tipo60-proj23,apartamento,indefinido,Aquiraz-CE,2009,Área Útil do Banheiro de Casal,banheiro,2.64,Apêndice B Tabela B.1 (p. PDF 89; tipo de apto 60),prim
+oliveira-2014-ufc,tipo60-proj23,apartamento,indefinido,Aquiraz-CE,2009,Área Útil do Banheiro 02,banheiro,2.64,Apêndice B Tabela B.1 (p. PDF 89; tipo de apto 60),prim
+oliveira-2014-ufc,tipo60-proj23,apartamento,indefinido,Aquiraz-CE,2009,Área Útil do Quarto de Empregada,outro,5.28,Apêndice B Tabela B.1 (p. PDF 89; tipo de apto 60),prim
+oliveira-2014-ufc,tipo60-proj23,apartamento,indefinido,Aquiraz-CE,2009,Área Útil do Quarto de Casal,quarto,10.73,Apêndice B Tabela B.1 (p. PDF 89; tipo de apto 60),prim
+oliveira-2014-ufc,tipo60-proj23,apartamento,indefinido,Aquiraz-CE,2009,Área Útil do Quarto 02,quarto_solteiro,10.00,Apêndice B Tabela B.1 (p. PDF 89; tipo de apto 60),prim
+oliveira-2014-ufc,tipo60-proj23,apartamento,indefinido,Aquiraz-CE,2009,Área Útil do Quarto 03,quarto_solteiro,10.73,Apêndice B Tabela B.1 (p. PDF 89; tipo de apto 60),prim
+oliveira-2014-ufc,tipo60-proj23,apartamento,indefinido,Aquiraz-CE,2009,Área Útil da Sala,sala,29.73,Apêndice B Tabela B.1 (p. PDF 89; tipo de apto 60),prim
+oliveira-2014-ufc,tipo61-proj23,apartamento,indefinido,Aquiraz-CE,2009,Área Útil de Sacadas e Varandas,varanda,8.10,Apêndice B Tabela B.1 (p. PDF 89; tipo de apto 61),prim
+oliveira-2014-ufc,tipo61-proj23,apartamento,indefinido,Aquiraz-CE,2009,Área Útil de Circulação Interna dos Apartamentos,circulacao,4.31,Apêndice B Tabela B.1 (p. PDF 89; tipo de apto 61),prim
+oliveira-2014-ufc,tipo61-proj23,apartamento,indefinido,Aquiraz-CE,2009,Área Útil de Cozinha/Lavanderia,outro,3.71,Apêndice B Tabela B.1 (p. PDF 89; tipo de apto 61),prim
+oliveira-2014-ufc,tipo61-proj23,apartamento,indefinido,Aquiraz-CE,2009,Área Útil do Banheiro de Casal,banheiro,2.40,Apêndice B Tabela B.1 (p. PDF 89; tipo de apto 61),prim
+oliveira-2014-ufc,tipo61-proj23,apartamento,indefinido,Aquiraz-CE,2009,Área Útil do Quarto de Casal,quarto,7.83,Apêndice B Tabela B.1 (p. PDF 89; tipo de apto 61),prim
+oliveira-2014-ufc,tipo61-proj23,apartamento,indefinido,Aquiraz-CE,2009,Área Útil da Sala,sala,7.78,Apêndice B Tabela B.1 (p. PDF 89; tipo de apto 61),prim
+oliveira-2014-ufc,tipo62-proj24,apartamento,indefinido,Aquiraz-CE,2010,Área Útil de Sacadas e Varandas,varanda,11.67,Apêndice B Tabela B.1 (p. PDF 89; tipo de apto 62),prim
+oliveira-2014-ufc,tipo62-proj24,apartamento,indefinido,Aquiraz-CE,2010,Área Útil de Circulação Interna dos Apartamentos,circulacao,5.04,Apêndice B Tabela B.1 (p. PDF 89; tipo de apto 62),prim
+oliveira-2014-ufc,tipo62-proj24,apartamento,indefinido,Aquiraz-CE,2010,Área Útil de Cozinha/Lavanderia,outro,9.42,Apêndice B Tabela B.1 (p. PDF 89; tipo de apto 62),prim
+oliveira-2014-ufc,tipo62-proj24,apartamento,indefinido,Aquiraz-CE,2010,Área Útil do Banheiro de Casal,banheiro,3.99,Apêndice B Tabela B.1 (p. PDF 89; tipo de apto 62),prim
+oliveira-2014-ufc,tipo62-proj24,apartamento,indefinido,Aquiraz-CE,2010,Área Útil do Banheiro 02,banheiro,2.21,Apêndice B Tabela B.1 (p. PDF 89; tipo de apto 62),prim
+oliveira-2014-ufc,tipo62-proj24,apartamento,indefinido,Aquiraz-CE,2010,Área Útil do Quarto de Casal,quarto,12.58,Apêndice B Tabela B.1 (p. PDF 89; tipo de apto 62),prim
+oliveira-2014-ufc,tipo62-proj24,apartamento,indefinido,Aquiraz-CE,2010,Área Útil do Quarto 02,quarto_solteiro,10.88,Apêndice B Tabela B.1 (p. PDF 89; tipo de apto 62),prim
+oliveira-2014-ufc,tipo62-proj24,apartamento,indefinido,Aquiraz-CE,2010,Área Útil da Sala,sala,16.11,Apêndice B Tabela B.1 (p. PDF 89; tipo de apto 62),prim
+oliveira-2014-ufc,tipo63-proj25,apartamento,indefinido,Aquiraz-CE,2010,Área Útil de Sacadas e Varandas,varanda,11.63,Apêndice B Tabela B.1 (p. PDF 89; tipo de apto 63),prim
+oliveira-2014-ufc,tipo63-proj25,apartamento,indefinido,Aquiraz-CE,2010,Área Útil de Circulação Interna dos Apartamentos,circulacao,3.60,Apêndice B Tabela B.1 (p. PDF 89; tipo de apto 63),prim
+oliveira-2014-ufc,tipo63-proj25,apartamento,indefinido,Aquiraz-CE,2010,Área Útil de Cozinha/Lavanderia,outro,10.06,Apêndice B Tabela B.1 (p. PDF 89; tipo de apto 63),prim
+oliveira-2014-ufc,tipo63-proj25,apartamento,indefinido,Aquiraz-CE,2010,Área Útil da Despensa,despensa,0.52,Apêndice B Tabela B.1 (p. PDF 89; tipo de apto 63),prim
+oliveira-2014-ufc,tipo63-proj25,apartamento,indefinido,Aquiraz-CE,2010,Área Útil do Banheiro de Casal,banheiro,3.57,Apêndice B Tabela B.1 (p. PDF 89; tipo de apto 63),prim
+oliveira-2014-ufc,tipo63-proj25,apartamento,indefinido,Aquiraz-CE,2010,Área Útil do Banheiro 02,banheiro,2.62,Apêndice B Tabela B.1 (p. PDF 89; tipo de apto 63),prim
+oliveira-2014-ufc,tipo63-proj25,apartamento,indefinido,Aquiraz-CE,2010,Área Útil do Banheiro Serviços,banheiro,1.50,Apêndice B Tabela B.1 (p. PDF 89; tipo de apto 63),prim
+oliveira-2014-ufc,tipo63-proj25,apartamento,indefinido,Aquiraz-CE,2010,Área Útil do Quarto de Casal,quarto,10.36,Apêndice B Tabela B.1 (p. PDF 89; tipo de apto 63),prim
+oliveira-2014-ufc,tipo63-proj25,apartamento,indefinido,Aquiraz-CE,2010,Área Útil do Quarto 02,quarto_solteiro,8.25,Apêndice B Tabela B.1 (p. PDF 89; tipo de apto 63),prim
+oliveira-2014-ufc,tipo63-proj25,apartamento,indefinido,Aquiraz-CE,2010,Área Útil do Quarto 03,quarto_solteiro,7.54,Apêndice B Tabela B.1 (p. PDF 89; tipo de apto 63),prim
+oliveira-2014-ufc,tipo63-proj25,apartamento,indefinido,Aquiraz-CE,2010,Área Útil da Sala,sala,17.76,Apêndice B Tabela B.1 (p. PDF 89; tipo de apto 63),prim
+oliveira-2014-ufc,tipo64-proj25,apartamento,indefinido,Aquiraz-CE,2010,Área Útil de Sacadas e Varandas,varanda,11.63,Apêndice B Tabela B.1 (p. PDF 89; tipo de apto 64),prim
+oliveira-2014-ufc,tipo64-proj25,apartamento,indefinido,Aquiraz-CE,2010,Área Útil de Circulação Interna dos Apartamentos,circulacao,3.53,Apêndice B Tabela B.1 (p. PDF 89; tipo de apto 64),prim
+oliveira-2014-ufc,tipo64-proj25,apartamento,indefinido,Aquiraz-CE,2010,Área Útil de Cozinha/Lavanderia,outro,10.39,Apêndice B Tabela B.1 (p. PDF 89; tipo de apto 64),prim
+oliveira-2014-ufc,tipo64-proj25,apartamento,indefinido,Aquiraz-CE,2010,Área Útil da Despensa,despensa,0.49,Apêndice B Tabela B.1 (p. PDF 89; tipo de apto 64),prim
+oliveira-2014-ufc,tipo64-proj25,apartamento,indefinido,Aquiraz-CE,2010,Área Útil do Banheiro de Casal,banheiro,3.57,Apêndice B Tabela B.1 (p. PDF 89; tipo de apto 64),prim
+oliveira-2014-ufc,tipo64-proj25,apartamento,indefinido,Aquiraz-CE,2010,Área Útil do Banheiro 02,banheiro,2.61,Apêndice B Tabela B.1 (p. PDF 89; tipo de apto 64),prim
+oliveira-2014-ufc,tipo64-proj25,apartamento,indefinido,Aquiraz-CE,2010,Área Útil do Banheiro Serviços,banheiro,1.50,Apêndice B Tabela B.1 (p. PDF 89; tipo de apto 64),prim
+oliveira-2014-ufc,tipo64-proj25,apartamento,indefinido,Aquiraz-CE,2010,Área Útil do Quarto de Casal,quarto,10.36,Apêndice B Tabela B.1 (p. PDF 89; tipo de apto 64),prim
+oliveira-2014-ufc,tipo64-proj25,apartamento,indefinido,Aquiraz-CE,2010,Área Útil do Quarto 02,quarto_solteiro,9.05,Apêndice B Tabela B.1 (p. PDF 89; tipo de apto 64),prim
+oliveira-2014-ufc,tipo64-proj25,apartamento,indefinido,Aquiraz-CE,2010,Área Útil do Quarto 03,quarto_solteiro,7.54,Apêndice B Tabela B.1 (p. PDF 89; tipo de apto 64),prim
+oliveira-2014-ufc,tipo64-proj25,apartamento,indefinido,Aquiraz-CE,2010,Área Útil da Sala,sala,17.76,Apêndice B Tabela B.1 (p. PDF 89; tipo de apto 64),prim
+oliveira-2014-ufc,tipo65-proj25,apartamento,indefinido,Aquiraz-CE,2010,Área Útil de Sacadas e Varandas,varanda,10.26,Apêndice B Tabela B.1 (p. PDF 90; tipo de apto 65),prim
+oliveira-2014-ufc,tipo65-proj25,apartamento,indefinido,Aquiraz-CE,2010,Área Útil de Circulação Interna dos Apartamentos,circulacao,2.95,Apêndice B Tabela B.1 (p. PDF 90; tipo de apto 65),prim
+oliveira-2014-ufc,tipo65-proj25,apartamento,indefinido,Aquiraz-CE,2010,Área Útil de Cozinha/Lavanderia,outro,8.98,Apêndice B Tabela B.1 (p. PDF 90; tipo de apto 65),prim
+oliveira-2014-ufc,tipo65-proj25,apartamento,indefinido,Aquiraz-CE,2010,Área Útil da Despensa,despensa,0.35,Apêndice B Tabela B.1 (p. PDF 90; tipo de apto 65),prim
+oliveira-2014-ufc,tipo65-proj25,apartamento,indefinido,Aquiraz-CE,2010,Área Útil do Banheiro de Casal,banheiro,3.30,Apêndice B Tabela B.1 (p. PDF 90; tipo de apto 65),prim
+oliveira-2014-ufc,tipo65-proj25,apartamento,indefinido,Aquiraz-CE,2010,Área Útil do Banheiro 02,banheiro,2.75,Apêndice B Tabela B.1 (p. PDF 90; tipo de apto 65),prim
+oliveira-2014-ufc,tipo65-proj25,apartamento,indefinido,Aquiraz-CE,2010,Área Útil do Quarto de Casal,quarto,9.15,Apêndice B Tabela B.1 (p. PDF 90; tipo de apto 65),prim
+oliveira-2014-ufc,tipo65-proj25,apartamento,indefinido,Aquiraz-CE,2010,Área Útil do Quarto 02,quarto_solteiro,8.41,Apêndice B Tabela B.1 (p. PDF 90; tipo de apto 65),prim
+oliveira-2014-ufc,tipo65-proj25,apartamento,indefinido,Aquiraz-CE,2010,Área Útil da Sala,sala,16.25,Apêndice B Tabela B.1 (p. PDF 90; tipo de apto 65),prim
+oliveira-2014-ufc,tipo66-proj25,apartamento,indefinido,Aquiraz-CE,2010,Área Útil de Sacadas e Varandas,varanda,11.67,Apêndice B Tabela B.1 (p. PDF 90; tipo de apto 66),prim
+oliveira-2014-ufc,tipo66-proj25,apartamento,indefinido,Aquiraz-CE,2010,Área Útil de Circulação Interna dos Apartamentos,circulacao,3.72,Apêndice B Tabela B.1 (p. PDF 90; tipo de apto 66),prim
+oliveira-2014-ufc,tipo66-proj25,apartamento,indefinido,Aquiraz-CE,2010,Área Útil de Cozinha/Lavanderia,outro,10.00,Apêndice B Tabela B.1 (p. PDF 90; tipo de apto 66),prim
+oliveira-2014-ufc,tipo66-proj25,apartamento,indefinido,Aquiraz-CE,2010,Área Útil da Despensa,despensa,0.49,Apêndice B Tabela B.1 (p. PDF 90; tipo de apto 66),prim
+oliveira-2014-ufc,tipo66-proj25,apartamento,indefinido,Aquiraz-CE,2010,Área Útil do Banheiro de Casal,banheiro,3.51,Apêndice B Tabela B.1 (p. PDF 90; tipo de apto 66),prim
+oliveira-2014-ufc,tipo66-proj25,apartamento,indefinido,Aquiraz-CE,2010,Área Útil do Banheiro 02,banheiro,2.62,Apêndice B Tabela B.1 (p. PDF 90; tipo de apto 66),prim
+oliveira-2014-ufc,tipo66-proj25,apartamento,indefinido,Aquiraz-CE,2010,Área Útil do Banheiro Serviços,banheiro,1.50,Apêndice B Tabela B.1 (p. PDF 90; tipo de apto 66),prim
+oliveira-2014-ufc,tipo66-proj25,apartamento,indefinido,Aquiraz-CE,2010,Área Útil do Quarto de Casal,quarto,10.36,Apêndice B Tabela B.1 (p. PDF 90; tipo de apto 66),prim
+oliveira-2014-ufc,tipo66-proj25,apartamento,indefinido,Aquiraz-CE,2010,Área Útil do Quarto 02,quarto_solteiro,9.44,Apêndice B Tabela B.1 (p. PDF 90; tipo de apto 66),prim
+oliveira-2014-ufc,tipo66-proj25,apartamento,indefinido,Aquiraz-CE,2010,Área Útil do Quarto 03,quarto_solteiro,7.54,Apêndice B Tabela B.1 (p. PDF 90; tipo de apto 66),prim
+oliveira-2014-ufc,tipo66-proj25,apartamento,indefinido,Aquiraz-CE,2010,Área Útil da Sala,sala,18.11,Apêndice B Tabela B.1 (p. PDF 90; tipo de apto 66),prim
+oliveira-2014-ufc,tipo67-proj26,apartamento,indefinido,Aquiraz-CE,2010,Área Útil de Sacadas e Varandas,varanda,14.56,Apêndice B Tabela B.1 (p. PDF 90; tipo de apto 67),prim
+oliveira-2014-ufc,tipo67-proj26,apartamento,indefinido,Aquiraz-CE,2010,Área Útil de Circulação Interna dos Apartamentos,circulacao,4.05,Apêndice B Tabela B.1 (p. PDF 90; tipo de apto 67),prim
+oliveira-2014-ufc,tipo67-proj26,apartamento,indefinido,Aquiraz-CE,2010,Área Útil de Cozinha/Lavanderia,outro,12.40,Apêndice B Tabela B.1 (p. PDF 90; tipo de apto 67),prim
+oliveira-2014-ufc,tipo67-proj26,apartamento,indefinido,Aquiraz-CE,2010,Área Útil do Banheiro de Casal,banheiro,3.06,Apêndice B Tabela B.1 (p. PDF 90; tipo de apto 67),prim
+oliveira-2014-ufc,tipo67-proj26,apartamento,indefinido,Aquiraz-CE,2010,Área Útil do Banheiro 02,banheiro,3.06,Apêndice B Tabela B.1 (p. PDF 90; tipo de apto 67),prim
+oliveira-2014-ufc,tipo67-proj26,apartamento,indefinido,Aquiraz-CE,2010,Área Útil do Banheiro 03,banheiro,2.95,Apêndice B Tabela B.1 (p. PDF 90; tipo de apto 67),prim
+oliveira-2014-ufc,tipo67-proj26,apartamento,indefinido,Aquiraz-CE,2010,Área Útil do Banheiro Serviços,banheiro,1.96,Apêndice B Tabela B.1 (p. PDF 90; tipo de apto 67),prim
+oliveira-2014-ufc,tipo67-proj26,apartamento,indefinido,Aquiraz-CE,2010,Área Útil do Lavabo,lavabo,1.44,Apêndice B Tabela B.1 (p. PDF 90; tipo de apto 67),prim
+oliveira-2014-ufc,tipo67-proj26,apartamento,indefinido,Aquiraz-CE,2010,Área Útil do Quarto de Casal,quarto,11.09,Apêndice B Tabela B.1 (p. PDF 90; tipo de apto 67),prim
+oliveira-2014-ufc,tipo67-proj26,apartamento,indefinido,Aquiraz-CE,2010,Área Útil do Quarto 02,quarto_solteiro,9.14,Apêndice B Tabela B.1 (p. PDF 90; tipo de apto 67),prim
+oliveira-2014-ufc,tipo67-proj26,apartamento,indefinido,Aquiraz-CE,2010,Área Útil do Quarto 03,quarto_solteiro,8.47,Apêndice B Tabela B.1 (p. PDF 90; tipo de apto 67),prim
+oliveira-2014-ufc,tipo67-proj26,apartamento,indefinido,Aquiraz-CE,2010,Área Útil da Sala,sala,24.81,Apêndice B Tabela B.1 (p. PDF 90; tipo de apto 67),prim
+oliveira-2014-ufc,tipo68-proj26,apartamento,indefinido,Aquiraz-CE,2010,Área Útil de Sacadas e Varandas,varanda,14.56,Apêndice B Tabela B.1 (p. PDF 90; tipo de apto 68),prim
+oliveira-2014-ufc,tipo68-proj26,apartamento,indefinido,Aquiraz-CE,2010,Área Útil de Circulação Interna dos Apartamentos,circulacao,4.05,Apêndice B Tabela B.1 (p. PDF 90; tipo de apto 68),prim
+oliveira-2014-ufc,tipo68-proj26,apartamento,indefinido,Aquiraz-CE,2010,Área Útil de Cozinha/Lavanderia,outro,12.40,Apêndice B Tabela B.1 (p. PDF 90; tipo de apto 68),prim
+oliveira-2014-ufc,tipo68-proj26,apartamento,indefinido,Aquiraz-CE,2010,Área Útil do Banheiro de Casal,banheiro,3.06,Apêndice B Tabela B.1 (p. PDF 90; tipo de apto 68),prim
+oliveira-2014-ufc,tipo68-proj26,apartamento,indefinido,Aquiraz-CE,2010,Área Útil do Banheiro 02,banheiro,3.06,Apêndice B Tabela B.1 (p. PDF 90; tipo de apto 68),prim
+oliveira-2014-ufc,tipo68-proj26,apartamento,indefinido,Aquiraz-CE,2010,Área Útil do Banheiro Serviços,banheiro,1.96,Apêndice B Tabela B.1 (p. PDF 90; tipo de apto 68),prim
+oliveira-2014-ufc,tipo68-proj26,apartamento,indefinido,Aquiraz-CE,2010,Área Útil do Quarto de Casal,quarto,11.09,Apêndice B Tabela B.1 (p. PDF 90; tipo de apto 68),prim
+oliveira-2014-ufc,tipo68-proj26,apartamento,indefinido,Aquiraz-CE,2010,Área Útil do Quarto 02,quarto_solteiro,9.14,Apêndice B Tabela B.1 (p. PDF 90; tipo de apto 68),prim
+oliveira-2014-ufc,tipo68-proj26,apartamento,indefinido,Aquiraz-CE,2010,Área Útil do Quarto 03,quarto_solteiro,8.47,Apêndice B Tabela B.1 (p. PDF 90; tipo de apto 68),prim
+oliveira-2014-ufc,tipo68-proj26,apartamento,indefinido,Aquiraz-CE,2010,Área Útil da Sala,sala,24.81,Apêndice B Tabela B.1 (p. PDF 90; tipo de apto 68),prim
+oliveira-2014-ufc,tipo69-proj26,apartamento,indefinido,Aquiraz-CE,2010,Área Útil de Sacadas e Varandas,varanda,19.40,Apêndice B Tabela B.1 (p. PDF 90; tipo de apto 69),prim
+oliveira-2014-ufc,tipo69-proj26,apartamento,indefinido,Aquiraz-CE,2010,Área Útil de Circulação Interna dos Apartamentos,circulacao,2.94,Apêndice B Tabela B.1 (p. PDF 90; tipo de apto 69),prim
+oliveira-2014-ufc,tipo69-proj26,apartamento,indefinido,Aquiraz-CE,2010,Área Útil de Cozinha/Lavanderia,outro,15.47,Apêndice B Tabela B.1 (p. PDF 90; tipo de apto 69),prim
+oliveira-2014-ufc,tipo69-proj26,apartamento,indefinido,Aquiraz-CE,2010,Área Útil do Banheiro de Casal,banheiro,4.11,Apêndice B Tabela B.1 (p. PDF 90; tipo de apto 69),prim
+oliveira-2014-ufc,tipo69-proj26,apartamento,indefinido,Aquiraz-CE,2010,Área Útil do Banheiro 02,banheiro,2.91,Apêndice B Tabela B.1 (p. PDF 90; tipo de apto 69),prim
+oliveira-2014-ufc,tipo69-proj26,apartamento,indefinido,Aquiraz-CE,2010,Área Útil do Banheiro 03,banheiro,2.89,Apêndice B Tabela B.1 (p. PDF 90; tipo de apto 69),prim
+oliveira-2014-ufc,tipo69-proj26,apartamento,indefinido,Aquiraz-CE,2010,Área Útil do Banheiro Serviços,banheiro,1.78,Apêndice B Tabela B.1 (p. PDF 90; tipo de apto 69),prim
+oliveira-2014-ufc,tipo69-proj26,apartamento,indefinido,Aquiraz-CE,2010,Área Útil do Quarto de Casal,quarto,12.60,Apêndice B Tabela B.1 (p. PDF 90; tipo de apto 69),prim
+oliveira-2014-ufc,tipo69-proj26,apartamento,indefinido,Aquiraz-CE,2010,Área Útil do Quarto 02,quarto_solteiro,9.20,Apêndice B Tabela B.1 (p. PDF 90; tipo de apto 69),prim
+oliveira-2014-ufc,tipo69-proj26,apartamento,indefinido,Aquiraz-CE,2010,Área Útil do Quarto 03,quarto_solteiro,11.71,Apêndice B Tabela B.1 (p. PDF 90; tipo de apto 69),prim
+oliveira-2014-ufc,tipo69-proj26,apartamento,indefinido,Aquiraz-CE,2010,Área Útil da Sala,sala,24.71,Apêndice B Tabela B.1 (p. PDF 90; tipo de apto 69),prim
+oliveira-2014-ufc,tipo70-proj27,apartamento,indefinido,Aquiraz-CE,2010,Área Útil de Sacadas e Varandas,varanda,7.77,Apêndice B Tabela B.1 (p. PDF 90; tipo de apto 70),prim
+oliveira-2014-ufc,tipo70-proj27,apartamento,indefinido,Aquiraz-CE,2010,Área Útil de Circulação Interna dos Apartamentos,circulacao,12.55,Apêndice B Tabela B.1 (p. PDF 90; tipo de apto 70),prim
+oliveira-2014-ufc,tipo70-proj27,apartamento,indefinido,Aquiraz-CE,2010,Área Útil de Cozinha/Lavanderia,outro,6.37,Apêndice B Tabela B.1 (p. PDF 90; tipo de apto 70),prim
+oliveira-2014-ufc,tipo70-proj27,apartamento,indefinido,Aquiraz-CE,2010,Área Útil do Banheiro de Casal,banheiro,2.28,Apêndice B Tabela B.1 (p. PDF 90; tipo de apto 70),prim
+oliveira-2014-ufc,tipo70-proj27,apartamento,indefinido,Aquiraz-CE,2010,Área Útil do Banheiro 02,banheiro,2.28,Apêndice B Tabela B.1 (p. PDF 90; tipo de apto 70),prim
+oliveira-2014-ufc,tipo70-proj27,apartamento,indefinido,Aquiraz-CE,2010,Área Útil do Quarto de Casal,quarto,10.71,Apêndice B Tabela B.1 (p. PDF 90; tipo de apto 70),prim
+oliveira-2014-ufc,tipo70-proj27,apartamento,indefinido,Aquiraz-CE,2010,Área Útil do Quarto 02,quarto_solteiro,9.00,Apêndice B Tabela B.1 (p. PDF 90; tipo de apto 70),prim
+oliveira-2014-ufc,tipo70-proj27,apartamento,indefinido,Aquiraz-CE,2010,Área Útil da Sala,sala,25.35,Apêndice B Tabela B.1 (p. PDF 90; tipo de apto 70),prim
+oliveira-2014-ufc,tipo71-proj28,apartamento,indefinido,Aquiraz-CE,2010,Área Útil de Sacadas e Varandas,varanda,16.79,Apêndice B Tabela B.1 (p. PDF 91; tipo de apto 71),prim
+oliveira-2014-ufc,tipo71-proj28,apartamento,indefinido,Aquiraz-CE,2010,Área Útil de Cozinha/Lavanderia,outro,5.75,Apêndice B Tabela B.1 (p. PDF 91; tipo de apto 71),prim
+oliveira-2014-ufc,tipo71-proj28,apartamento,indefinido,Aquiraz-CE,2010,Área Útil do Banheiro de Casal,banheiro,3.31,Apêndice B Tabela B.1 (p. PDF 91; tipo de apto 71),prim
+oliveira-2014-ufc,tipo71-proj28,apartamento,indefinido,Aquiraz-CE,2010,Área Útil do Banheiro 02,banheiro,3.31,Apêndice B Tabela B.1 (p. PDF 91; tipo de apto 71),prim
+oliveira-2014-ufc,tipo71-proj28,apartamento,indefinido,Aquiraz-CE,2010,Área Útil do Banheiro 03,banheiro,1.98,Apêndice B Tabela B.1 (p. PDF 91; tipo de apto 71),prim
+oliveira-2014-ufc,tipo71-proj28,apartamento,indefinido,Aquiraz-CE,2010,Área Útil do Banheiro Serviços,banheiro,1.98,Apêndice B Tabela B.1 (p. PDF 91; tipo de apto 71),prim
+oliveira-2014-ufc,tipo71-proj28,apartamento,indefinido,Aquiraz-CE,2010,Área Útil do Quarto de Empregada,outro,3.96,Apêndice B Tabela B.1 (p. PDF 91; tipo de apto 71),prim
+oliveira-2014-ufc,tipo71-proj28,apartamento,indefinido,Aquiraz-CE,2010,Área Útil do Quarto de Casal,quarto,9.95,Apêndice B Tabela B.1 (p. PDF 91; tipo de apto 71),prim
+oliveira-2014-ufc,tipo71-proj28,apartamento,indefinido,Aquiraz-CE,2010,Área Útil do Quarto 02,quarto_solteiro,9.95,Apêndice B Tabela B.1 (p. PDF 91; tipo de apto 71),prim
+oliveira-2014-ufc,tipo71-proj28,apartamento,indefinido,Aquiraz-CE,2010,Área Útil do Quarto 03,quarto_solteiro,6.98,Apêndice B Tabela B.1 (p. PDF 91; tipo de apto 71),prim
+oliveira-2014-ufc,tipo71-proj28,apartamento,indefinido,Aquiraz-CE,2010,Área Útil da Sala,sala,21.17,Apêndice B Tabela B.1 (p. PDF 91; tipo de apto 71),prim
+oliveira-2014-ufc,tipo72-proj28,apartamento,indefinido,Aquiraz-CE,2010,Área Útil de Sacadas e Varandas,varanda,12.25,Apêndice B Tabela B.1 (p. PDF 91; tipo de apto 72),prim
+oliveira-2014-ufc,tipo72-proj28,apartamento,indefinido,Aquiraz-CE,2010,Área Útil de Circulação Interna dos Apartamentos,circulacao,1.12,Apêndice B Tabela B.1 (p. PDF 91; tipo de apto 72),prim
+oliveira-2014-ufc,tipo72-proj28,apartamento,indefinido,Aquiraz-CE,2010,Área Útil de Cozinha/Lavanderia,outro,5.75,Apêndice B Tabela B.1 (p. PDF 91; tipo de apto 72),prim
+oliveira-2014-ufc,tipo72-proj28,apartamento,indefinido,Aquiraz-CE,2010,Área Útil do Banheiro de Casal,banheiro,3.59,Apêndice B Tabela B.1 (p. PDF 91; tipo de apto 72),prim
+oliveira-2014-ufc,tipo72-proj28,apartamento,indefinido,Aquiraz-CE,2010,Área Útil do Banheiro 02,banheiro,2.96,Apêndice B Tabela B.1 (p. PDF 91; tipo de apto 72),prim
+oliveira-2014-ufc,tipo72-proj28,apartamento,indefinido,Aquiraz-CE,2010,Área Útil do Banheiro 03,banheiro,2.52,Apêndice B Tabela B.1 (p. PDF 91; tipo de apto 72),prim
+oliveira-2014-ufc,tipo72-proj28,apartamento,indefinido,Aquiraz-CE,2010,Área Útil do Banheiro Serviços,banheiro,1.98,Apêndice B Tabela B.1 (p. PDF 91; tipo de apto 72),prim
+oliveira-2014-ufc,tipo72-proj28,apartamento,indefinido,Aquiraz-CE,2010,Área Útil do Quarto de Empregada,outro,3.96,Apêndice B Tabela B.1 (p. PDF 91; tipo de apto 72),prim
+oliveira-2014-ufc,tipo72-proj28,apartamento,indefinido,Aquiraz-CE,2010,Área Útil do Quarto de Casal,quarto,9.70,Apêndice B Tabela B.1 (p. PDF 91; tipo de apto 72),prim
+oliveira-2014-ufc,tipo72-proj28,apartamento,indefinido,Aquiraz-CE,2010,Área Útil do Quarto 02,quarto_solteiro,11.40,Apêndice B Tabela B.1 (p. PDF 91; tipo de apto 72),prim
+oliveira-2014-ufc,tipo72-proj28,apartamento,indefinido,Aquiraz-CE,2010,Área Útil do Quarto 03,quarto_solteiro,8.12,Apêndice B Tabela B.1 (p. PDF 91; tipo de apto 72),prim
+oliveira-2014-ufc,tipo72-proj28,apartamento,indefinido,Aquiraz-CE,2010,Área Útil da Sala,sala,21.19,Apêndice B Tabela B.1 (p. PDF 91; tipo de apto 72),prim
+oliveira-2014-ufc,tipo73-proj29,apartamento,indefinido,Aquiraz-CE,2011,Área Útil de Sacadas e Varandas,varanda,13.96,Apêndice B Tabela B.1 (p. PDF 91; tipo de apto 73),prim
+oliveira-2014-ufc,tipo73-proj29,apartamento,indefinido,Aquiraz-CE,2011,Área Útil de Circulação Interna dos Apartamentos,circulacao,4.60,Apêndice B Tabela B.1 (p. PDF 91; tipo de apto 73),prim
+oliveira-2014-ufc,tipo73-proj29,apartamento,indefinido,Aquiraz-CE,2011,Área Útil de Cozinha/Lavanderia,outro,9.04,Apêndice B Tabela B.1 (p. PDF 91; tipo de apto 73),prim
+oliveira-2014-ufc,tipo73-proj29,apartamento,indefinido,Aquiraz-CE,2011,Área Útil do Banheiro de Casal,banheiro,2.91,Apêndice B Tabela B.1 (p. PDF 91; tipo de apto 73),prim
+oliveira-2014-ufc,tipo73-proj29,apartamento,indefinido,Aquiraz-CE,2011,Área Útil do Banheiro 02,banheiro,2.62,Apêndice B Tabela B.1 (p. PDF 91; tipo de apto 73),prim
+oliveira-2014-ufc,tipo73-proj29,apartamento,indefinido,Aquiraz-CE,2011,Área Útil do Quarto de Casal,quarto,11.72,Apêndice B Tabela B.1 (p. PDF 91; tipo de apto 73),prim
+oliveira-2014-ufc,tipo73-proj29,apartamento,indefinido,Aquiraz-CE,2011,Área Útil do Quarto 02,quarto_solteiro,10.44,Apêndice B Tabela B.1 (p. PDF 91; tipo de apto 73),prim
+oliveira-2014-ufc,tipo73-proj29,apartamento,indefinido,Aquiraz-CE,2011,Área Útil do Quarto 03,quarto_solteiro,9.98,Apêndice B Tabela B.1 (p. PDF 91; tipo de apto 73),prim
+oliveira-2014-ufc,tipo73-proj29,apartamento,indefinido,Aquiraz-CE,2011,Área Útil da Sala,sala,20.60,Apêndice B Tabela B.1 (p. PDF 91; tipo de apto 73),prim
+oliveira-2014-ufc,tipo74-proj30,apartamento,indefinido,Aquiraz-CE,2011,Área Útil de Sacadas e Varandas,varanda,2.67,Apêndice B Tabela B.1 (p. PDF 91; tipo de apto 74),prim
+oliveira-2014-ufc,tipo74-proj30,apartamento,indefinido,Aquiraz-CE,2011,Área Útil de Circulação Interna dos Apartamentos,circulacao,0.94,Apêndice B Tabela B.1 (p. PDF 91; tipo de apto 74),prim
+oliveira-2014-ufc,tipo74-proj30,apartamento,indefinido,Aquiraz-CE,2011,Área Útil de Cozinha/Lavanderia,outro,11.07,Apêndice B Tabela B.1 (p. PDF 91; tipo de apto 74),prim
+oliveira-2014-ufc,tipo74-proj30,apartamento,indefinido,Aquiraz-CE,2011,Área Útil do Banheiro 02,banheiro,3.21,Apêndice B Tabela B.1 (p. PDF 91; tipo de apto 74),prim
+oliveira-2014-ufc,tipo74-proj30,apartamento,indefinido,Aquiraz-CE,2011,Área Útil do Quarto de Casal,quarto,9.36,Apêndice B Tabela B.1 (p. PDF 91; tipo de apto 74),prim
+oliveira-2014-ufc,tipo74-proj30,apartamento,indefinido,Aquiraz-CE,2011,Área Útil do Quarto 02,quarto_solteiro,8.28,Apêndice B Tabela B.1 (p. PDF 91; tipo de apto 74),prim
+oliveira-2014-ufc,tipo74-proj30,apartamento,indefinido,Aquiraz-CE,2011,Área Útil da Sala,sala,16.44,Apêndice B Tabela B.1 (p. PDF 91; tipo de apto 74),prim
+oliveira-2014-ufc,tipo75-proj31,apartamento,indefinido,Aquiraz-CE,2011,Área Útil de Sacadas e Varandas,varanda,11.67,Apêndice B Tabela B.1 (p. PDF 91; tipo de apto 75),prim
+oliveira-2014-ufc,tipo75-proj31,apartamento,indefinido,Aquiraz-CE,2011,Área Útil de Circulação Interna dos Apartamentos,circulacao,1.19,Apêndice B Tabela B.1 (p. PDF 91; tipo de apto 75),prim
+oliveira-2014-ufc,tipo75-proj31,apartamento,indefinido,Aquiraz-CE,2011,Área Útil de Cozinha/Lavanderia,outro,6.53,Apêndice B Tabela B.1 (p. PDF 91; tipo de apto 75),prim
+oliveira-2014-ufc,tipo75-proj31,apartamento,indefinido,Aquiraz-CE,2011,Área Útil do Banheiro de Casal,banheiro,2.52,Apêndice B Tabela B.1 (p. PDF 91; tipo de apto 75),prim
+oliveira-2014-ufc,tipo75-proj31,apartamento,indefinido,Aquiraz-CE,2011,Área Útil do Banheiro 02,banheiro,2.52,Apêndice B Tabela B.1 (p. PDF 91; tipo de apto 75),prim
+oliveira-2014-ufc,tipo75-proj31,apartamento,indefinido,Aquiraz-CE,2011,Área Útil do Quarto de Casal,quarto,10.00,Apêndice B Tabela B.1 (p. PDF 91; tipo de apto 75),prim
+oliveira-2014-ufc,tipo75-proj31,apartamento,indefinido,Aquiraz-CE,2011,Área Útil do Quarto 02,quarto_solteiro,8.31,Apêndice B Tabela B.1 (p. PDF 91; tipo de apto 75),prim
+oliveira-2014-ufc,tipo75-proj31,apartamento,indefinido,Aquiraz-CE,2011,Área Útil da Sala,sala,16.63,Apêndice B Tabela B.1 (p. PDF 91; tipo de apto 75),prim
+oliveira-2014-ufc,tipo76-proj31,apartamento,indefinido,Aquiraz-CE,2011,Área Útil de Sacadas e Varandas,varanda,14.79,Apêndice B Tabela B.1 (p. PDF 92; tipo de apto 76),prim
+oliveira-2014-ufc,tipo76-proj31,apartamento,indefinido,Aquiraz-CE,2011,Área Útil de Circulação Interna dos Apartamentos,circulacao,4.91,Apêndice B Tabela B.1 (p. PDF 92; tipo de apto 76),prim
+oliveira-2014-ufc,tipo76-proj31,apartamento,indefinido,Aquiraz-CE,2011,Área Útil de Cozinha/Lavanderia,outro,5.99,Apêndice B Tabela B.1 (p. PDF 92; tipo de apto 76),prim
+oliveira-2014-ufc,tipo76-proj31,apartamento,indefinido,Aquiraz-CE,2011,Área Útil do Banheiro de Casal,banheiro,2.52,Apêndice B Tabela B.1 (p. PDF 92; tipo de apto 76),prim
+oliveira-2014-ufc,tipo76-proj31,apartamento,indefinido,Aquiraz-CE,2011,Área Útil do Banheiro 02,banheiro,2.47,Apêndice B Tabela B.1 (p. PDF 92; tipo de apto 76),prim
+oliveira-2014-ufc,tipo76-proj31,apartamento,indefinido,Aquiraz-CE,2011,Área Útil do Quarto de Casal,quarto,10.87,Apêndice B Tabela B.1 (p. PDF 92; tipo de apto 76),prim
+oliveira-2014-ufc,tipo76-proj31,apartamento,indefinido,Aquiraz-CE,2011,Área Útil do Quarto 02,quarto_solteiro,7.83,Apêndice B Tabela B.1 (p. PDF 92; tipo de apto 76),prim
+oliveira-2014-ufc,tipo76-proj31,apartamento,indefinido,Aquiraz-CE,2011,Área Útil do Quarto 03,quarto_solteiro,8.10,Apêndice B Tabela B.1 (p. PDF 92; tipo de apto 76),prim
+oliveira-2014-ufc,tipo76-proj31,apartamento,indefinido,Aquiraz-CE,2011,Área Útil da Sala,sala,14.85,Apêndice B Tabela B.1 (p. PDF 92; tipo de apto 76),prim
+oliveira-2014-ufc,tipo77-proj32,apartamento,indefinido,Aquiraz-CE,2011,Área Útil de Sacadas e Varandas,varanda,9.14,Apêndice B Tabela B.1 (p. PDF 92; tipo de apto 77),prim
+oliveira-2014-ufc,tipo77-proj32,apartamento,indefinido,Aquiraz-CE,2011,Área Útil de Circulação Interna dos Apartamentos,circulacao,5.27,Apêndice B Tabela B.1 (p. PDF 92; tipo de apto 77),prim
+oliveira-2014-ufc,tipo77-proj32,apartamento,indefinido,Aquiraz-CE,2011,Área Útil de Cozinha/Lavanderia,outro,10.39,Apêndice B Tabela B.1 (p. PDF 92; tipo de apto 77),prim
+oliveira-2014-ufc,tipo77-proj32,apartamento,indefinido,Aquiraz-CE,2011,Área Útil do Banheiro de Casal,banheiro,3.55,Apêndice B Tabela B.1 (p. PDF 92; tipo de apto 77),prim
+oliveira-2014-ufc,tipo77-proj32,apartamento,indefinido,Aquiraz-CE,2011,Área Útil do Banheiro 02,banheiro,2.37,Apêndice B Tabela B.1 (p. PDF 92; tipo de apto 77),prim
+oliveira-2014-ufc,tipo77-proj32,apartamento,indefinido,Aquiraz-CE,2011,Área Útil do Banheiro Serviços,banheiro,1.50,Apêndice B Tabela B.1 (p. PDF 92; tipo de apto 77),prim
+oliveira-2014-ufc,tipo77-proj32,apartamento,indefinido,Aquiraz-CE,2011,Área Útil do Quarto de Empregada,outro,4.40,Apêndice B Tabela B.1 (p. PDF 92; tipo de apto 77),prim
+oliveira-2014-ufc,tipo77-proj32,apartamento,indefinido,Aquiraz-CE,2011,Área Útil do Quarto de Casal,quarto,11.05,Apêndice B Tabela B.1 (p. PDF 92; tipo de apto 77),prim
+oliveira-2014-ufc,tipo77-proj32,apartamento,indefinido,Aquiraz-CE,2011,Área Útil do Quarto 02,quarto_solteiro,7.14,Apêndice B Tabela B.1 (p. PDF 92; tipo de apto 77),prim
+oliveira-2014-ufc,tipo77-proj32,apartamento,indefinido,Aquiraz-CE,2011,Área Útil da Sala,sala,12.51,Apêndice B Tabela B.1 (p. PDF 92; tipo de apto 77),prim
+oliveira-2014-ufc,tipo78-proj32,apartamento,indefinido,Aquiraz-CE,2011,Área Útil de Sacadas e Varandas,varanda,12.70,Apêndice B Tabela B.1 (p. PDF 92; tipo de apto 78),prim
+oliveira-2014-ufc,tipo78-proj32,apartamento,indefinido,Aquiraz-CE,2011,Área Útil de Circulação Interna dos Apartamentos,circulacao,5.26,Apêndice B Tabela B.1 (p. PDF 92; tipo de apto 78),prim
+oliveira-2014-ufc,tipo78-proj32,apartamento,indefinido,Aquiraz-CE,2011,Área Útil de Cozinha/Lavanderia,outro,10.39,Apêndice B Tabela B.1 (p. PDF 92; tipo de apto 78),prim
+oliveira-2014-ufc,tipo78-proj32,apartamento,indefinido,Aquiraz-CE,2011,Área Útil do Banheiro de Casal,banheiro,3.55,Apêndice B Tabela B.1 (p. PDF 92; tipo de apto 78),prim
+oliveira-2014-ufc,tipo78-proj32,apartamento,indefinido,Aquiraz-CE,2011,Área Útil do Banheiro 02,banheiro,2.36,Apêndice B Tabela B.1 (p. PDF 92; tipo de apto 78),prim
+oliveira-2014-ufc,tipo78-proj32,apartamento,indefinido,Aquiraz-CE,2011,Área Útil do Banheiro Serviços,banheiro,1.50,Apêndice B Tabela B.1 (p. PDF 92; tipo de apto 78),prim
+oliveira-2014-ufc,tipo78-proj32,apartamento,indefinido,Aquiraz-CE,2011,Área Útil do Quarto de Empregada,outro,4.40,Apêndice B Tabela B.1 (p. PDF 92; tipo de apto 78),prim
+oliveira-2014-ufc,tipo78-proj32,apartamento,indefinido,Aquiraz-CE,2011,Área Útil do Quarto de Casal,quarto,11.05,Apêndice B Tabela B.1 (p. PDF 92; tipo de apto 78),prim
+oliveira-2014-ufc,tipo78-proj32,apartamento,indefinido,Aquiraz-CE,2011,Área Útil do Quarto 02,quarto_solteiro,7.14,Apêndice B Tabela B.1 (p. PDF 92; tipo de apto 78),prim
+oliveira-2014-ufc,tipo78-proj32,apartamento,indefinido,Aquiraz-CE,2011,Área Útil da Sala,sala,12.50,Apêndice B Tabela B.1 (p. PDF 92; tipo de apto 78),prim
+oliveira-2014-ufc,tipo79-proj33,apartamento,indefinido,Aquiraz-CE,2012,Área Útil de Sacadas e Varandas,varanda,24.60,Apêndice B Tabela B.1 (p. PDF 92; tipo de apto 79),prim
+oliveira-2014-ufc,tipo79-proj33,apartamento,indefinido,Aquiraz-CE,2012,Área Útil de Cozinha/Lavanderia,outro,10.42,Apêndice B Tabela B.1 (p. PDF 92; tipo de apto 79),prim
+oliveira-2014-ufc,tipo79-proj33,apartamento,indefinido,Aquiraz-CE,2012,Área Útil do Banheiro de Casal,banheiro,2.75,Apêndice B Tabela B.1 (p. PDF 92; tipo de apto 79),prim
+oliveira-2014-ufc,tipo79-proj33,apartamento,indefinido,Aquiraz-CE,2012,Área Útil do Banheiro 02,banheiro,3.12,Apêndice B Tabela B.1 (p. PDF 92; tipo de apto 79),prim
+oliveira-2014-ufc,tipo79-proj33,apartamento,indefinido,Aquiraz-CE,2012,Área Útil do Quarto de Casal,quarto,10.98,Apêndice B Tabela B.1 (p. PDF 92; tipo de apto 79),prim
+oliveira-2014-ufc,tipo79-proj33,apartamento,indefinido,Aquiraz-CE,2012,Área Útil do Quarto 02,quarto_solteiro,9.03,Apêndice B Tabela B.1 (p. PDF 92; tipo de apto 79),prim
+oliveira-2014-ufc,tipo79-proj33,apartamento,indefinido,Aquiraz-CE,2012,Área Útil da Sala,sala,14.16,Apêndice B Tabela B.1 (p. PDF 92; tipo de apto 79),prim
+oliveira-2014-ufc,tipo80-proj33,apartamento,indefinido,Aquiraz-CE,2012,Área Útil de Sacadas e Varandas,varanda,16.29,Apêndice B Tabela B.1 (p. PDF 92; tipo de apto 80),prim
+oliveira-2014-ufc,tipo80-proj33,apartamento,indefinido,Aquiraz-CE,2012,Área Útil de Circulação Interna dos Apartamentos,circulacao,4.15,Apêndice B Tabela B.1 (p. PDF 92; tipo de apto 80),prim
+oliveira-2014-ufc,tipo80-proj33,apartamento,indefinido,Aquiraz-CE,2012,Área Útil de Cozinha/Lavanderia,outro,10.61,Apêndice B Tabela B.1 (p. PDF 92; tipo de apto 80),prim
+oliveira-2014-ufc,tipo80-proj33,apartamento,indefinido,Aquiraz-CE,2012,Área Útil do Banheiro de Casal,banheiro,2.75,Apêndice B Tabela B.1 (p. PDF 92; tipo de apto 80),prim
+oliveira-2014-ufc,tipo80-proj33,apartamento,indefinido,Aquiraz-CE,2012,Área Útil do Banheiro 02,banheiro,3.13,Apêndice B Tabela B.1 (p. PDF 92; tipo de apto 80),prim
+oliveira-2014-ufc,tipo80-proj33,apartamento,indefinido,Aquiraz-CE,2012,Área Útil do Quarto de Casal,quarto,10.98,Apêndice B Tabela B.1 (p. PDF 92; tipo de apto 80),prim
+oliveira-2014-ufc,tipo80-proj33,apartamento,indefinido,Aquiraz-CE,2012,Área Útil do Quarto 02,quarto_solteiro,9.71,Apêndice B Tabela B.1 (p. PDF 92; tipo de apto 80),prim
+oliveira-2014-ufc,tipo80-proj33,apartamento,indefinido,Aquiraz-CE,2012,Área Útil da Sala,sala,20.75,Apêndice B Tabela B.1 (p. PDF 92; tipo de apto 80),prim
+oliveira-2014-ufc,tipo81-proj34,apartamento,indefinido,Aquiraz-CE,2012,Área Útil de Sacadas e Varandas,varanda,6.19,Apêndice B Tabela B.1 (p. PDF 92; tipo de apto 81),prim
+oliveira-2014-ufc,tipo81-proj34,apartamento,indefinido,Aquiraz-CE,2012,Área Útil de Circulação Interna dos Apartamentos,circulacao,0.83,Apêndice B Tabela B.1 (p. PDF 92; tipo de apto 81),prim
+oliveira-2014-ufc,tipo81-proj34,apartamento,indefinido,Aquiraz-CE,2012,Área Útil de Cozinha/Lavanderia,outro,9.49,Apêndice B Tabela B.1 (p. PDF 92; tipo de apto 81),prim
+oliveira-2014-ufc,tipo81-proj34,apartamento,indefinido,Aquiraz-CE,2012,Área Útil do Banheiro de Casal,banheiro,2.53,Apêndice B Tabela B.1 (p. PDF 92; tipo de apto 81),prim
+oliveira-2014-ufc,tipo81-proj34,apartamento,indefinido,Aquiraz-CE,2012,Área Útil do Banheiro 02,banheiro,2.25,Apêndice B Tabela B.1 (p. PDF 92; tipo de apto 81),prim
+oliveira-2014-ufc,tipo81-proj34,apartamento,indefinido,Aquiraz-CE,2012,Área Útil do Quarto de Casal,quarto,10.30,Apêndice B Tabela B.1 (p. PDF 92; tipo de apto 81),prim
+oliveira-2014-ufc,tipo81-proj34,apartamento,indefinido,Aquiraz-CE,2012,Área Útil do Quarto 02,quarto_solteiro,8.58,Apêndice B Tabela B.1 (p. PDF 92; tipo de apto 81),prim
+oliveira-2014-ufc,tipo81-proj34,apartamento,indefinido,Aquiraz-CE,2012,Área Útil da Sala,sala,14.79,Apêndice B Tabela B.1 (p. PDF 92; tipo de apto 81),prim
+oliveira-2014-ufc,tipo82-proj35,apartamento,indefinido,Aquiraz-CE,2012,Área Útil de Sacadas e Varandas,varanda,16.15,Apêndice B Tabela B.1 (p. PDF 93; tipo de apto 82),prim
+oliveira-2014-ufc,tipo82-proj35,apartamento,indefinido,Aquiraz-CE,2012,Área Útil de Circulação Interna dos Apartamentos,circulacao,1.94,Apêndice B Tabela B.1 (p. PDF 93; tipo de apto 82),prim
+oliveira-2014-ufc,tipo82-proj35,apartamento,indefinido,Aquiraz-CE,2012,Área Útil de Cozinha/Lavanderia,outro,8.70,Apêndice B Tabela B.1 (p. PDF 93; tipo de apto 82),prim
+oliveira-2014-ufc,tipo82-proj35,apartamento,indefinido,Aquiraz-CE,2012,Área Útil do Banheiro de Casal,banheiro,2.99,Apêndice B Tabela B.1 (p. PDF 93; tipo de apto 82),prim
+oliveira-2014-ufc,tipo82-proj35,apartamento,indefinido,Aquiraz-CE,2012,Área Útil do Banheiro 02,banheiro,2.99,Apêndice B Tabela B.1 (p. PDF 93; tipo de apto 82),prim
+oliveira-2014-ufc,tipo82-proj35,apartamento,indefinido,Aquiraz-CE,2012,Área Útil do Banheiro 03,banheiro,3.00,Apêndice B Tabela B.1 (p. PDF 93; tipo de apto 82),prim
+oliveira-2014-ufc,tipo82-proj35,apartamento,indefinido,Aquiraz-CE,2012,Área Útil do Quarto de Casal,quarto,11.32,Apêndice B Tabela B.1 (p. PDF 93; tipo de apto 82),prim
+oliveira-2014-ufc,tipo82-proj35,apartamento,indefinido,Aquiraz-CE,2012,Área Útil do Quarto 02,quarto_solteiro,10.35,Apêndice B Tabela B.1 (p. PDF 93; tipo de apto 82),prim
+oliveira-2014-ufc,tipo82-proj35,apartamento,indefinido,Aquiraz-CE,2012,Área Útil do Quarto 03,quarto_solteiro,7.48,Apêndice B Tabela B.1 (p. PDF 93; tipo de apto 82),prim
+oliveira-2014-ufc,tipo82-proj35,apartamento,indefinido,Aquiraz-CE,2012,Área Útil da Sala,sala,31.44,Apêndice B Tabela B.1 (p. PDF 93; tipo de apto 82),prim
+oliveira-2014-ufc,tipo83-proj36,apartamento,indefinido,Aquiraz-CE,2012,Área Útil de Sacadas e Varandas,varanda,7.44,Apêndice B Tabela B.1 (p. PDF 93; tipo de apto 83),prim
+oliveira-2014-ufc,tipo83-proj36,apartamento,indefinido,Aquiraz-CE,2012,Área Útil de Circulação Interna dos Apartamentos,circulacao,4.65,Apêndice B Tabela B.1 (p. PDF 93; tipo de apto 83),prim
+oliveira-2014-ufc,tipo83-proj36,apartamento,indefinido,Aquiraz-CE,2012,Área Útil de Cozinha/Lavanderia,outro,7.20,Apêndice B Tabela B.1 (p. PDF 93; tipo de apto 83),prim
+oliveira-2014-ufc,tipo83-proj36,apartamento,indefinido,Aquiraz-CE,2012,Área Útil do Banheiro de Casal,banheiro,2.89,Apêndice B Tabela B.1 (p. PDF 93; tipo de apto 83),prim
+oliveira-2014-ufc,tipo83-proj36,apartamento,indefinido,Aquiraz-CE,2012,Área Útil do Banheiro 02,banheiro,2.89,Apêndice B Tabela B.1 (p. PDF 93; tipo de apto 83),prim
+oliveira-2014-ufc,tipo83-proj36,apartamento,indefinido,Aquiraz-CE,2012,Área Útil do Quarto de Casal,quarto,12.46,Apêndice B Tabela B.1 (p. PDF 93; tipo de apto 83),prim
+oliveira-2014-ufc,tipo83-proj36,apartamento,indefinido,Aquiraz-CE,2012,Área Útil do Quarto 02,quarto_solteiro,7.98,Apêndice B Tabela B.1 (p. PDF 93; tipo de apto 83),prim
+oliveira-2014-ufc,tipo83-proj36,apartamento,indefinido,Aquiraz-CE,2012,Área Útil da Sala,sala,10.34,Apêndice B Tabela B.1 (p. PDF 93; tipo de apto 83),prim
+oliveira-2014-ufc,tipo84-proj37,apartamento,indefinido,Aquiraz-CE,2012,Área Útil de Sacadas e Varandas,varanda,9.06,Apêndice B Tabela B.1 (p. PDF 93; tipo de apto 84),prim
+oliveira-2014-ufc,tipo84-proj37,apartamento,indefinido,Aquiraz-CE,2012,Área Útil de Circulação Interna dos Apartamentos,circulacao,1.26,Apêndice B Tabela B.1 (p. PDF 93; tipo de apto 84),prim
+oliveira-2014-ufc,tipo84-proj37,apartamento,indefinido,Aquiraz-CE,2012,Área Útil de Cozinha/Lavanderia,outro,10.93,Apêndice B Tabela B.1 (p. PDF 93; tipo de apto 84),prim
+oliveira-2014-ufc,tipo84-proj37,apartamento,indefinido,Aquiraz-CE,2012,Área Útil do Banheiro de Casal,banheiro,4.55,Apêndice B Tabela B.1 (p. PDF 93; tipo de apto 84),prim
+oliveira-2014-ufc,tipo84-proj37,apartamento,indefinido,Aquiraz-CE,2012,Área Útil do Banheiro 02,banheiro,4.26,Apêndice B Tabela B.1 (p. PDF 93; tipo de apto 84),prim
+oliveira-2014-ufc,tipo84-proj37,apartamento,indefinido,Aquiraz-CE,2012,Área Útil do Banheiro Serviços,banheiro,2.34,Apêndice B Tabela B.1 (p. PDF 93; tipo de apto 84),prim
+oliveira-2014-ufc,tipo84-proj37,apartamento,indefinido,Aquiraz-CE,2012,Área Útil do Quarto de Casal,quarto,11.03,Apêndice B Tabela B.1 (p. PDF 93; tipo de apto 84),prim
+oliveira-2014-ufc,tipo84-proj37,apartamento,indefinido,Aquiraz-CE,2012,Área Útil do Quarto 02,quarto_solteiro,9.29,Apêndice B Tabela B.1 (p. PDF 93; tipo de apto 84),prim
+oliveira-2014-ufc,tipo84-proj37,apartamento,indefinido,Aquiraz-CE,2012,Área Útil da Sala,sala,23.04,Apêndice B Tabela B.1 (p. PDF 93; tipo de apto 84),prim
+oliveira-2014-ufc,tipo85-proj37,apartamento,indefinido,Aquiraz-CE,2012,Área Útil de Sacadas e Varandas,varanda,14.52,Apêndice B Tabela B.1 (p. PDF 93; tipo de apto 85),prim
+oliveira-2014-ufc,tipo85-proj37,apartamento,indefinido,Aquiraz-CE,2012,Área Útil de Circulação Interna dos Apartamentos,circulacao,4.40,Apêndice B Tabela B.1 (p. PDF 93; tipo de apto 85),prim
+oliveira-2014-ufc,tipo85-proj37,apartamento,indefinido,Aquiraz-CE,2012,Área Útil de Cozinha/Lavanderia,outro,10.41,Apêndice B Tabela B.1 (p. PDF 93; tipo de apto 85),prim
+oliveira-2014-ufc,tipo85-proj37,apartamento,indefinido,Aquiraz-CE,2012,Área Útil do Banheiro de Casal,banheiro,3.97,Apêndice B Tabela B.1 (p. PDF 93; tipo de apto 85),prim
+oliveira-2014-ufc,tipo85-proj37,apartamento,indefinido,Aquiraz-CE,2012,Área Útil do Banheiro 02,banheiro,4.32,Apêndice B Tabela B.1 (p. PDF 93; tipo de apto 85),prim
+oliveira-2014-ufc,tipo85-proj37,apartamento,indefinido,Aquiraz-CE,2012,Área Útil do Quarto de Casal,quarto,14.19,Apêndice B Tabela B.1 (p. PDF 93; tipo de apto 85),prim
+oliveira-2014-ufc,tipo85-proj37,apartamento,indefinido,Aquiraz-CE,2012,Área Útil do Quarto 02,quarto_solteiro,9.00,Apêndice B Tabela B.1 (p. PDF 93; tipo de apto 85),prim
+oliveira-2014-ufc,tipo85-proj37,apartamento,indefinido,Aquiraz-CE,2012,Área Útil da Sala,sala,19.32,Apêndice B Tabela B.1 (p. PDF 93; tipo de apto 85),prim
+oliveira-2014-ufc,tipo86-proj37,apartamento,indefinido,Aquiraz-CE,2012,Área Útil de Sacadas e Varandas,varanda,9.06,Apêndice B Tabela B.1 (p. PDF 93; tipo de apto 86),prim
+oliveira-2014-ufc,tipo86-proj37,apartamento,indefinido,Aquiraz-CE,2012,Área Útil de Circulação Interna dos Apartamentos,circulacao,1.26,Apêndice B Tabela B.1 (p. PDF 93; tipo de apto 86),prim
+oliveira-2014-ufc,tipo86-proj37,apartamento,indefinido,Aquiraz-CE,2012,Área Útil de Cozinha/Lavanderia,outro,10.93,Apêndice B Tabela B.1 (p. PDF 93; tipo de apto 86),prim
+oliveira-2014-ufc,tipo86-proj37,apartamento,indefinido,Aquiraz-CE,2012,Área Útil do Banheiro de Casal,banheiro,4.55,Apêndice B Tabela B.1 (p. PDF 93; tipo de apto 86),prim
+oliveira-2014-ufc,tipo86-proj37,apartamento,indefinido,Aquiraz-CE,2012,Área Útil do Banheiro 02,banheiro,4.26,Apêndice B Tabela B.1 (p. PDF 93; tipo de apto 86),prim
+oliveira-2014-ufc,tipo86-proj37,apartamento,indefinido,Aquiraz-CE,2012,Área Útil do Banheiro Serviços,banheiro,2.34,Apêndice B Tabela B.1 (p. PDF 93; tipo de apto 86),prim
+oliveira-2014-ufc,tipo86-proj37,apartamento,indefinido,Aquiraz-CE,2012,Área Útil do Quarto de Casal,quarto,11.03,Apêndice B Tabela B.1 (p. PDF 93; tipo de apto 86),prim
+oliveira-2014-ufc,tipo86-proj37,apartamento,indefinido,Aquiraz-CE,2012,Área Útil do Quarto 02,quarto_solteiro,9.29,Apêndice B Tabela B.1 (p. PDF 93; tipo de apto 86),prim
+oliveira-2014-ufc,tipo86-proj37,apartamento,indefinido,Aquiraz-CE,2012,Área Útil da Sala,sala,23.04,Apêndice B Tabela B.1 (p. PDF 93; tipo de apto 86),prim

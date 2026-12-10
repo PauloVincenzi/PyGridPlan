@@ -1,0 +1,22 @@
+source_id,unit_id,housing,standard,city,year,room_label_original,room_type,area_m2,locator,reading
+mendonca-2015-ufu,universita-mrv,apartamento,indefinido,Uberlândia-MG,2010,Dormitório casal,quarto,8.80,Quadro 1 p. 62 (área ofertada; Ed. Universitá MRV lançado em 2010),prim
+mendonca-2015-ufu,universita-mrv,apartamento,indefinido,Uberlândia-MG,2010,Dorm. solteiro duplo,quarto_solteiro,8.16,Quadro 1 p. 62 (área ofertada; Ed. Universitá MRV lançado em 2010),prim
+mendonca-2015-ufu,universita-mrv,apartamento,indefinido,Uberlândia-MG,2010,Dorm. solteiro simples,quarto_solteiro,7.87,Quadro 1 p. 62 (área ofertada; Ed. Universitá MRV lançado em 2010),prim
+mendonca-2015-ufu,universita-mrv,apartamento,indefinido,Uberlândia-MG,2010,Salas (jantar e estar),sala,13.95,Quadro 1 p. 62 (área ofertada; Ed. Universitá MRV lançado em 2010),prim
+mendonca-2015-ufu,universita-mrv,apartamento,indefinido,Uberlândia-MG,2010,Banho,banheiro,2.88,Quadro 1 p. 62 (área ofertada; Ed. Universitá MRV lançado em 2010),prim
+mendonca-2015-ufu,universita-mrv,apartamento,indefinido,Uberlândia-MG,2010,Cozinha,cozinha,5.35,Quadro 1 p. 62 (área ofertada; Ed. Universitá MRV lançado em 2010),prim
+mendonca-2015-ufu,universita-mrv,apartamento,indefinido,Uberlândia-MG,2010,Serviço,lavanderia,2.39,Quadro 1 p. 62 (área ofertada; Ed. Universitá MRV lançado em 2010),prim
+mendonca-2015-ufu,apto01-parque-uruguaiana-mrv,apartamento,normal,Uberlândia-MG,2014,Dormitório casal,quarto,7.20,Quadro 4 p. 146 (área por redesenho; preço de referência 2014),prim
+mendonca-2015-ufu,apto01-parque-uruguaiana-mrv,apartamento,normal,Uberlândia-MG,2014,Dormitório solteiro (duplo ou simples),quarto_solteiro,7.20,Quadro 4 p. 146 (área por redesenho; preço de referência 2014),prim
+mendonca-2015-ufu,apto01-parque-uruguaiana-mrv,apartamento,normal,Uberlândia-MG,2014,Salas,sala,10.86,Quadro 4 p. 146 (área por redesenho; preço de referência 2014),prim
+mendonca-2015-ufu,apto01-parque-uruguaiana-mrv,apartamento,normal,Uberlândia-MG,2014,Banho,banheiro,2.40,Quadro 4 p. 146 (área por redesenho; preço de referência 2014),prim
+mendonca-2015-ufu,apto01-parque-uruguaiana-mrv,apartamento,normal,Uberlândia-MG,2014,Cozinha,cozinha,5.34,Quadro 4 p. 146 (área por redesenho; preço de referência 2014),prim
+mendonca-2015-ufu,apto01-parque-uruguaiana-mrv,apartamento,normal,Uberlândia-MG,2014,Serviço,lavanderia,1.85,Quadro 4 p. 146 (área por redesenho; preço de referência 2014),prim
+mendonca-2015-ufu,apto02-bosque-do-praia,apartamento,normal,Uberlândia-MG,2014,Dormitório casal (suíte),quarto,9.11,Quadro 5 p. 147 (área por redesenho; preço de referência 2014),prim
+mendonca-2015-ufu,apto02-bosque-do-praia,apartamento,normal,Uberlândia-MG,2014,Dormitório solteiro 02 (duplo),quarto_solteiro,8.24,Quadro 5 p. 147 (área por redesenho; preço de referência 2014),prim
+mendonca-2015-ufu,apto02-bosque-do-praia,apartamento,normal,Uberlândia-MG,2014,Dormitório solteiro 01 (simples),quarto_solteiro,7.67,Quadro 5 p. 147 (área por redesenho; preço de referência 2014),prim
+mendonca-2015-ufu,apto02-bosque-do-praia,apartamento,normal,Uberlândia-MG,2014,Salas,sala,21.48,Quadro 5 p. 147 (área por redesenho; preço de referência 2014),prim
+mendonca-2015-ufu,apto02-bosque-do-praia,apartamento,normal,Uberlândia-MG,2014,Banho 01 (suíte),banheiro,2.60,Quadro 5 p. 147 (área por redesenho; preço de referência 2014),prim
+mendonca-2015-ufu,apto02-bosque-do-praia,apartamento,normal,Uberlândia-MG,2014,Banho 02,banheiro,3.07,Quadro 5 p. 147 (área por redesenho; preço de referência 2014),prim
+mendonca-2015-ufu,apto02-bosque-do-praia,apartamento,normal,Uberlândia-MG,2014,Cozinha,cozinha,5.71,Quadro 5 p. 147 (área por redesenho; preço de referência 2014),prim
+mendonca-2015-ufu,apto02-bosque-do-praia,apartamento,normal,Uberlândia-MG,2014,Serviço,lavanderia,2.24,Quadro 5 p. 147 (área por redesenho; preço de referência 2014),prim

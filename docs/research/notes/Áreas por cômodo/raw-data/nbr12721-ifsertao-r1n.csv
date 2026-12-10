@@ -1,0 +1,12 @@
+source_id,unit_id,housing,standard,city,year,room_label_original,room_type,area_m2,locator,reading
+ifsertao-lopes-2025,R1-N,casa,normal,indefinido,2006,SALA,sala,17.43,"Tabela 18, p. 52; Figura 3, p. 36",prim
+ifsertao-lopes-2025,R1-N,casa,normal,indefinido,2006,ÁREA DE SERVIÇO,lavanderia,5.55,"Tabela 18, p. 52; Figura 3, p. 36",prim
+ifsertao-lopes-2025,R1-N,casa,normal,indefinido,2006,BWC EMPREGADA 03,banheiro,3.21,"Tabela 18, p. 52; Figura 3, p. 36",prim
+ifsertao-lopes-2025,R1-N,casa,normal,indefinido,2006,BWC SOCIAL 02,banheiro,3.61,"Tabela 18, p. 52; Figura 3, p. 36",prim
+ifsertao-lopes-2025,R1-N,casa,normal,indefinido,2006,BWC SUÍTE 01,banheiro,3.61,"Tabela 18, p. 52; Figura 3, p. 36",prim
+ifsertao-lopes-2025,R1-N,casa,normal,indefinido,2006,CIRCULAÇÃO,circulacao,4.17,"Tabela 18, p. 52; Figura 3, p. 36",prim
+ifsertao-lopes-2025,R1-N,casa,normal,indefinido,2006,COZINHA,cozinha,8.97,"Tabela 18, p. 52; Figura 3, p. 36",prim
+ifsertao-lopes-2025,R1-N,casa,normal,indefinido,2006,DORMITÓRIO 02,quarto_solteiro,10.44,"Tabela 18, p. 52; Figura 3, p. 36",prim
+ifsertao-lopes-2025,R1-N,casa,normal,indefinido,2006,DORMITÓRIO 03,quarto_solteiro,10.18,"Tabela 18, p. 52; Figura 3, p. 36",prim
+ifsertao-lopes-2025,R1-N,casa,normal,indefinido,2006,DORMITÓRIO SUÍTE 01,quarto,11.91,"Tabela 18, p. 52; Figura 3, p. 36",prim
+ifsertao-lopes-2025,R1-N,casa,normal,indefinido,2006,VARANDA (abrigo para automóvel),varanda,28.48,"Tabela 18, p. 52; Figura 3, p. 36",prim

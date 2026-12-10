@@ -1,5 +1,10 @@
 # Programa de cômodos da casa brasileira: tipos, função, zoneamento e dimensões mínimas
 
+> **Nota de correção (2026-12-06, trilha D5).** O corpo deste arquivo não foi reescrito. O relatório da D4 ([Implantação e áreas externas](<../../Implantação e áreas externas.md>), seção "Correções às pesquisas anteriores") corrige dois pontos desta nota:
+>
+> - **BH, vaga de 2,30 × 4,50 m:** é do Anexo III da Lei 11.834/2025, só **multifamiliar** (a circulação de 0,90 m é do mesmo anexo, e esta nota já a marcava assim); a casa (Anexo II da Lei 9.725/2009) não fixa vaga.
+> - **Curitiba, Decreto 2.397/2023, art. 73:** a casa pede **2,20 × 4,50 m** (inciso I); 2,40 × 5,00 m é das demais edificações, e os 30 % em 2,20 × 4,50 m são de habitação coletiva (§1º).
+
 > Notas de pesquisa (agente pesquisador), 2026-11-11. Todo valor numérico traz fonte. Rótulos usados:
 > **[NORMATIVO]** = norma técnica (ABNT) · **[LEGAL-MUNICIPAL: cidade]** = código de obras/lei municipal, que vale só naquele município · **[PROGRAMA FEDERAL]** = especificação do MCMV (obrigatória só para empreendimentos do programa) · **[ACADÊMICO]** = literatura técnica/científica · **[POPULAR]** = blog, imprensa ou guia de prática profissional.
 >

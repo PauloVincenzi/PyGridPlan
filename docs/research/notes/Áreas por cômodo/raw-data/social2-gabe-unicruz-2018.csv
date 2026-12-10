@@ -1,0 +1,8 @@
+source_id,unit_id,housing,standard,city,year,room_label_original,room_type,area_m2,locator,reading
+gabe-unicruz-2018,ibiruba-mcmv-faixa-nao-informada,casa,baixo,Ibirubá (RS),2018,Dormitório,quarto,10.24,Fig. 01 p. 5 (maior dormitório; os dois comportam cama de casal) · casal = maior quarto [X],prim
+gabe-unicruz-2018,ibiruba-mcmv-faixa-nao-informada,casa,baixo,Ibirubá (RS),2018,Dormitório,quarto_solteiro,9.60,Fig. 01 p. 5,prim
+gabe-unicruz-2018,ibiruba-mcmv-faixa-nao-informada,casa,baixo,Ibirubá (RS),2018,Sala de Estar,sala,10.85,Fig. 01 p. 5 (sala e cozinha no mesmo vão; rótulos separados),prim
+gabe-unicruz-2018,ibiruba-mcmv-faixa-nao-informada,casa,baixo,Ibirubá (RS),2018,Cozinha,cozinha,8.60,Fig. 01 p. 5 (com mesa de jantar no leiaute),prim
+gabe-unicruz-2018,ibiruba-mcmv-faixa-nao-informada,casa,baixo,Ibirubá (RS),2018,Banheiro,banheiro,3.43,Fig. 01 p. 5,prim
+gabe-unicruz-2018,ibiruba-mcmv-faixa-nao-informada,casa,baixo,Ibirubá (RS),2018,Área de Serviço,lavanderia,3.78,Fig. 01 p. 5,prim
+gabe-unicruz-2018,ibiruba-mcmv-faixa-nao-informada,casa,baixo,Ibirubá (RS),2018,Circ.,circulacao,1.09,Fig. 01 p. 5,prim
