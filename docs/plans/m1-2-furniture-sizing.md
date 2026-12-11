@@ -1,6 +1,6 @@
 # M1.2 — Dimensionamento pelo mobiliário: plano de implementação
 
-Versão: 0.3 · Criado em: 2026-11-22 · Atualizado em: 2026-12-10 · Status: **aprovado pelo responsável (2026-12-06), em execução**
+Versão: 0.3 · Criado em: 2026-11-22 · Atualizado em: 2026-12-11 · Status: **concluído** (aprovado em 2026-12-06, DEC-0195; fechado na S13, DEC-0195 a DEC-0205)
 
 > **Para agentes:** sub-skill obrigatória: superpowers:subagent-driven-development, tarefa por tarefa, com superpowers:test-driven-development em cada uma e a skill `karpathy-guidelines`. Os passos usam checkbox (`- [ ]`).
 
@@ -458,3 +458,43 @@ O que mudou em relação à escada sem teto:
 **3. Portão (design 7.6): passa, com folga pequena.**
 - Tempo total: +18,9 %, para o teto de +20 %. Por pedido, o one-bedroom fica 3,8 vezes mais lento (4,8 s a mais) e o basic-program, 46 % mais lento. Uma rodada só por lado: a variação entre medidas iguais nesta máquina chegou a cerca de 10 % (tarefa 5), então o resultado está dentro do ruído do teto.
 - Rejeições da checagem exata: 0 em 4, nos 5 pedidos (teto: 1 em 4).
+
+### Tarefa 10: saídas para a conferência visual (2026-12-10)
+
+**Como foi gerado.** A CLI `generate` (k = 4, semente 0), com o branch em `3501478`, roda os 5 pedidos da bancada nos perfis `ergonomico` e `nbr`, com regra `enforce`.
+- Saída em `out/m1-2/<perfil>/<pedido>/`, fora do git: `report.html` e, por alternativa, `alt-N.json` e `alt-N.dxf`.
+- Execução pelo `high_priority.py`, em sequência, com o cache real das escadas (`out/cache`). O `ergonomico` já estava quente; parte das escadas do `nbr` foi calculada nesta rodada.
+- Os tempos incluem a CLI inteira: geração, checagem exata, JSON, DXF e relatório.
+
+| Pedido | ergonomico: tempo · notas | nbr: tempo · notas | checagens · rejeições (cada perfil) | itens por planta |
+|---|---|---|---|---|
+| one-bedroom | 13,1 s · 0,95–0,96 | 12,1 s · 0,96 | 4 · 0 | 13 |
+| small-lot | 44,2 s · 0,90–0,96 | 55,8 s · 0,90–0,96 | 4 · 0 | 17 |
+| basic-program | 116,6 s · 0,94–0,96 | 116,2 s · 0,94–0,96 | 4 · 0 | 19 |
+| three-bedroom | 211,0 s · 0,90–0,97 | 205,9 s · 0,96–0,97 | 4 · 0 | 26 |
+| large-house | 242,2 s · 0,90–0,94 | 236,6 s · 0,91–0,94 | 4 · 0 | 26 |
+| **total** | **627,1 s** | **626,6 s** | 40 · 0 | |
+
+- Nenhum aviso `furniture_no_fit` e nenhuma planta rejeitada pela checagem exata, nos dois perfis.
+- No `ergonomico`, o critério de área (`area_fit`) vai de 0,72 a 0,98; no `nbr`, de 0,74 a 0,98.
+- O DXF do `three-bedroom` alt-1 (`ergonomico`) passa no `audit()` do ezdxf sem erros:
+  - 26 `INSERT` em `A-MOBILIARIO`, de 19 blocos `MOB-<item>-<l>x<p>`;
+  - 30 zonas em `A-MOBILIARIO-FOLGAS`, com cor 8, `DASHED` e `plot = 0`.
+- Suítes no fechamento:
+  - **rápida:** 332 passam, 3 `xfail`;
+  - **lenta:** 84 passam em `ea719a0` (26 min). O único teste que falhou ali (`test_orientation`, por uma regressão da correção M6) passa em `3501478`, com o arquivo inteiro: 6 passam;
+  - **pyright:** 0 erros.
+
+**Versão final, depois da conferência visual** (2026-12-11; DEC-0203 a DEC-0205):
+- O branch em `9833315` traz a regra `warn` na opção B′, o lado e a área mínimos e as folgas discretas.
+- Rodou a mesma CLI, com o mesmo método. A saída ficou no checkout principal, em `out/plans/m1-2/<perfil>/<pedido>/`.
+- **Tempos:**
+  - `ergonomico`: 638,4 s (13,1 / 48,5 / 119,4 / 211,5 / 245,9 s);
+  - `nbr`: 624,0 s (10,8 / 53,5 / 115,6 / 206,7 / 237,4 s).
+- **Checagem exata:** 40 checagens, 0 rejeições e nenhum `furniture_no_fit`.
+- **Antes e depois das folgas** (`three-bedroom` alt-1, inteiro e ampliado): `out/plans/m1-2/compare/`.
+- **Testes depois das mudanças da conferência:**
+  - suíte rápida: 335 passam, 3 `xfail`;
+  - pyright: 0 erros;
+  - `test_generate.py`: 28 passam;
+  - `test_report.py`, `test_dxf.py`, `test_fits.py` e `test_staircase.py`, com os lentos: 114 passam.

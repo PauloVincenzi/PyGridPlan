@@ -3252,3 +3252,188 @@ Status: Proposta.
   - conferir Oliveira 2014 na origem quando o repositório da UFC voltar;
   - na E3 do M1.3, levar ao design o que o adendo da D4 muda.
 - **Estado:** a **terceira rodada da D5 está concluída**. Três frentes foram pesquisadas, e as fontes que não abriram estão registradas. A estatística é reprodutível (duas execuções idênticas; a variante sem a fonte nova devolve a versão 1.0). A revisão independente teve 1 crítico e 6 importantes, todos corrigidos, e conferiu na origem todos os valores novos. `src/`, `tests/` e `data/` não mudaram. A **trilha D5 segue pausada**: a promoção espera uma fase que leia os números. Nada aqui bloqueia o M1.2 nem a E1.
+
+### Log da sessão — continuação (2026-12-06 a 2026-12-11)
+
+6. **Responsável:** aceitou as recomendações da terceira rodada da D5 e decidiu não pedir a dissertação de Barcelos (DEC-0194). **Agente (orquestradora, agora pygridplan-14):** entregou o PR #20, que foi mergeado, e removeu o worktree e o branch local da terceira rodada.
+7. **Responsável (pela orquestradora):** pediu, numa conversa própria, a implementação do M1.2 (dimensionamento pelo mobiliário) no branch `feat/m1-2-furniture-sizing`, no worktree `../PyGridPlan-worktrees/feat-m1-2-furniture-sizing`, com superpowers:subagent-driven-development, TDD e a skill `karpathy-guidelines`. Autorizou os commits, com o plano de commits mostrado antes, sem push nem PR. Aprovou o plano 0.2 e as 4 decisões [X] dele (DEC-0195).
+
+   **Agente:**
+   - **Fila:** o branch saiu da `main` em `e27c3b8` e, no fechamento, foi rebaseado sobre a `origin/main` em `e256d83`, sem conflito. A orquestradora deu a ponta da fila, a DEC-0194 para registrar primeiro e a numeração a partir da DEC-0195.
+   - **Execução:** 12 tarefas. Cada uma passou por um implementador, uma revisão independente de especificação e qualidade, e uma rodada de correções quando a revisão pediu. Depois, uma revisão final do branch inteiro. O registro de execução ficou em `.superpowers/`, fora do git.
+     - T11 e T12, de fora do marco: o decreto de Curitiba citado no aviso de permeabilidade e os caminhos relativos no log de erros dos spikes da E0.
+     - T1 e T2: os campos do pedido (perfil, regra e personalização) e o modelo de mobiliário (perfis, personalização e conjunto de cada cômodo).
+     - T3 e T4: o oráculo `fits` (CP-SAT por cômodo, regras de composição e alcance). O laço de cortes do design 7.2 se mostrou não confiável e foi trocado por um grafo de passagens dentro do modelo (DEC-0196).
+     - T5: a escada (largura útil → menor profundidade útil), com cache em disco, e a CLI `furniture-minimums` (DEC-0197).
+     - T6: `Plan.furniture` e a checagem exata, com as paredes de porta (DEC-0198).
+     - T7: o gerador com o piso, a restrição `element`, a regra 4 e a checagem exata no fim, e a bancada (DEC-0199, DEC-0200).
+     - T8 e T9: os móveis no relatório HTML e no DXF (DEC-0201).
+     - T10: o fechamento.
+   - **Revisão final independente** do branch inteiro: pronto para o merge "com correções", sem críticos. Os 2 importantes e 10 menores foram corrigidos numa rodada só, com uma segunda revisão restrita às correções (DEC-0202). A suíte lenta pegou uma regressão de uma das correções, que também foi corrigida.
+   - **Testes:** a suíte rápida foi de 211 passam e 3 `xfail` para 335 passam e 3 `xfail`; o pyright fechou com 0 erros. A suíte lenta passou inteira (85 testes) no código antes das mudanças pedidas na conferência. Depois delas, passaram os arquivos afetados (`test_generate.py`, `test_report.py`, `test_dxf.py`, `test_fits.py` e `test_staircase.py`).
+   - **Saídas para a conferência:** os 5 pedidos da bancada nos perfis `ergonomico` e `nbr`, com 40 checagens exatas e 0 rejeições.
+8. **Responsável (pela orquestradora):** fez a conferência visual ("parece tudo muito bom") e aceitou as três recomendações do agente: a opção B′ na regra `warn`, a coluna "lado mín. · área mín." e o desenho como está (DEC-0203). Deu a diretriz das folgas discretas (DEC-0204) e pediu as saídas da conferência dentro do checkout principal, em `out/plans/m1-2/` (DEC-0205). **Agente:**
+   - implementou a B′, o lado e a área mínimos (na coluna, na mensagem de "não cabe" e na CLI) e as folgas discretas, com testes e uma revisão independente, sem críticos nem importantes;
+   - gerou de novo as saídas em `out/plans/m1-2/<perfil>/<pedido>/`;
+   - montou o antes e depois das folgas em `out/plans/m1-2/compare/`.
+
+### Decisões — continuação (2026-12-06 a 2026-12-11)
+
+**DEC-0194 — Respostas do responsável à terceira rodada da D5**
+Data: 2026-12-10 · Sessão: S13 · Autor: Responsável (proposta do Agente) · Categoria: Dados
+Decisão: o responsável aceita as recomendações das perguntas 12 a 17 do relatório da D5 (versão 1.1):
+- sala e cozinha de Limeira ficam separadas, como a fonte rotula;
+- a circulação de Limeira fica em 3,14 m², lida pelas cotas;
+- teto de 60 % para a fonte dominante (a DEC-0193 passa a Aprovada);
+- o apartamento urbano não é promovido;
+- a sala/copa de 9,45 m² da planta PAR P1 fica fora.
+A dissertação de Barcelos (UFMT 2011) não será pedida, porque o custo é alto. O padrão baixo de antes de 2009 fica com uma fonte só.
+Status: Aprovada
+
+**DEC-0195 — Plano 0.2 do M1.2 e as 4 decisões [X] dele**
+Data: 2026-12-06 · Sessão: S13 · Autor: Responsável (proposta do Agente) · Categoria: Processo
+Decisão: aprovados o plano [docs/plans/m1-2-furniture-sizing.md](docs/plans/m1-2-furniture-sizing.md) na versão 0.2 e as decisões do agente que ele trazia:
+- o aviso `target_below_furniture` só para o alvo pedido pelo usuário;
+- na regra `warn`, sem piso de mobiliário (**substituída** pela DEC-0203, opção B′);
+- um cômodo com `[]` (sem móveis) fica com o piso do catálogo;
+- o mínimo da escada é um retângulo, usado pela checagem, pelo relatório e pela mensagem de "não coube" (no relatório e na mensagem, **substituído** pela DEC-0203: lado e área mínimos).
+Execução por subagentes, com TDD, revisão por tarefa e revisão final; T11 e T12 de fora do marco, no mesmo branch e em commits próprios.
+Status: Aprovada (as partes marcadas foram substituídas pela DEC-0203)
+
+**DEC-0196 — Alcance do oráculo por retângulos de passagem dentro do CP-SAT**
+Data: 2026-12-09 · Sessão: S13 · Autor: Agente · Categoria: Arquitetura
+Contexto: o design 7.2 previa um laço preguiçoso de cortes em Python para a regra 6 (toda zona de uso alcançável da porta). Na T4, o laço esgotou as voltas e deixou a resposta não monotônica. Um corte por configuração inteira se provou incorreto nas posições (contraexemplo: `quarto_solteiro` `mcmv` em 2200 × 2450).
+Decisão:
+- A regra 6 entra no próprio modelo como **condição suficiente**. Os nós são a zona da porta (raiz), as zonas de uso e `PASSAGES = 2` retângulos de passagem opcionais, livres de corpos, com os dois lados ≥ a circulação. Há aresta quando dois nós se sobrepõem numa faixa de largura ≥ a circulação, e rótulos de ordem impedem ciclos falsos.
+- Uma resolução só por chamada, com orçamento determinístico (`SOLVE_BUDGET_S`); o esgotado vale como "não cabe".
+- A zona da porta é sempre a raiz. Uma porta mais estreita que a circulação alcança os nós só por área.
+- O verificador independente `reachable`, exato na grade de 10 mm, confere os arranjos nos testes.
+- O teste da regra 7 passou para o `quarto_solteiro` `nbr` em 1500 × 2900, porque a força bruta acha 0 arranjos sem a regra 7.
+- Calibração de `PASSAGES`: varredura de 19 124 pontos sem nenhum ponto não monotônico e 0 casos em que 2 passagens dizem "não cabe" e 4 cabem. Scripts e resumos em [docs/research/notes/Bancada do gerador/raw-data/m1-2/oracle/](<docs/research/notes/Bancada do gerador/raw-data/m1-2/oracle/README.md>).
+Consequências: o oráculo é correto e possivelmente conservador. O design e o plano passam à versão 0.3, com essa troca. A T4 ficou com dois commits, para a história mostrar a mudança de abordagem.
+Status: Aprovada quanto à execução (revisão da tarefa e revisão final); a abordagem é Proposta do agente.
+
+**DEC-0197 — Escada de mínimos: subida, limite de proporção e cache em disco**
+Data: 2026-12-10 · Sessão: S13 · Autor: Agente · Categoria: Arquitetura
+Decisão:
+- **Subida até o 1º encaixe.** A escada sobe da menor largura até o primeiro encaixe, pela diagonal primeiro, com uma sonda; nunca desce de um máximo. Um "não cabe" falso só pode errar para o lado conservador.
+- **Limites.** A escada respeita a proporção máxima do gerador (2,5 : 1). Começa no lado mínimo universal do gerador (`MIN_PASSAGE_MM` + parede, 950 mm úteis) e não depende do lote, com teto de 8000 mm de lado.
+- **Cache em disco** em `out/cache`. A chave leva o conjunto, a grade, a parede, a proporção, `MIN_PASSAGE_MM`, a versão do OR-Tools e o hash do código do oráculo. Um arquivo ilegível é recalculado, um erro de escrita é ignorado, a pasta pode ser apagada e `PYGRIDPLAN_CACHE_DIR` muda o lugar.
+- **Portão de tempo** julgado com o cache quente; a primeira execução numa máquina paga o frio (cerca de 15 s nos 5 pedidos).
+Consequências: os mínimos mudaram para o casal duplo (lado 1950), o solteiro `mcmv` (1550) e o lavabo e a lavanderia (950).
+Status: Aprovada quanto à execução; o critério de portão com cache quente é Proposta do agente.
+
+**DEC-0198 — Checagem exata e paredes de porta**
+Data: 2026-12-10 · Sessão: S13 · Autor: Agente · Categoria: Arquitetura
+Decisão:
+- `Plan.furniture` guarda o arranjo de cada cômodo, com o corpo e as zonas em mm absolutos e o giro.
+- **Paredes de porta:** as internas de pelo menos 900 mm com um vizinho de onde se entra (a mesma regra de `check_access`) e, nos atravessáveis, a frente externa. Nas laterais entram só os trechos que a entrada lateral aceita (≥ passagem, começando na metade da frente; DEC-0169).
+- Sem parede de porta, a mensagem diz o motivo.
+- `check_furniture` fica no módulo do oráculo, então qualquer mudança nele invalida o cache das escadas, o lado seguro. Um plano JSON antigo carrega com `furniture` vazio.
+Status: Aprovada quanto à execução.
+
+**DEC-0199 — Gerador com o mobiliário: piso, regra 4 e checagem no fim**
+Data: 2026-12-10 · Sessão: S13 · Autor: Agente · Categoria: Arquitetura
+Decisão:
+- **Piso.** Um cômodo com conjunto tem como piso o lado mínimo e a área mínima da escada, mais `hk ≥ hmin[wk]` via `add_element`. Isso vale em todas as tentativas e no encosto automático.
+- **Regra 4.** Na regra `enforce`, um conjunto com escada vazia, ou que não cabe no maior lote que o gerador tenta, para tudo com uma mensagem que nomeia o cômodo e os itens. O caso "só caberia fora da proporção 2,5" foi descartado como impossível, porque a escada já é limitada por ela.
+- **Checagem exata** por último, no plano final de cada alternativa.
+- **Testes de janelas:** a planta congelada passou de `three-bedroom` alt-1 para alt-4, porque a suíte da alt-1 tem 2,48 m úteis contra os 2,55 m da cama de casal do `ergonomico`.
+Status: Aprovada quanto à execução.
+
+**DEC-0200 — Bancada do M1.2**
+Data: 2026-12-10 · Sessão: S13 · Autor: Agente · Categoria: Desempenho
+Decisão: o portão de tempo (design 7.6) **passa, com folga pequena**.
+- Tempo total de 4 alternativas nos 5 pedidos: 511,9 s → 608,4 s (+18,9 %, com teto de +20 %), numa rodada por lado. Como o ruído desta máquina chega a cerca de 10 %, o resultado está dentro do ruído do teto.
+- Por pedido, o one-bedroom fica 3,8 vezes mais lento (1,7 → 6,5 s) e o basic-program 46 % mais lento.
+- A checagem exata custa de 1,0 a 1,9 s por pedido e rejeitou 0 plantas em 20. O frio custa 15,0 s.
+- Os dados brutos e os scripts estão em `docs/research/notes/Bancada do gerador/raw-data/m1-2/` (DEC-0141), e a tabela, em "Medições" do plano.
+Status: Aprovada quanto ao resultado (o responsável foi informado da folga pequena).
+
+**DEC-0201 — Móveis no relatório e no DXF**
+Data: 2026-12-10 · Sessão: S13 · Autor: Agente · Categoria: Interface
+Decisão:
+- **Relatório:**
+  - a linha "Perfil de mobiliário";
+  - uma tabela "Mobiliário" por alternativa, com cômodo, "cabe" ou "não cabe", o mínimo e as medidas úteis;
+  - no SVG, os móveis com o nome em `<title>` e as zonas de uso tracejadas.
+- **DXF:**
+  - cada móvel é um `INSERT` do bloco `MOB-<item>-<l>x<p>` em `A-MOBILIARIO`, com a rotação certa;
+  - as zonas vão na layer nova `A-MOBILIARIO-FOLGAS`, com cor 8, tracejada e marcada como não imprimível;
+  - na regra `warn`, o aviso "mobiliário não cabe (perfil …)" vai em `A-AVISOS`.
+- O aviso do `warn` no DXF estava no design 8.3 e faltava no plano: o agente o restaurou.
+- O `export-dxf` de um plano salvo também mostra o nome dos móveis.
+Status: Aprovada (conferência visual, DEC-0203).
+
+**DEC-0202 — Revisão final do M1.2 e correções**
+Data: 2026-12-11 · Sessão: S13 · Autor: Agente · Categoria: Processo
+Decisão: a revisão final independente do branch inteiro aprovou "com correções", sem críticos.
+- **Importantes corrigidos:**
+  - um id de mobiliário desconhecido no pedido derrubava a CLI com traceback. Agora é erro de entrada em português (design 9);
+  - as medições do oráculo agora se reproduzem a partir do repositório (scripts e resumos; os JSON grandes ficam fora, porque se refazem em cerca de 1 h).
+- **Menores corrigidos:**
+  - um formatador de metros só, inteiro, com metade para cima. Antes, 2,625 m saía "2,62" no aviso e "2,63" na tabela;
+  - o nome dos móveis no `export-dxf`;
+  - uma trava contra assento com 0 lugares nos dados;
+  - `furnishing` obrigatório nas funções internas do gerador;
+  - as docstrings, os testes e os scripts da bancada sem caminho absoluto;
+  - o design e o plano na versão 0.3.
+- **Regressão apanhada pela suíte lenta:** a trava pedida em `mirror_plan` derrubava um uso legítimo. Agora a planta espelhada sai sem móveis.
+- **Menores que ficam como pendência:** ver as pendências abaixo.
+Status: Aprovada quanto à execução.
+
+**DEC-0203 — Conferência visual do M1.2 e respostas do responsável**
+Data: 2026-12-11 · Sessão: S13 · Autor: Responsável (proposta do Agente) · Categoria: Produto
+Decisão: a conferência visual do relatório e do DXF está aprovada. O responsável aceitou as três recomendações:
+- **Regra `warn` = opção B′.** O cômodo mantém o piso do mobiliário quando o conjunto cabe no lote (a mesma conta da regra 4) e só o perde quando não cabe. Assim, o `warn` é igual ao `enforce` onde cabe e mais frouxo só onde é preciso; nunca é mais rígido que ele. Substitui a parte "warn sem piso" da DEC-0195. A opção B (voltar ao piso do catálogo) foi descartada porque deixaria o `warn` mais rígido que o `enforce`: o catálogo do quarto pede 2,40 m de lado, mais que o casal duplo.
+- **"lado mín. X m · área mín. Y m²"** na coluna "Mínimo" do relatório, na mensagem de "não cabe" e na CLI `furniture-minimums`. É o que o modelo de fato exige; o retângulo de menor área confundia, porque o gerador pode escolher outro formato que também cabe.
+- **Desenho aprovado como está.** O zoom na casa fica para uma tarefa separada, depois do M1.2. Os rótulos sobrepostos ficam como pendência.
+Status: Aprovada
+
+**DEC-0204 — Diretriz: as folgas só ajudam a ler a planta**
+Data: 2026-12-11 · Sessão: S13 · Autor: Responsável · Categoria: Interface
+Decisão: "o tracejado das folgas só pode ajudar, nunca atrapalhar a leitura do cômodo, da planta e dos móveis."
+- **No SVG:** traço fino, cor clara com transparência, sempre por baixo dos móveis e das paredes, sem esconder rótulo nem cota.
+- **Ordem de desenho implementada:** preenchimento dos cômodos, folgas (opacidade 0,4), corpos dos móveis, contornos dos cômodos e, por último, os rótulos.
+- **No DXF:** a layer `A-MOBILIARIO-FOLGAS` fica com cor 8 (cinza escuro, a discreta padrão) e não imprime.
+- O antes e depois do `three-bedroom` está em `out/plans/m1-2/compare/`.
+Consequências: vale para todo desenho futuro de folgas, inclusive na interface do M2.
+Status: Aprovada
+
+**DEC-0205 — Saídas para a conferência no checkout principal**
+Data: 2026-12-11 · Sessão: S13 · Autor: Responsável · Categoria: Processo
+Decisão: as saídas geradas para a conferência do responsável vão para dentro do PyGridPlan principal, em `out/plans/<marco>/<perfil>/<pedido>/`, e não para o worktree. O cache das escadas pode ficar no worktree, porque se refaz. Nenhuma mudança de código por isso.
+Consequências: a reorganização de pastas (CLAUDE.md, README e `.gitignore`) vira uma tarefa própria, depois do merge do M1.2.
+Status: Aprovada
+
+### Pendências abertas (S13) — atualização (M1.2)
+
+- **Responsável:**
+  - olhar o antes e depois das folgas em `out/plans/m1-2/compare/`;
+  - dizer se a célula "lado mín. · área mín.", que quebra em 3 linhas nos cartões estreitos, deve virar a forma compacta "Mínimo (lado · área)" com "2,45 m · 8,35 m²";
+  - fazer o push e abrir o PR (a orquestradora entrega o título e o texto).
+- **Agente:**
+  - **tarefas curtas, depois do merge:**
+    - o zoom na casa no SVG do relatório;
+    - os rótulos sobrepostos (quarto e circulação, lavanderia);
+    - a reorganização de `out/` (DEC-0205);
+    - a tarefa curta da DEC-0191;
+  - **menores do M1.2,** listados na revisão final e sem efeito no comportamento:
+    - a suíte rápida subiu de cerca de 22 s para cerca de 50 s, porque os testes com `_phase` falso calculam escadas no frio;
+    - os padrões `{}` mutáveis (nunca alterados) em `Furnishing`, `write_report`, `plan_to_svg` e `export_dxf`;
+    - o `lru_cache` devolve um dict compartilhado;
+    - o rótulo do bloco no DXF gira com o móvel (fica de cabeça para baixo a 180°);
+    - a nota do `warn` pode passar da largura do cômodo;
+    - faltam testes de `suite_access` e dos lados direito e superior nas paredes de porta, e um teste de ponta a ponta das notas na CLI;
+    - `test_report_without_furniture_is_unchanged` não confere bytes (o CSS ganhou uma regra);
+    - `validation/site.py` ainda formata com float;
+    - a afirmação "fits igual ao `pass_r1.py`" no README do oráculo é histórica e não se confere pelo repositório;
+    - o `raw-data/run.sh` antigo (S08) ainda tem caminhos absolutos;
+  - **se o responsável pedir:** uma 2ª rodada da bancada, para tirar a folga do portão de dentro do ruído.
+- **Estado:** o **M1.2 está concluído**.
+  - Todas as 12 tarefas foram feitas, cada uma com revisão independente.
+  - A suíte rápida tem 335 testes passando e 3 `xfail`; o pyright fecha com 0 erros. A suíte lenta passou inteira antes das mudanças da conferência, e os arquivos afetados por elas passaram depois.
+  - A revisão final não teve críticos, e os importantes foram corrigidos.
+  - A conferência visual foi aprovada; as mudanças pedidas nela foram implementadas e revisadas.
+  - O README e o DECISOES.md estão atualizados.
+  - As pendências acima são menores e não bloqueiam o M2 nem a E1 do M1.3.

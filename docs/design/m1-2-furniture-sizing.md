@@ -1,6 +1,6 @@
 # M1.2 — Dimensionamento pelo mobiliário
 
-Versão: 0.3 · Criado em: 2026-11-22 · Atualizado em: 2026-12-10 · Status: **Aprovado** (DEC-0139, com as DEC-0113 a DEC-0121)
+Versão: 0.3 · Criado em: 2026-11-22 · Atualizado em: 2026-12-11 · Status: **Aprovado e implementado** (DEC-0139, com as DEC-0113 a DEC-0121; implementação: DEC-0195 a DEC-0205, que substituem a regra `warn` da seção 7.5 pela opção B′ da DEC-0203)
 Base: [mvp.md, seção 20.2](mvp.md#202-m12--dimensionamento-pelo-mobiliário) (DEC-0080 a DEC-0083), [pesquisa D2](<../research/Mobiliário mínimo e folgas por cômodo.md>) e notas, DEC-0105, DEC-0108 (norma é referência, não teto). Decisões: DEC-0113 a DEC-0121, aprovadas pela DEC-0139 com as respostas da seção 15, no [DECISOES.md](../../DECISOES.md).
 Plano: [docs/plans/m1-2-furniture-sizing.md](../plans/m1-2-furniture-sizing.md). Dados: [data/furniture.yaml](../../data/furniture.yaml).
 
