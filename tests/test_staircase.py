@@ -12,7 +12,9 @@ from pygridplan.generators.cpsat import GRID, MAX_ASPECT
 from pygridplan.model.furniture import load_furniture, set_spec
 from pygridplan.model.request import FurnitureOverrides
 from pygridplan.validation.access import MIN_PASSAGE_MM
-from pygridplan.validation.furniture import STAIR_MAX_SIDE_MM, fits, furniture_minimums, staircase
+from pygridplan.validation.furniture import (
+    STAIR_MAX_SIDE_MM, fits, furniture_minimums, meters, square_meters, staircase,
+)
 
 DATA = load_furniture()
 EXT = 150  # parede externa padrão, a do furniture-minimums: o lru_cache divide as escadas com o teste da CLI
@@ -92,7 +94,11 @@ def test_furniture_minimums_skips_rooms_that_never_fit():
     empty = staircase(huge, GRID, EXT, MAX_ASPECT)
     assert empty.min_depth == {} and empty.min_side is None and empty.min_rect is None and empty.depth(9000) is None
     minimums = furniture_minimums({"banheiro": BATH_NBR, "enorme": huge}, EXT, MAX_ASPECT)
-    assert minimums == {"banheiro": staircase(BATH_NBR, GRID, EXT, MAX_ASPECT).min_rect}
+    stair = staircase(BATH_NBR, GRID, EXT, MAX_ASPECT)
+    assert stair.min_side is not None and stair.min_rect is not None
+    w, d = stair.min_rect
+    assert minimums == {"banheiro": (stair.min_side, w * d)}  # o lado mínimo e a área do `min_rect`
+    assert stair.minimum == minimums["banheiro"] and empty.minimum is None
 
 
 def test_staircase_cache_reads_the_file_without_fits(tmp_path, monkeypatch):
@@ -171,9 +177,9 @@ def test_cli_furniture_minimums_lists_types(capsys):
     assert {"quarto", "banheiro", "cozinha"} <= {kind for kind, *_ in found}
     assert all(float(side.replace(",", ".")) > 0 and float(area.replace(",", ".")) > 0
                for *_, side, area in found)
-    w, d = staircase(BATH_NBR, GRID, EXT, MAX_ASPECT).min_rect  # largura e área do mesmo retângulo
-    comma = [f"{x:.2f}".replace(".", ",") for x in (w / 1000, w * d / 1e6)]
-    assert ("banheiro", "banheiro", *comma) in found
+    stair = staircase(BATH_NBR, GRID, EXT, MAX_ASPECT)  # o lado mínimo da escada e a área do `min_rect`
+    w, d = stair.min_rect
+    assert ("banheiro", "banheiro", meters(stair.min_side), square_meters(w * d)) in found
 
 
 def test_cli_furniture_minimums_rejects_unknown_profile(capsys):

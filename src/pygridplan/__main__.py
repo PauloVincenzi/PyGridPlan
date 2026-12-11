@@ -22,7 +22,7 @@ from pygridplan.model.furniture import load_furniture, profile_label, room_specs
 from pygridplan.model.plan import Plan, load_plan, save_plan
 from pygridplan.model.request import load_request
 from pygridplan.validation.checks import check_recommendations, validate_geometry
-from pygridplan.validation.furniture import STAIR_MAX_SIDE_MM, furniture_minimums, staircase
+from pygridplan.validation.furniture import STAIR_MAX_SIDE_MM, furniture_minimums, meters, square_meters
 
 
 def _input_error(exc: Exception) -> int:
@@ -89,28 +89,23 @@ def _generate(args: argparse.Namespace) -> int:
 
 
 def _furniture_minimums(args: argparse.Namespace) -> int:
-    """Largura e área do retângulo mínimo de cada conjunto no perfil: medidas úteis na grade do gerador, dentro da
-    proporção máxima (design 7.5)."""
+    """Lado e área mínimos de cada conjunto no perfil, os que o gerador exige: medidas úteis na grade do gerador,
+    dentro da proporção máxima (design 7.5)."""
     data = load_furniture()
     profile = args.profile or data.default_profile
     try:
         specs = {sid: set_spec(sid, profile, data) for sid in data.room_sets}
     except ValueError as exc:
         return _input_error(exc)
-    wall_ext = Plan.model_fields["wall_ext_mm"].default
-
-    def comma(value: float) -> str:
-        return f"{value:.2f}".replace(".", ",")
-
-    print(f"perfil {data.profiles[profile].name}: largura e área úteis mínimas")
-    for sid, spec in specs.items():
-        rect = staircase(spec, GRID, wall_ext, MAX_ASPECT).min_rect
+    minimums = furniture_minimums(specs, Plan.model_fields["wall_ext_mm"].default, MAX_ASPECT, GRID)
+    print(f"perfil {data.profiles[profile].name}: lado e área úteis mínimos")
+    for sid in specs:
         head = f"{data.room_sets[sid].type:<16}{sid:<17}"
-        if rect is None:
-            print(head + f"não cabe com lado até {comma(STAIR_MAX_SIDE_MM / 1000)} m")
+        if sid not in minimums:
+            print(head + f"não cabe com lado até {meters(STAIR_MAX_SIDE_MM)} m")
             continue
-        w, d = rect
-        print(head + f"{comma(w / 1000)} m  {comma(w * d / 1e6)} m²")
+        side, area = minimums[sid]
+        print(head + f"{meters(side)} m  {square_meters(area)} m²")
     return 0
 
 

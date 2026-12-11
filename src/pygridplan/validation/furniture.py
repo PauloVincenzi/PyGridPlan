@@ -508,6 +508,14 @@ class Staircase:
         rects = [(w, d) for w, d in self.min_depth.items() if w <= d]
         return min(rects, key=lambda r: (r[0] * r[1], r[0]), default=None)
 
+    @property
+    def minimum(self) -> tuple[int, int] | None:
+        """(lado mínimo em mm, área do `min_rect` em mm²): o que o gerador exige do cômodo (design 7.5)."""
+        if self.min_side is None or self.min_rect is None:
+            return None
+        w, d = self.min_rect
+        return self.min_side, w * d
+
 
 @lru_cache(maxsize=None)
 def staircase(spec: RoomSpec, grid: int, wall_ext: int, max_aspect: float) -> Staircase:
@@ -596,9 +604,10 @@ def _walk(spec: RoomSpec, grid: int, wall_ext: int, max_aspect: float) -> Stairc
 def furniture_minimums(
     specs: Mapping[str, RoomSpec], wall_ext: int, max_aspect: float, grid: int = 100
 ) -> dict[str, tuple[int, int]]:
-    """O `min_rect` de cada cômodo com escada não vazia, para a checagem, o relatório e as mensagens."""
-    rects = {room: staircase(spec, grid, wall_ext, max_aspect).min_rect for room, spec in specs.items()}
-    return {room: rect for room, rect in rects.items() if rect is not None}
+    """O `Staircase.minimum` (lado mínimo em mm, área mínima em mm²) de cada cômodo com escada não vazia, para a
+    checagem, o relatório e as mensagens."""
+    found = {room: staircase(spec, grid, wall_ext, max_aspect).minimum for room, spec in specs.items()}
+    return {room: minimum for room, minimum in found.items() if minimum is not None}
 
 
 ROOM_SIDE = {lot: side for side, lot in SIDE_ON_LOT.items()}  # lado do lote -> parede local (front -> bottom)
@@ -634,10 +643,27 @@ def door_walls(plan: Plan, room_id: str, catalog: Catalog, defaults: SiteDefault
     return segments
 
 
+def _hundredths(value: int, unit: int) -> str:
+    """`value` em centésimos de `unit`, com duas casas e vírgula; meio centésimo arredonda para cima (o `:.2f`
+    arredonda para o par)."""
+    n = (value + unit // 2) // unit
+    return f"{n // 100},{n % 100:02d}"
+
+
 def meters(mm: int) -> str:
-    """Metros com duas casas e vírgula; meio centímetro arredonda para cima (o `:.2f` arredonda para o par)."""
-    cm = (mm + 5) // 10
-    return f"{cm // 100},{cm % 100:02d}"
+    """Metros com duas casas e vírgula; meio centímetro arredonda para cima."""
+    return _hundredths(mm, 10)
+
+
+def square_meters(mm2: int) -> str:
+    """Metros quadrados com duas casas e vírgula; meio centésimo de m² arredonda para cima."""
+    return _hundredths(mm2, 10_000)
+
+
+def minimum_text(minimum: tuple[int, int]) -> str:
+    """O mínimo de `furniture_minimums`, na mensagem e no relatório: "lado mín. 2,40 m · área mín. 6,96 m²"."""
+    side, area = minimum
+    return f"lado mín. {meters(side)} m · área mín. {square_meters(area)} m²"
 
 
 def check_furniture(
@@ -649,8 +675,9 @@ def check_furniture(
 ) -> tuple[Plan, list[Issue]]:
     """Checagem exata (design 7.4): cada cômodo de `specs`, na ordem da planta, arranjado no retângulo útil real com a
     porta em `door_walls`. Devolve o plano com `furniture` (mm absolutos) e um `furniture_no_fit` por cômodo que não
-    cabe, com o mínimo de `minimums` (o `min_rect` da escada; sem ele, a mensagem não traz o mínimo). Sem parede de
-    porta, a mensagem dá esse motivo no lugar das medidas. Um retângulo útil vazio ou invertido não cabe."""
+    cabe, com o mínimo de `minimums` (lado e área mínimos, de `furniture_minimums`; sem ele, a mensagem não traz o
+    mínimo). Sem parede de porta, a mensagem dá esse motivo no lugar das medidas. Um retângulo útil vazio ou invertido
+    não cabe."""
     furniture: list[PlacedItem] = []
     issues: list[Issue] = []
     for room in plan.rooms:
@@ -667,9 +694,9 @@ def check_furniture(
             else:
                 text = f"{room.id}: o mobiliário não cabe em {meters(w)} × {meters(d)} m úteis"
                 if minimum:
-                    text += f" (mínimo {meters(minimum[0])} × {meters(minimum[1])} m)"
+                    text += f" ({minimum_text(minimum)})"
             issues.append(Issue(code="furniture_no_fit", message=text, room_ids=(room.id,),
-                                recommended=minimum[0] * minimum[1] / 1e6 if minimum else None, actual=w * d / 1e6))
+                                recommended=minimum[1] / 1e6 if minimum else None, actual=w * d / 1e6))
             continue
 
         def absolute(r: Rect) -> Rect:

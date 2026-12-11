@@ -117,14 +117,11 @@ class Furnishing(NamedTuple):
 
 def room_floor(kind: RoomType, furnished: bool, stair: Staircase | None) -> tuple[int, int]:
     """(lado útil mínimo em mm, área útil mínima em mm²) que o modelo exige do cômodo, antes do lado mínimo universal
-    (design 7.5, DEC-0139): com conjunto, o lado mínimo e a área do `min_rect` da escada, ou nada sem ela (em `warn`, o
-    conjunto que não cabe no maior lote, opção B′); sem conjunto, o mínimo do catálogo."""
+    (design 7.5, DEC-0139): com conjunto, o `Staircase.minimum` (o lado mínimo e a área do `min_rect` da escada), ou
+    nada sem ela (em `warn`, o conjunto que não cabe no maior lote, opção B′); sem conjunto, o mínimo do catálogo."""
     if not furnished:
         return kind.min_width_mm or 0, round((kind.min_area_m2 or 0) * 1e6)
-    if stair is None or stair.min_side is None or stair.min_rect is None:
-        return 0, 0
-    w, d = stair.min_rect
-    return stair.min_side, w * d
+    return (stair.minimum if stair else None) or (0, 0)
 
 
 def _comma(value: float, digits: int = 2) -> str:
@@ -853,7 +850,7 @@ def _target_notes(request: Request, minimums: Mapping[str, tuple[int, int]]) -> 
     notes = []
     for r in request.rooms:
         if r.target_area_m2 and r.id in minimums:
-            least = minimums[r.id][0] * minimums[r.id][1] / 1e6
+            least = minimums[r.id][1] / 1e6
             if r.target_area_m2 < least:
                 target = f"{r.target_area_m2:g}".replace(".", ",")
                 message = f"{r.id}: alvo de {target} m² menor que o mínimo para o mobiliário, {_comma(least, 1)} m²"

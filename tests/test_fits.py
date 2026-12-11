@@ -365,19 +365,21 @@ def test_check_furniture_fills_plan():
 
 def test_check_furniture_reports_no_fit_with_sizes():
     plan = bedroom_row(2300)  # 2,20 m úteis de largura, abaixo dos 2,40 m do casal
-    checked, issues = check_furniture(plan, {"q1": CASAL_NBR}, CATALOG, DEFAULTS, {"q1": (2400, 2900)})
+    # o mínimo é (lado mínimo da escada, área do `min_rect`): o que o modelo exige
+    checked, issues = check_furniture(plan, {"q1": CASAL_NBR}, CATALOG, DEFAULTS, {"q1": (2400, 6_960_000)})
     assert checked.furniture == ()
     [issue] = issues
     assert (issue.code, issue.room_ids) == ("furniture_no_fit", ("q1",))
-    assert issue.message == "q1: o mobiliário não cabe em 2,20 × 3,10 m úteis (mínimo 2,40 × 2,90 m)"
+    assert issue.message == "q1: o mobiliário não cabe em 2,20 × 3,10 m úteis (lado mín. 2,40 m · área mín. 6,96 m²)"
     assert issue.recommended == pytest.approx(6.96)
     assert issue.actual == pytest.approx(6.82)
 
 
 def test_no_fit_message_and_report_table_round_measures_the_same_way():
     plan = bedroom_row(2300)
-    _, [issue] = check_furniture(plan, {"q1": CASAL_NBR}, CATALOG, DEFAULTS, {"q1": (2625, 2900)})
-    assert "(mínimo 2,63 × 2,90 m)" in issue.message  # 2625 mm arredonda para cima, como na tabela do relatório
+    _, [issue] = check_furniture(plan, {"q1": CASAL_NBR}, CATALOG, DEFAULTS, {"q1": (2625, 7_615_000)})
+    # 2625 mm e 7,615 m² arredondam para cima, como na tabela do relatório
+    assert "(lado mín. 2,63 m · área mín. 7,62 m²)" in issue.message
 
 
 def test_check_furniture_without_door_wall_or_useful_area_is_no_fit():
@@ -390,7 +392,7 @@ def test_check_furniture_without_door_wall_or_useful_area_is_no_fit():
     # o cômodo é maior que o mínimo: o motivo é a falta de parede de porta, e não as medidas
     assert issue.message == "q2: o mobiliário não cabe porque o cômodo não tem parede de porta válida"
     assert issue.code == "furniture_no_fit" and issue.recommended is None
-    _, issues = check_furniture(plan, {"q2": SINGLE_NBR}, CATALOG, DEFAULTS, {"q2": (1450, 2050)})
+    _, issues = check_furniture(plan, {"q2": SINGLE_NBR}, CATALOG, DEFAULTS, {"q2": (1450, 2_972_500)})
     assert [i.message for i in issues] == ["q2: o mobiliário não cabe porque o cômodo não tem parede de porta válida"]
 
     tiny = Plan(site=SITE, rooms=(Room(id="q", type="quarto", rect=Rect(x=1000, y=1000, w=100, h=3000)),))

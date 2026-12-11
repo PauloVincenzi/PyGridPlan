@@ -9,7 +9,7 @@ from pygridplan.generators.cpsat import Alternative
 from pygridplan.model.catalog import Catalog
 from pygridplan.model.plan import Plan
 from pygridplan.model.walls import useful_dims_mm
-from pygridplan.validation.furniture import meters
+from pygridplan.validation.furniture import meters, minimum_text
 
 LABELS = {
     "relations": "Relações", "area_fit": "Áreas", "compactness": "Compacidade",
@@ -44,7 +44,7 @@ def _furniture_table(alt: Alternative, minimums: Mapping[str, tuple[int, int]]) 
         if room.id not in minimums:
             continue
         status = "cabe" if room.id in placed else "não cabe" if room.id in no_fit else "—"
-        rows += (f"<tr><td>{escape(room.id)}</td><td>{status}</td><td class='v'>{_size(*minimums[room.id])}</td>"
+        rows += (f"<tr><td>{escape(room.id)}</td><td>{status}</td><td class='v'>{minimum_text(minimums[room.id])}</td>"
                  f"<td class='v'>{_size(*useful_dims_mm(room, plan))}</td></tr>")
     if not rows:
         return ""

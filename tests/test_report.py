@@ -10,7 +10,7 @@ from pygridplan.model.catalog import load_catalog
 from pygridplan.model.plan import PlacedItem, Rect, load_plan
 from pygridplan.model.walls import useful_dims_mm
 from pygridplan.validation.checks import Issue
-from pygridplan.validation.furniture import meters
+from pygridplan.validation.furniture import meters, square_meters
 from pygridplan.model.request import Request, RoomRequest
 from pygridplan.scoring.score import score_plan
 from test_request import BASIC_PROGRAM
@@ -127,13 +127,13 @@ def test_report_shows_profile_and_furniture_table(basic_house, tmp_path):
     plan = _furnished(basic_house)
     no_fit = Issue(code="furniture_no_fit", message="quarto2: o mobiliário não cabe", room_ids=("quarto2",))
     alt = _alternative(plan).model_copy(update={"warnings": (no_fit,)})
-    minimums = {"quarto1": (2600, 3000), "quarto2": (3000, 3200)}
+    minimums = {"quarto1": (2480, 7_550_000), "quarto2": (3000, 9_600_000)}  # (lado mínimo, área mínima)
     path = tmp_path / "report.html"
     write_report([alt], load_catalog(), path, furniture_label="Médio, impor", minimums=minimums)
     html = path.read_text(encoding="utf-8")
     assert "Perfil de mobiliário: Médio, impor" in html
-    assert "<td>quarto1</td><td>cabe</td><td class='v'>2,60 × 3,00 m</td>" in html
-    assert "<td>quarto2</td><td>não cabe</td><td class='v'>3,00 × 3,20 m</td>" in html
+    assert "<td>quarto1</td><td>cabe</td><td class='v'>lado mín. 2,48 m · área mín. 7,55 m²</td>" in html
+    assert "<td>quarto2</td><td>não cabe</td><td class='v'>lado mín. 3,00 m · área mín. 9,60 m²</td>" in html
     w, d = useful_dims_mm(next(r for r in plan.rooms if r.id == "quarto1"), plan)
     assert f"{meters(w)} × {meters(d)} m" in html
     assert "<h3>Mobiliário</h3>" in html
@@ -141,6 +141,11 @@ def test_report_shows_profile_and_furniture_table(basic_house, tmp_path):
 
 def test_meters_round_half_up():
     assert [meters(mm) for mm in (2625, 2600, 2624, 100_125, 5)] == ["2,63", "2,60", "2,62", "100,13", "0,01"]
+
+
+def test_square_meters_round_half_up():
+    values = (7_545_000, 7_544_999, 6_960_000, 100_125_000, 5_000, 4_999)
+    assert [square_meters(mm2) for mm2 in values] == ["7,55", "7,54", "6,96", "100,13", "0,01", "0,00"]
 
 
 def test_svg_draws_furniture_with_titles(basic_house):
