@@ -3465,9 +3465,9 @@ Decisão:
 | `out/basic-house.dxf` (M0) | `out/plans/m0-basic-house/` |
 | `out/m1/` | `out/plans/m1-basic-program/` |
 | `out/m1-1/` | `out/plans/m1-1/` |
-| lote pequeno do M1.1 (pasta antiga não registrada) | `out/plans/m1-1-small-lot/` |
+| `out/m1-1-small/` | `out/plans/m1-1-small-lot/` |
 | `out/calibration/` | `out/plans/m1-1-calibration-1/` |
-| versão anterior da calibração 1 (pasta antiga não registrada) | `out/plans/m1-1-calibration-1-old/` |
+| `out/calibration-old/` | `out/plans/m1-1-calibration-1-old/` |
 | `out/calibration-2/` | `out/plans/m1-1-calibration-2/` |
 | `out/m1-2/` | `out/plans/m1-2/` |
 | `out/cache/` | `out/cache/` (sem mudança; recriado quando preciso) |
