@@ -21,10 +21,10 @@ def _alternative(plan):
     return Alternative(plan=plan, score=score_plan(plan, req, load_catalog()), warnings=())
 
 
-def test_svg_has_one_rect_per_room_plus_lot(basic_house):
+def test_svg_has_two_rects_per_room_plus_lot(basic_house):
     svg = plan_to_svg(basic_house, load_catalog())
     assert svg.startswith("<svg")
-    assert svg.count("<rect") == len(basic_house.rooms) + 2  # muro + área verde
+    assert svg.count("<rect") == 2 * len(basic_house.rooms) + 2  # preenchimento e parede; muro + área verde
     assert "Sala de estar" in svg
 
 
@@ -151,10 +151,33 @@ def test_square_meters_round_half_up():
 def test_svg_draws_furniture_with_titles(basic_house):
     plan = _furnished(basic_house)
     svg = plan_to_svg(plan, load_catalog(), item_names={"cama_casal": "Cama de casal"})
-    assert svg.count("<rect") == len(plan.rooms) + 2 + 1 + 1  # + corpo + zona
+    assert svg.count("<rect") == 2 * len(plan.rooms) + 2 + 1 + 1  # preenchimento e parede; + corpo + zona
     assert "<title>Cama de casal</title>" in svg
     assert svg.count("stroke-dasharray") == 1
     assert "<title>cama_casal</title>" in plan_to_svg(plan, load_catalog())
+
+
+def test_svg_draws_clearances_faintly_under_furniture_walls_and_labels(basic_house):
+    # diretriz do responsável (conferência visual do M1.2): a folga só ajuda a leitura, nunca atrapalha
+    import xml.etree.ElementTree as ET
+
+    ns = "{http://www.w3.org/2000/svg}"
+    kids = list(ET.fromstring(plan_to_svg(_furnished(basic_house), load_catalog())))
+
+    def where(test):
+        return [i for i, e in enumerate(kids) if test(e)]
+
+    zones = where(lambda e: e.get("stroke-dasharray") is not None)
+    bodies = where(lambda e: e.find(f"{ns}title") is not None)
+    walls = where(lambda e: e.tag == f"{ns}rect" and e.get("fill") == "none" and e.get("stroke-dasharray") is None)
+    texts = where(lambda e: e.tag == f"{ns}text")
+    assert len(zones) == len(bodies) == 1 and len(walls) == len(texts) == len(basic_house.rooms)
+    assert max(zones) < min(bodies)  # folgas antes dos móveis
+    assert max(bodies) < min(walls)  # móveis antes das paredes
+    assert max(bodies) < min(texts) and max(walls) < min(texts)  # rótulos por último
+    zone, body = kids[zones[0]], kids[bodies[0]]
+    assert float(zone.get("stroke-opacity", "1")) < 1
+    assert float(zone.get("stroke-width", "0")) < float(body.get("stroke-width", "0"))
 
 
 def test_report_without_furniture_is_unchanged(basic_house, tmp_path):
