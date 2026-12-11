@@ -380,7 +380,7 @@ Conclusão da D1, aceita pelo responsável: **a área mínima de um cômodo é c
    O objetivo é o gerador nunca propor um cômodo em que o que foi pedido não cabe, **sem** precisar de dezenas de perguntas.
 4. **Itens pedidos** ("mesa para 6", "cama king", "pia de 2 m"): entram no conjunto de mobiliário daquele cômodo e aumentam os mínimos dele. É o pré-dimensionamento da seção 6.3, antecipado do M6.
 
-**Design detalhado (S07, Proposta):** [m1-2-furniture-sizing.md](m1-2-furniture-sizing.md). Ele propõe trocar os perfis do item 3 por perfis nomeados pela fonte (DEC-0114) e detalha a verificação do item 2 (DEC-0115).
+**Design detalhado (S07, aprovado na DEC-0139):** [m1-2-furniture-sizing.md](m1-2-furniture-sizing.md). Ele troca os perfis do item 3 por perfis nomeados pela fonte (DEC-0114) e detalha a verificação do item 2 (DEC-0115). **Implementado na S13** (DEC-0195 a DEC-0205).
 
 Ordem: **M1.1 → M1.2 → M2.** A interface só deve mostrar plantas que já pareçam plantas.
 

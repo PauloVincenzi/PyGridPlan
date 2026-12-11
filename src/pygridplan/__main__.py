@@ -1,6 +1,7 @@
 """CLI:
 python -m pygridplan export-dxf PLANO.json SAIDA.dxf
 python -m pygridplan generate PEDIDO.json PASTA [--k 4] [--seed 0] [--batches 9]
+python -m pygridplan furniture-minimums [--profile P]
 """
 
 import argparse
@@ -13,11 +14,15 @@ from pydantic import ValidationError
 
 from pygridplan.export.dxf import export_dxf
 from pygridplan.export.report import write_report
-from pygridplan.generators.cpsat import DEFAULT_BATCHES, FEWER_CODE, GenerationError, generate_alternatives
+from pygridplan.generators.cpsat import (
+    DEFAULT_BATCHES, FEWER_CODE, GRID, MAX_ASPECT, GenerationError, generate_alternatives,
+)
 from pygridplan.model.catalog import load_catalog
-from pygridplan.model.plan import load_plan, save_plan
+from pygridplan.model.furniture import load_furniture, profile_label, room_specs, set_spec
+from pygridplan.model.plan import Plan, load_plan, save_plan
 from pygridplan.model.request import load_request
 from pygridplan.validation.checks import check_recommendations, validate_geometry
+from pygridplan.validation.furniture import STAIR_MAX_SIDE_MM, furniture_minimums, meters, square_meters
 
 
 def _input_error(exc: Exception) -> int:
@@ -45,13 +50,16 @@ def _export(args: argparse.Namespace) -> int:
     for issue in check_recommendations(plan, catalog):
         print(f"AVISO: {issue.message}", file=sys.stderr)
     args.output.parent.mkdir(parents=True, exist_ok=True)
-    export_dxf(plan, args.output, catalog)
+    item_names = {iid: item.name for iid, item in load_furniture().items.items()}
+    export_dxf(plan, args.output, catalog, item_names=item_names)
     return 0
 
 
 def _generate(args: argparse.Namespace) -> int:
     try:
         request = load_request(args.request)
+        data = load_furniture()
+        room_specs(request, data)  # ids de mobiliário inválidos são erro de entrada, antes de gerar
     except (ValidationError, ValueError, OSError) as exc:
         return _input_error(exc)
     catalog = load_catalog()
@@ -62,15 +70,42 @@ def _generate(args: argparse.Namespace) -> int:
         print(f"ERRO: {exc}", file=sys.stderr)
         return 1
     args.output.mkdir(parents=True, exist_ok=True)
+    item_names = {iid: item.name for iid, item in data.items.items()}
+    profile_name = data.profiles[request.furniture_profile].name
     for n, alt in enumerate(alternatives, 1):
         save_plan(alt.plan, args.output / f"alt-{n}.json")
-        export_dxf(alt.plan, args.output / f"alt-{n}.dxf", catalog)
+        notes = {rid: f"mobiliário não cabe (perfil {profile_name})"
+                 for w in alt.warnings if w.code == "furniture_no_fit" for rid in w.room_ids}
+        export_dxf(alt.plan, args.output / f"alt-{n}.dxf", catalog, item_names=item_names, notes=notes)
         print(f"alt-{n}  nota {alt.score.total:.2f}".replace(".", ",") + f"  avisos {len(alt.warnings)}")
     for issue in alternatives[0].warnings:
         if issue.code == FEWER_CODE:
             print(f"AVISO: {issue.message}", file=sys.stderr)
-    write_report(alternatives, catalog, args.output / "report.html")
+    minimums = furniture_minimums(room_specs(request, data), Plan(site=request.site).wall_ext_mm, MAX_ASPECT)
+    write_report(alternatives, catalog, args.output / "report.html", profile_label(request, data), minimums,
+                 item_names)
     print(f"{len(alternatives)} alternativas em {time.perf_counter() - start:.1f} s → {args.output / 'report.html'}")
+    return 0
+
+
+def _furniture_minimums(args: argparse.Namespace) -> int:
+    """Lado e área mínimos de cada conjunto no perfil, os que o gerador exige: medidas úteis na grade do gerador,
+    dentro da proporção máxima (design 7.5)."""
+    data = load_furniture()
+    profile = args.profile or data.default_profile
+    try:
+        specs = {sid: set_spec(sid, profile, data) for sid in data.room_sets}
+    except ValueError as exc:
+        return _input_error(exc)
+    minimums = furniture_minimums(specs, Plan.model_fields["wall_ext_mm"].default, MAX_ASPECT, GRID)
+    print(f"perfil {data.profiles[profile].name}: lado e área úteis mínimos")
+    for sid in specs:
+        head = f"{data.room_sets[sid].type:<16}{sid:<17}"
+        if sid not in minimums:
+            print(head + f"não cabe com lado até {meters(STAIR_MAX_SIDE_MM)} m")
+            continue
+        side, area = minimums[sid]
+        print(head + f"{meters(side)} m  {square_meters(area)} m²")
     return 0
 
 
@@ -101,8 +136,11 @@ def main(argv: list[str] | None = None) -> int:
     gen.add_argument("--batches", type=_positive(int), default=DEFAULT_BATCHES,
                      help="lotes de busca do CP-SAT por resolução (mais lotes = busca mais longa; resultado "
                           "reprodutível). O 1º lote só carrega o modelo: o mínimo útil é 2")
+    mins = sub.add_parser("furniture-minimums", help="largura e área mínimas de cada conjunto de mobiliário")
+    mins.add_argument("--profile", help="perfil de mobiliário (padrão: o de data/furniture.yaml)")
     args = parser.parse_args(argv)
-    return _export(args) if args.command == "export-dxf" else _generate(args)
+    commands = {"export-dxf": _export, "generate": _generate, "furniture-minimums": _furniture_minimums}
+    return commands[args.command](args)
 
 
 if __name__ == "__main__":

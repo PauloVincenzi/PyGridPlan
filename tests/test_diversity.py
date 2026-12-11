@@ -1,13 +1,22 @@
 import pytest
 
-from pygridplan.model.plan import Plan, Rect, Room, Site
-from pygridplan.scoring.diversity import plan_distance, relative_pattern
+from pygridplan.model.plan import PlacedItem, Plan, Rect, Room, Site
+from pygridplan.scoring.diversity import mirror_plan, plan_distance, relative_pattern
 
 SITE = Site(width_mm=20000, depth_mm=20000)
 
 
 def _plan(*rects):
     return Plan(site=SITE, rooms=tuple(Room(id=f"r{i}", type="sala", rect=r) for i, r in enumerate(rects)))
+
+
+def test_mirror_plan_drops_furniture_and_mirrors_the_rooms():
+    item = PlacedItem(room_id="r0", item="cama", rect=Rect(x=100, y=100, w=500, h=500), rotation=0, zones=())
+    plan = _plan(Rect(x=0, y=0, w=1000, h=1000), Rect(x=1000, y=0, w=1000, h=1000)).model_copy(
+        update={"furniture": (item,)})
+    mirrored = mirror_plan(plan)
+    assert mirrored.furniture == ()
+    assert [r.rect.x for r in mirrored.rooms] == [1000, 0]
 
 
 def test_pattern_of_two_rooms():
@@ -74,6 +83,20 @@ def test_interchangeable_rooms_have_the_same_type_target_and_relations(name, gro
     from pygridplan.scoring.diversity import interchangeable
 
     assert interchangeable(_request(name)) == groups
+
+
+def test_interchangeable_requires_same_furniture():
+    # na ordem fixa do modelo (design 7.3), só se trocam cômodos com o mesmo conjunto: com escadas diferentes, a troca
+    # não dá a mesma planta viável
+    from pygridplan.model.furniture import load_furniture, room_specs
+    from pygridplan.scoring.diversity import interchangeable
+
+    data, request = load_furniture(), _request("small-lot")
+    assert interchangeable(request, room_specs(request, data)) == []  # casal e duplo (ordem da NBR)
+    assert interchangeable(request) == SMALL_LOT_GROUPS  # sem os conjuntos, como antes
+    same = request.model_copy(update={"rooms": tuple(
+        r.model_copy(update={"furniture": "quarto_solteiro"}) if r.type == "quarto" else r for r in request.rooms)})
+    assert interchangeable(same, room_specs(same, data)) == SMALL_LOT_GROUPS
 
 
 def test_rooms_related_to_each_other_stay_interchangeable():

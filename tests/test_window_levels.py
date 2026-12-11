@@ -21,7 +21,7 @@ def _fake_phase(monkeypatch, answer):
     """Troca a resolução por answer(lados encostados, tentativa, nº da fase 1) -> planta ou situação."""
     tried = []
 
-    def phase(request, catalog, defaults, seed, batches, forbidden, min_diff, topology, attempt):
+    def phase(request, catalog, defaults, seed, batches, forbidden, min_diff, topology, attempt, furnishing):
         sides = sorted(request.site.attached_sides)
         if topology is None:  # fase 1
             tried.append((sides, attempt))
@@ -33,7 +33,8 @@ def _fake_phase(monkeypatch, answer):
 
 
 def _solve(request=THREE):
-    return g._solve(request, CATALOG, DEFAULTS, seed=0, batches=1, attempts=g._attempts(request, CATALOG))
+    return g._solve(request, CATALOG, DEFAULTS, seed=0, batches=1, attempts=g._attempts(request, CATALOG),
+                    furnishing=g.Furnishing())
 
 
 def test_attempts_follow_the_window_rule():
@@ -84,12 +85,12 @@ def test_next_alternatives_stay_on_the_same_level(monkeypatch):
 def test_windows_come_after_the_boundary_and_before_the_shape(monkeypatch):
     plan = frozen_plan("three-bedroom", 1)
     tried = _fake_phase(monkeypatch, lambda sides, attempt, n: plan if sides == ["left"] else "infeasible")
-    g._attach_if_needed(THREE, CATALOG, DEFAULTS, 0, 1, 1)
+    g._attach_if_needed(THREE, CATALOG, DEFAULTS, 0, 1, 1, g.Furnishing())
     assert tried == [([], a) for a in ALL + RELAXED] + [(["left"], ALL[0])]
 
 
 def test_later_alternatives_never_relax_windows(monkeypatch):
-    plan = frozen_plan("three-bedroom", 1)
+    plan = frozen_plan("three-bedroom", 4)  # a 1ª não comporta o mobiliário da suíte (design 7.4): seria rejeitada
     tried = _fake_phase(monkeypatch, lambda sides, attempt, n: plan if n == 1 else "infeasible")
     (alt,) = g.generate_alternatives(THREE, CATALOG, k=2)
     assert [a for _, a in tried] == [ALL[0], *ALL]
@@ -117,7 +118,7 @@ def test_relaxed_plan_says_the_windows_were_not_proven_impossible(monkeypatch):
 
 
 def test_no_window_warning_when_every_window_fits(monkeypatch):
-    plan = frozen_plan("three-bedroom", 1)
+    plan = frozen_plan("three-bedroom", 4)  # a 1ª não comporta o mobiliário da suíte (design 7.4): seria rejeitada
     codes = _warnings(monkeypatch, lambda sides, attempt, n: "timeout" if attempt[0] else plan)
     assert not {"windows_relaxed", "windows_unproven"} & codes.keys()
 

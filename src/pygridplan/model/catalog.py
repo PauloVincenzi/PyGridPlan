@@ -27,7 +27,7 @@ class RoomType(BaseModel):
     exterior: bool = False  # fora do envelope fechado (varanda, abrigo, gourmet)
     concentrated_use: bool = False  # atravessar custa mais (design 5.5)
     stay: Literal["prolonged", "transient"] | None = None  # permanência (iluminação/ventilação)
-    # janela para o exterior (design 22.2): obrigatória (fonte federal) ou preferida (duto, poço ou claraboia servem)
+    # janela para o exterior (design 22.2): obrigatória (decisão de projeto, apoiada no MCMV; DEC-0163) ou preferida (duto, poço ou claraboia servem)
     window_need: Literal["required", "preferred"] | None = None
     # quão natural é chegar à circulação ou a um cômodo de uso concentrado passando por este (0–1; design 22.1)
     access_hub: float | None = None

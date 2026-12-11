@@ -1,7 +1,7 @@
 """Pedido (programa de necessidades): terreno, cômodos pedidos e relações entre eles."""
 
 from pathlib import Path
-from typing import Literal
+from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
@@ -16,6 +16,19 @@ class RoomRequest(_Frozen):
     id: str = Field(min_length=1)
     type: str
     target_area_m2: float | None = Field(default=None, gt=0)
+    # mobiliário (design 9): id de conjunto, lista de ids, [] = sem checagem neste cômodo, None = conjunto padrão
+    furniture: str | tuple[str, ...] | None = None
+
+
+class ItemSize(_Frozen):
+    w: int = Field(gt=0)
+    d: int = Field(gt=0)
+
+
+class FurnitureOverrides(_Frozen):
+    clearances: dict[str, Annotated[int, Field(ge=0)]] = {}
+    items: dict[str, ItemSize] = {}
+    room_min_width: dict[str, Annotated[int, Field(gt=0)]] = {}
 
 
 class Relation(_Frozen):
@@ -29,9 +42,12 @@ class Request(_Frozen):
     site: Site
     rooms: tuple[RoomRequest, ...] = Field(min_length=1)
     relations: tuple[Relation, ...] = ()
-    # rigor das janelas (design 22.2): "default" = obrigatória só onde a fonte é federal (sala, dormitório);
+    # rigor das janelas (design 22.2): "default" = obrigatória só onde window_need é "required" (decisão de projeto, apoiada no MCMV);
     # "strict" = toda janela pedida é obrigatória; "relaxed" = nenhuma é (o usuário assume a solução)
     window_rule: Literal["default", "strict", "relaxed"] = "default"
+    furniture_profile: Literal["nbr", "mcmv", "ergonomico", "folgado"] = "ergonomico"
+    furniture_rule: Literal["enforce", "warn"] = "enforce"
+    furniture_overrides: FurnitureOverrides = FurnitureOverrides()
 
     @model_validator(mode="after")
     def _consistent(self) -> "Request":

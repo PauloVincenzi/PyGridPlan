@@ -80,6 +80,18 @@ def test_green_area_and_permeability_warning(basic_house):
     assert "permeability" in [i.code for i in check_site(crowded, defaults)]
 
 
+def test_permeability_warning_cites_the_curitiba_decree():
+    from pygridplan.model.plan import Plan, Rect, Room
+    from pygridplan.model.site_defaults import load_site_defaults
+    from pygridplan.validation.site import check_site
+
+    crowded = Plan(site=Site(width_mm=10000, depth_mm=10000),
+                   rooms=(Room(id="s", type="sala", rect=Rect(x=300, y=300, w=9400, h=9400)),))
+    msg = next(i.message for i in check_site(crowded, load_site_defaults()) if i.code == "permeability")
+    assert "Decreto 1733/2020" in msg
+    assert "15.511" not in msg
+
+
 def test_timeout_does_not_trigger_auto_attach():
     # sem tempo para achar solução não é "não coube": não pode encostar na divisa
     with pytest.raises(GenerationError, match="esgotou"):

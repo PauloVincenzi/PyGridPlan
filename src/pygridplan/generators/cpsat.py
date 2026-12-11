@@ -7,20 +7,25 @@ Resolve em duas fases: topologia (objetivo combinatório) e medidas (topologia f
 """
 
 import math
-from collections.abc import Sequence
+from collections import Counter
+from collections.abc import Mapping, Sequence
 from itertools import product
 from typing import NamedTuple
 from ortools.sat.python import cp_model
 from pydantic import BaseModel, ConfigDict
 
 from pygridplan.model.catalog import CIRCULATION_TYPE, Catalog, RoomType
-from pygridplan.model.plan import Plan, Rect, Room
+from pygridplan.model.furniture import FurnitureData, RoomSpec, load_furniture, room_specs
+from pygridplan.model.plan import Plan, Rect, Room, Site
 from pygridplan.model.request import Request
 from pygridplan.model.site_defaults import SiteDefaults, load_site_defaults
 from pygridplan.scoring.diversity import Pattern, equivalents, interchangeable, mirror_plan, mirrored, relative_pattern
 from pygridplan.scoring.score import WEIGHTS, Score, room_target_m2, score_plan
 from pygridplan.validation.access import MIN_PASSAGE_MM, check_access, check_entry, entrance_hub, min_side_passage_mm
 from pygridplan.validation.checks import Issue, check_recommendations, check_ventilation, validate_geometry
+from pygridplan.validation.furniture import (
+    STAIR_MAX_SIDE_MM, Staircase, check_furniture, furniture_minimums, staircase,
+)
 from pygridplan.validation.site import check_site
 
 GRID = 100
@@ -94,9 +99,69 @@ def _social_bath_pairs(types: Sequence[RoomType]) -> list[tuple[int, int]]:
 
 
 def solve_layout(request: Request, catalog: Catalog, *, seed: int = 0, batches: int = DEFAULT_BATCHES,
-                 forbidden: Sequence[Pattern] = (), min_diff: int = 1, defaults: SiteDefaults | None = None) -> Plan | None:
+                 forbidden: Sequence[Pattern] = (), min_diff: int = 1, defaults: SiteDefaults | None = None,
+                 furniture: FurnitureData | None = None) -> Plan | None:
+    """A planta de uma resolução, ou None se não houver. Levanta `GenerationError` quando um conjunto de mobiliário não
+    cabe em nenhum cômodo do lote (design 7.3, regra 4)."""
     return _solve(request, catalog, defaults or load_site_defaults(), seed=seed, batches=batches,
-                  attempts=_attempts(request, catalog), forbidden=forbidden, min_diff=min_diff).plan
+                  attempts=_attempts(request, catalog), forbidden=forbidden, min_diff=min_diff,
+                  furnishing=_furnishing(request, furniture)).plan
+
+
+class Furnishing(NamedTuple):
+    """O mobiliário do pedido para o modelo (design 7.3): o conjunto de cada cômodo que tem um e as escadas que viram
+    piso (as dos conjuntos que cabem no lote; em `enforce`, todos)."""
+    specs: Mapping[str, RoomSpec] = {}
+    stairs: Mapping[str, Staircase] = {}
+
+
+def room_floor(kind: RoomType, furnished: bool, stair: Staircase | None) -> tuple[int, int]:
+    """(lado útil mínimo em mm, área útil mínima em mm²) que o modelo exige do cômodo, antes do lado mínimo universal
+    (design 7.5, DEC-0139): com conjunto, o `Staircase.minimum` (o lado mínimo e a área do `min_rect` da escada), ou
+    nada sem ela (em `warn`, o conjunto que não cabe no maior lote, opção B′); sem conjunto, o mínimo do catálogo."""
+    if not furnished:
+        return kind.min_width_mm or 0, round((kind.min_area_m2 or 0) * 1e6)
+    return (stair.minimum if stair else None) or (0, 0)
+
+
+def _comma(value: float, digits: int = 2) -> str:
+    return f"{value:.{digits}f}".replace(".", ",")
+
+
+def _furnishing(request: Request, furniture: FurnitureData | None) -> Furnishing:
+    """Os conjuntos do pedido e as escadas, calculadas uma vez antes de resolver (design 7.3). Só ganha escada, e com
+    ela o piso, o conjunto que cabe em algum cômodo do maior lote que o gerador tenta (com os lados pedidos ou, sem
+    eles, encostado em todos). O que não cabe para tudo com `GenerationError`, com o cômodo e os itens, em `enforce`;
+    em `warn` (opção B′), fica sem escada e sem piso de mobiliário, e a checagem exata o avisa."""
+    specs = room_specs(request, furniture or load_furniture())
+    site = request.site
+    ext = Plan(site=site).wall_ext_mm
+    widest = site.model_copy(update={"attached_sides": site.attached_sides or frozenset(ATTACH_SEQUENCE[-1])})
+    (x1, x2), (y1, y2) = _bounds(widest)
+    W, H = x2 - x1, y2 - y1
+    stairs = {}
+    for rid, spec in specs.items():
+        stair = staircase(spec, GRID, ext, MAX_ASPECT)
+        cells = [((w + ext) // GRID, (d + ext) // GRID) for w, d in stair.min_depth.items()]
+        if any((a <= W and b <= H) or (a <= H and b <= W) for a, b in cells):
+            stairs[rid] = stair
+        elif request.furniture_rule == "enforce":
+            counts = Counter(i.name for i in spec.items)
+            names = ", ".join(name if n == 1 else f"{n} × {name}" for name, n in counts.items())
+            where = ("deste lote" if cells else
+                     f"com lado até {_comma(STAIR_MAX_SIDE_MM / 1000)} m e proporção até {_comma(MAX_ASPECT, 1)} : 1")
+            raise GenerationError(f"O mobiliário de {rid} ({names}) não cabe em nenhum cômodo {where}: reveja o "
+                                  "conjunto, a personalização ou o perfil, ou use furniture_rule \"warn\".")
+    return Furnishing(specs, stairs)
+
+
+def _bounds(site: Site) -> tuple[tuple[int, int], tuple[int, int]]:
+    """Faixas da malha (em GRID mm) onde cabe a casa, em x e em y: o lote menos os recuos dos lados não encostados e
+    meia parede externa."""
+    e, sb, att = Plan(site=site).wall_ext_mm // 2, site.setbacks, site.attached_sides
+    return ((math.ceil(((0 if "left" in att else sb.left) + e) / GRID),
+             (site.width_mm - (0 if "right" in att else sb.right) - e) // GRID),
+            (math.ceil((sb.front + e) / GRID), (site.depth_mm - (0 if "back" in att else sb.back) - e) // GRID))
 
 
 class Attempt(NamedTuple):
@@ -127,16 +192,19 @@ class _Found(NamedTuple):
 
 
 def _solve(request: Request, catalog: Catalog, defaults: SiteDefaults, *, seed: int, batches: int,
-           attempts: Sequence[Attempt], forbidden: Sequence[Pattern] = (), min_diff: int = 1) -> _Found:
+           attempts: Sequence[Attempt], forbidden: Sequence[Pattern] = (), min_diff: int = 1,
+           furnishing: Furnishing) -> _Found:
     """Primeira tentativa que dá planta. Uma tentativa só passa à seguinte se for provada inviável; se o orçamento
     esgotar no nível com todas as janelas, a busca segue no nível relaxado, sem prova."""
     status, exhausted = "infeasible", None
     for k, attempt in enumerate(attempts):
         if attempt.all_windows == exhausted:  # o orçamento já esgotou neste nível
             continue
-        plan, status, topology = _phase(request, catalog, defaults, seed, batches, forbidden, min_diff, None, attempt)
+        plan, status, topology = _phase(request, catalog, defaults, seed, batches, forbidden, min_diff, None, attempt,
+                                        furnishing)
         if plan is not None:
-            polished = _phase(request, catalog, defaults, seed, POLISH_BATCHES, forbidden, min_diff, topology, attempt)[0]
+            polished = _phase(request, catalog, defaults, seed, POLISH_BATCHES, forbidden, min_diff, topology, attempt,
+                              furnishing)[0]
             same_level = tuple(a for a in attempts[k:] if a.all_windows == attempt.all_windows)
             return _Found(polished or plan, "ok", same_level, exhausted is not None)
         if status != "infeasible":
@@ -146,22 +214,20 @@ def _solve(request: Request, catalog: Catalog, defaults: SiteDefaults, *, seed: 
 
 def _phase(request: Request, catalog: Catalog, defaults: SiteDefaults, seed: int, batches: int,
            forbidden: Sequence[Pattern], min_diff: int, topology: list[int] | None,
-           attempt: Attempt) -> tuple[Plan | None, str, list[int]]:
+           attempt: Attempt, furnishing: Furnishing) -> tuple[Plan | None, str, list[int]]:
     """Uma fase do gerador; devolve (planta, situação, índices da malha).
 
     Sem `topology` (fase 1): escolhe quem fica onde, com objetivo combinatório (janelas de área, relações,
     recortes). Com `topology` (fase 2): os índices ficam fixos e só as linhas se movem, com o objetivo exato.
+    `furnishing` dá o piso de cada cômodo com conjunto (`room_floor` e a escada).
     """
     if batches < 1:  # no CP-SAT, 0 lote = sem limite: a busca só pararia ao provar o ótimo
         raise ValueError(f"batches precisa ser pelo menos 1 (recebeu {batches})")
     topo_phase = topology is None
     site = request.site
     ext = Plan(site=site).wall_ext_mm
-    e, sb, att = ext // 2, site.setbacks, site.attached_sides
-    xr = (math.ceil(((0 if "left" in att else sb.left) + e) / GRID),
-          (site.width_mm - (0 if "right" in att else sb.right) - e) // GRID)
-    yr = (math.ceil((sb.front + e) / GRID),
-          (site.depth_mm - (0 if "back" in att else sb.back) - e) // GRID)
+    e, att = ext // 2, site.attached_sides
+    xr, yr = _bounds(site)
     if xr[1] <= xr[0] or yr[1] <= yr[0]:
         return None, "infeasible", []
     W, H = xr[1] - xr[0], yr[1] - yr[0]
@@ -213,12 +279,14 @@ def _phase(request: Request, catalog: Catalog, defaults: SiteDefaults, seed: int
     for k, (c, t) in enumerate(zip(cells, types)):
         m.add(c.c2 <= p)
         m.add(c.r2 <= q)
-        min_side = max(math.ceil(((t.min_width_mm or 0) + ext) / GRID), side_min)
+        stair = furnishing.stairs.get(reqs[k].id)
+        floor_side, floor_area = room_floor(t, reqs[k].id in furnishing.specs, stair)
+        min_side = max(math.ceil((floor_side + ext) / GRID), side_min)
         max_w, max_h = max(W, min_side), max(H, min_side)
         if k in targets:
             # trava: nunca muito acima do alvo, mas sempre com folga sobre o mínimo do próprio cômodo
-            side = max(t.min_width_mm or 0, side_min * GRID - ext)
-            smallest = max((t.min_area_m2 or 0) * 1e6, side * side)
+            side = max(floor_side, side_min * GRID - ext)
+            smallest = max(floor_area, side * side)
             cap = round(attempt.cap * max(targets[k] * 1e6, smallest))
             limits[k] = (cap, smallest)
             longest = int((cap / (min_side * GRID - ext) + ext) // GRID)  # lado máximo que respeita a trava
@@ -226,6 +294,12 @@ def _phase(request: Request, catalog: Catalog, defaults: SiteDefaults, seed: int
         wk, hk = m.new_int_var(min_side, max_w, ""), m.new_int_var(min_side, max_h, "")
         m.add(wk == c.x2 - c.x)
         m.add(hk == c.y2 - c.y)
+        if stair is not None:  # escada (design 7.3): hk >= a menor profundidade da largura wk; inviável: acima do domínio
+            over = max_h + 1
+            depths = [stair.depth(GRID * i - ext) for i in range(max_w + 1)]
+            least = m.new_int_var(0, over, "")
+            m.add_element(wk, [over if d is None else min(math.ceil((d + ext) / GRID), over) for d in depths], least)
+            m.add(hk >= least)
         if t.id == CIRCULATION_TYPE:  # circulação é faixa estreita, não cômodo de enchimento
             narrow = narrow_x[k] = m.new_bool_var("")
             m.add(wk <= CORRIDOR_MAX_WIDTH_MM // GRID).only_enforce_if(narrow)
@@ -237,8 +311,8 @@ def _phase(request: Request, catalog: Catalog, defaults: SiteDefaults, seed: int
         m.add_multiplication_equality(ra, [wk, hk])
         # área útil aproximada (conservadora: meia parede externa em todos os lados), em mm²
         a = GRID * GRID * ra - GRID * ext * (wk + hk) + ext * ext
-        if t.min_area_m2:
-            m.add(a >= round(t.min_area_m2 * 1e6))
+        if floor_area:
+            m.add(a >= floor_area)
         if k in limits:
             m.add(a <= limits[k][0])
             m.add(a >= min(round(MIN_TARGET_FACTOR * targets[k] * 1e6), limits[k][0]))
@@ -478,7 +552,7 @@ def _phase(request: Request, catalog: Catalog, defaults: SiteDefaults, seed: int
 
     ids = [r.id for r in reqs]
     # simetria: cômodos intercambiáveis entram numa ordem fixa na malha (as trocas dão a mesma planta, DEC-0147)
-    for group in interchangeable(request):
+    for group in interchangeable(request, furnishing.specs):
         ranks = [(Q + 1) * cells[ids.index(rid)].c1 + cells[ids.index(rid)].r1 for rid in group]
         for before, after in zip(ranks, ranks[1:]):
             m.add(before < after)
@@ -653,13 +727,14 @@ SIDE_PT = {"left": "esquerda", "right": "direita", "back": "do fundo"}
 
 
 def _attach_if_needed(request: Request, catalog: Catalog, defaults: SiteDefaults, seed: int, batches: int,
-                      min_diff: int) -> tuple[Request, _Found, Issue | None]:
+                      min_diff: int, furnishing: Furnishing) -> tuple[Request, _Found, Issue | None]:
     """Primeira resolução; sem lados encostados no pedido e sem solução, tenta encostar nas divisas.
 
     Não se encosta para ganhar janela: cada implantação esgota os dois níveis de janela antes da seguinte.
     """
     attempts = _attempts(request, catalog)
-    found = _solve(request, catalog, defaults, seed=seed, batches=batches, attempts=attempts, min_diff=min_diff)
+    found = _solve(request, catalog, defaults, seed=seed, batches=batches, attempts=attempts, min_diff=min_diff,
+                   furnishing=furnishing)
     out_of_budget = GenerationError("A busca esgotou o orçamento sem achar nenhuma planta: aumente --batches "
                                     "(isso não significa que o programa não cabe no terreno).")
     if found.status == "timeout":
@@ -669,7 +744,8 @@ def _attach_if_needed(request: Request, catalog: Catalog, defaults: SiteDefaults
     timed_out = False
     for sides in ATTACH_SEQUENCE:
         attached = request.model_copy(update={"site": request.site.model_copy(update={"attached_sides": frozenset(sides)})})
-        found = _solve(attached, catalog, defaults, seed=seed, batches=batches, attempts=attempts, min_diff=min_diff)
+        found = _solve(attached, catalog, defaults, seed=seed, batches=batches, attempts=attempts, min_diff=min_diff,
+                       furnishing=furnishing)
         if found.plan is not None:
             names = " e ".join(SIDE_PT[s] for s in sides)
             note = Issue(code="attached", message=f"casa encostada na divisa {names}: o programa, com as áreas "
@@ -701,10 +777,12 @@ RELAXED_NOTES = {
 
 def generate_alternatives(request: Request, catalog: Catalog, *, k: int = 4, seed: int = 0,
                           batches: int = DEFAULT_BATCHES, max_attempts: int = 20,
-                          defaults: SiteDefaults | None = None) -> list[Alternative]:
+                          defaults: SiteDefaults | None = None,
+                          furniture: FurnitureData | None = None) -> list[Alternative]:
     """K plantas válidas e diferentes entre si; soluções rejeitadas são proibidas e o solver roda de novo.
 
-    Com menos de K, todas levam o aviso `FEWER_CODE` com o motivo.
+    Com menos de K, todas levam o aviso `FEWER_CODE` com o motivo. Cada planta traz o arranjo do mobiliário
+    (`plan.furniture`); em `enforce`, a que não comporta algum conjunto é rejeitada.
     """
     if not any(catalog.get(r.type).passage == "traversable" for r in request.rooms):
         raise GenerationError("O programa precisa de ao menos um cômodo atravessável (ex.: sala) para a entrada.")
@@ -712,11 +790,14 @@ def generate_alternatives(request: Request, catalog: Catalog, *, k: int = 4, see
     min_diff = max(1, math.ceil(MIN_DIFF_FRACTION * pairs))
     defaults = defaults or load_site_defaults()
     groups = interchangeable(request)
+    furnishing = _furnishing(request, furniture)
+    minimums = furniture_minimums(furnishing.specs, Plan(site=request.site).wall_ext_mm, MAX_ASPECT, GRID)
+    target_notes = _target_notes(request, minimums)
     seen: list[Pattern] = []
     accepted: list[Alternative] = []
-    request, found, attach_note = _attach_if_needed(request, catalog, defaults, seed, batches, min_diff)
+    request, found, attach_note = _attach_if_needed(request, catalog, defaults, seed, batches, min_diff, furnishing)
     if found.plan is None:
-        raise GenerationError(_no_fit_message(request, catalog, defaults))
+        raise GenerationError(_no_fit_message(request, catalog, defaults, furnishing))
     attempts, unproven = found.attempts, found.unproven
     all_windows = attempts[0].all_windows
     mandatory = {r.id for r in request.rooms if _window_is_mandatory(catalog.get(r.type), request, all_windows)}
@@ -731,7 +812,7 @@ def generate_alternatives(request: Request, catalog: Catalog, *, k: int = 4, see
             # os padrões proibidos só acrescentam restrições: a forma já provada inviável continua inviável (DEC-0126).
             # O nível de janelas é o da 1ª planta: as seguintes não abrem mão de janela que cabe no lote (DEC-0146)
             found = _solve(request, catalog, defaults, seed=seed + attempt, batches=batches, attempts=attempts,
-                           forbidden=forbidden, min_diff=min_diff)
+                           forbidden=forbidden, min_diff=min_diff, furnishing=furnishing)
             if found.plan is None:
                 stop = found.status
                 if stop == "infeasible" and all_windows and request.window_rule == "default":
@@ -744,28 +825,48 @@ def generate_alternatives(request: Request, catalog: Catalog, *, k: int = 4, see
         missing = _without_window(plan, catalog, defaults)
         if validate_geometry(plan) or check_access(plan, catalog, defaults) or missing & mandatory:
             continue
-        notes = ((attach_note,) if attach_note else ()) + tuple(check_recommendations(plan, catalog))
+        # a checagem exata (design 7.4) vem por último: depois dela, nada muda os cômodos, ou o arranjo ficaria velho
+        plan, no_fit = check_furniture(plan, furnishing.specs, catalog, defaults, minimums)
+        if no_fit and request.furniture_rule == "enforce":
+            continue
+        notes = ((attach_note,) if attach_note else ()) + target_notes + tuple(check_recommendations(plan, catalog))
+        notes += tuple(no_fit)
         if missing and request.window_rule == "default":
             notes += (RELAXED_NOTES[unproven],)
         notes += tuple(check_entry(plan, catalog, defaults)) + tuple(check_ventilation(plan, catalog, defaults))
         accepted.append(Alternative(plan=plan, score=score_plan(plan, request, catalog, defaults),
                                     warnings=notes + tuple(check_site(plan, defaults))))
     if not accepted:
-        raise GenerationError(f"Nenhuma das {len(seen)} soluções encontradas gerou uma planta válida (acesso, geometria ou janela): "
-                              f"{STOP_REASONS[stop]}.")
+        raise GenerationError(f"Nenhuma das {len(seen)} soluções encontradas gerou uma planta válida (acesso, "
+                              f"geometria, janela ou mobiliário): {STOP_REASONS[stop]}.")
     if len(accepted) < k:
         short = Issue(code=FEWER_CODE, message=f"{len(accepted)} de {k} alternativas: {STOP_REASONS[stop]}")
         accepted = [alt.model_copy(update={"warnings": (*alt.warnings, short)}) for alt in accepted]
     return accepted
 
 
-def _no_fit_message(request: Request, catalog: Catalog, defaults: SiteDefaults) -> str:
+def _target_notes(request: Request, minimums: Mapping[str, tuple[int, int]]) -> tuple[Issue, ...]:
+    """`target_below_furniture` (design 7.5): só para o alvo pedido, menor que a área do `min_rect` da escada."""
+    notes = []
+    for r in request.rooms:
+        if r.target_area_m2 and r.id in minimums:
+            least = minimums[r.id][1] / 1e6
+            if r.target_area_m2 < least:
+                target = f"{r.target_area_m2:g}".replace(".", ",")
+                message = f"{r.id}: alvo de {target} m² menor que o mínimo para o mobiliário, {_comma(least, 1)} m²"
+                notes.append(Issue(code="target_below_furniture", message=message, room_ids=(r.id,),
+                                   recommended=least, actual=r.target_area_m2))
+    return tuple(notes)
+
+
+def _no_fit_message(request: Request, catalog: Catalog, defaults: SiteDefaults, furnishing: Furnishing) -> str:
     site, sb = request.site, request.site.setbacks
     buildable = (site.width_mm - sb.left - sb.right) * (site.depth_mm - sb.front - sb.back) / 1e6
-    needed = 0.0  # o gerador exige de cada cômodo o maior entre o mínimo do tipo e 0,7 x a área-alvo
+    needed = 0.0  # o gerador exige de cada cômodo o maior entre o seu piso (`room_floor`) e 0,7 x a área-alvo
     for r in request.rooms:
         target = room_target_m2(r, catalog)
-        needed += max(catalog.get(r.type).min_area_m2 or 0, MIN_TARGET_FACTOR * target if target else 0)
+        floor = room_floor(catalog.get(r.type), r.id in furnishing.specs, furnishing.stairs.get(r.id))[1] / 1e6
+        needed += max(floor, MIN_TARGET_FACTOR * target if target else 0)
     distance = f"{defaults.window_min_distance_mm / 1000:.2f} m".replace(".", ",")
     windows = "" if request.window_rule == "relaxed" else (f" Janelas só contam a {distance} da divisa ou na rua: "
                                                            "window_rule \"relaxed\" deixa de exigi-las.")

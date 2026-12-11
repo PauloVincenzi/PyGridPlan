@@ -115,7 +115,7 @@ def test_shapes_proven_infeasible_are_not_tried_again(monkeypatch):
     tried, phase = [], g._phase
 
     def recording(*args):
-        topology, shape = args[7:]
+        topology, shape = args[7:9]
         if topology is None:  # fase 1
             tried.append(shape)
         return phase(*args)
@@ -129,7 +129,7 @@ def test_shapes_proven_infeasible_are_not_tried_again(monkeypatch):
     for seed, alt in enumerate(alts[1:], 1):
         from_scratch = g.solve_layout(request, catalog, seed=seed, batches=BATCHES, min_diff=1,
                                       forbidden=patterns + [mirrored(p) for p in patterns])
-        assert alt.plan == from_scratch
+        assert alt.plan.model_copy(update={"furniture": ()}) == from_scratch  # o arranjo só vem na checagem exata
         patterns.append(relative_pattern(alt.plan))
 
 
@@ -140,7 +140,7 @@ def _only_fits_attached(monkeypatch, attached_batches):
     tried, phase = [], g._phase
 
     def patched(request, catalog, defaults, seed, batches, *rest):
-        topology, shape = rest[2:]
+        topology, shape = rest[2:4]
         if topology is None:  # fase 1
             tried.append((sorted(request.site.attached_sides), shape))
         if not request.site.attached_sides:
@@ -280,3 +280,76 @@ def test_circulation_and_office_are_reached_from_the_living_room(office_alternat
         touching = _touching(alt.plan)
         assert frozenset(("circulacao", "sala")) in touching
         assert touching & {frozenset(("escritorio", "sala")), frozenset(("escritorio", "circulacao"))}
+
+
+# Mobiliário (design 7.3 a 7.5): o gerador só entrega cômodos que comportam o mobiliário mínimo.
+REQUESTS = BASIC_PROGRAM.parent
+
+
+def _furnished(request):
+    from pygridplan.model.furniture import load_furniture, room_specs
+
+    return room_specs(request, load_furniture())
+
+
+def test_target_below_furniture_warns():
+    from pygridplan.generators.cpsat import GRID, MAX_ASPECT
+    from pygridplan.model.walls import useful_area_mm2
+    from pygridplan.validation.furniture import staircase
+
+    rooms = (RoomRequest(id="sala", type="sala"), RoomRequest(id="lavabo1", type="lavabo", target_area_m2=1.0),
+             RoomRequest(id="lavabo2", type="lavabo"))
+    request = Request(site=LOT, rooms=rooms)
+    (alt,) = generate_alternatives(request, load_catalog(), k=1, batches=BATCHES)
+    warned = [w for w in alt.warnings if w.code == "target_below_furniture"]
+    assert [w.room_ids for w in warned] == [("lavabo1",)]  # o lavabo sem alvo pedido não é avisado
+    min_rect = staircase(_furnished(request)["lavabo1"], GRID, alt.plan.wall_ext_mm, MAX_ASPECT).min_rect
+    assert min_rect is not None and warned[0].recommended == pytest.approx(min_rect[0] * min_rect[1] / 1e6)
+    # o gerador usa o mínimo, e não o alvo: um degrau da escada (não necessariamente o min_rect), com o mobiliário
+    lavabo = next(r for r in alt.plan.rooms if r.id == "lavabo1")
+    assert useful_area_mm2(lavabo, alt.plan) >= min_rect[0] * min_rect[1]
+    assert "lavabo1" in {p.room_id for p in alt.plan.furniture}
+
+
+@pytest.mark.parametrize("name", ["one-bedroom", "small-lot", "basic-program", "three-bedroom", "large-house"])
+def test_benchmark_rooms_hold_their_furniture(name):
+    request, alts = bench_alternatives(name)
+    specs = _furnished(request)
+    assert request.furniture_profile == "ergonomico" and specs
+    for alt in alts:
+        assert {p.room_id for p in alt.plan.furniture} == set(specs)
+        assert not [w for w in alt.warnings if w.code == "furniture_no_fit"]
+
+
+def test_mcmv_bathroom_holds_the_turning_square():
+    from pygridplan.model.walls import useful_dims_mm
+
+    request = load_request(REQUESTS / "one-bedroom.json").model_copy(update={"furniture_profile": "mcmv"})
+    (alt,) = generate_alternatives(request, load_catalog(), k=1, batches=BATCHES)
+    bath = next(r for r in alt.plan.rooms if r.id == "banheiro")
+    assert min(useful_dims_mm(bath, alt.plan)) >= 1500  # o giro de 1,50 m do MCMV
+    assert [p.item for p in alt.plan.furniture if p.room_id == "banheiro"] == [
+        i.id for i in _furnished(request)["banheiro"].items]
+
+
+def test_warn_rule_keeps_plans_and_warns():
+    # B′ (conferência visual do M1.2): só o conjunto que não cabe no lote perde o piso; os outros o mantêm
+    from pygridplan.generators.cpsat import GRID, MAX_ASPECT
+    from pygridplan.model.request import FurnitureOverrides, ItemSize
+    from pygridplan.model.walls import useful_dims_mm
+    from pygridplan.validation.furniture import STAIR_MAX_SIDE_MM, staircase
+
+    # guarda-roupa do quarto maior que o lado máximo da escada: não cabe em cômodo nenhum do lote
+    overrides = FurnitureOverrides(items={"guarda_roupa_casal": ItemSize(w=STAIR_MAX_SIDE_MM + 1000, d=600)})
+    request = load_request(REQUESTS / "one-bedroom.json").model_copy(
+        update={"furniture_rule": "warn", "furniture_overrides": overrides})
+    (alt,) = generate_alternatives(request, load_catalog(), k=1, batches=BATCHES)
+    no_fit = [w.room_ids for w in alt.warnings if w.code == "furniture_no_fit"]
+    assert no_fit == [("quarto",)]
+    assert "quarto" not in {p.room_id for p in alt.plan.furniture}
+    specs = _furnished(request)
+    assert set(specs) == {"sala", "cozinha", "banheiro", "quarto"}
+    for room in alt.plan.rooms:
+        if room.id != "quarto":  # o piso de `enforce`: lado útil >= o lado mínimo da escada
+            stair = staircase(specs[room.id], GRID, alt.plan.wall_ext_mm, MAX_ASPECT)
+            assert stair.min_side is not None and min(useful_dims_mm(room, alt.plan)) >= stair.min_side, room.id

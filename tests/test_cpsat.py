@@ -31,8 +31,22 @@ def test_respects_setbacks_and_grid(solved):
 
 
 def test_respects_minimums(solved):
-    _, catalog, plan = solved
-    assert not [i for i in check_recommendations(plan, catalog) if i.code in ("min_width", "min_area")]
+    # DEC-0139 (resposta 2): num cômodo com conjunto, o piso é a escada, e o mínimo do catálogo só avisa; nos demais,
+    # o catálogo continua sendo piso
+    from pygridplan.generators.cpsat import GRID, MAX_ASPECT
+    from pygridplan.model.furniture import load_furniture, room_specs
+    from pygridplan.model.walls import useful_dims_mm
+    from pygridplan.validation.furniture import staircase
+
+    request, catalog, plan = solved
+    specs = room_specs(request, load_furniture())
+    assert specs  # a premissa: o pedido tem cômodos com conjunto
+    assert not [i for i in check_recommendations(plan, catalog)
+                if i.code in ("min_width", "min_area") and i.room_ids[0] not in specs]
+    for r in plan.rooms:
+        if r.id in specs:
+            min_side = staircase(specs[r.id], GRID, plan.wall_ext_mm, MAX_ASPECT).min_side
+            assert min_side is not None and min(useful_dims_mm(r, plan)) >= min_side, r.id
 
 
 def test_forbidden_pattern_is_avoided(solved):

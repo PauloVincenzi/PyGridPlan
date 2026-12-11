@@ -21,3 +21,16 @@ Criado em: 2026-11-25 · Origem: scratchpad da conversa `feat/m1-1-calibration-2
 - `bench-1-before-review.jsonl` e `bench-2-area-weight-2.jsonl`, com os `load-*.log` correspondentes: as duas bancadas anteriores, de antes das correções da revisão e de antes do peso 3 da área. O lado `before` é o mesmo código nas três; a variação dele (437,8, 488,7 e 472,8 s no total) é a da máquina.
 - As notas de `before` e `after` **não se comparam**: a régua mudou (critérios e pesos novos). A comparação na mesma régua está no plano.
 - `run.sh`: a ordem das execuções; os caminhos apontam para o scratchpad e para os dois `src/`.
+
+## Tarefa 7 do M1.2 — pasta `m1-2/`
+
+Criado em: 2026-12-10 · Origem: scratchpad da conversa do branch `feat/m1-2-furniture-sizing`. Compara a `main` em `e27c3b8` (`before`, idêntica em `src/` e `data/` à `main` em `e256d83`) com o branch em `5980fab` (`after`): 5 pedidos × 4 alternativas, semente 0, OR-Tools 9.15.6755, com o `high_priority.py` desta pasta. Conclusões na seção "Medições / Tarefa 7" do plano ([docs/plans/m1-2-furniture-sizing.md](../../../../plans/m1-2-furniture-sizing.md)).
+
+- `bench.py`: o `bench.py` desta pasta, mais o nº de workers de cada resolução (8 = gerador; 1 = oráculo `fits`) e, no branch, cada checagem exata (cômodos reprovados e tempo) e o nº de itens de mobiliário de cada planta.
+- `cold.py`: o pré-cálculo das escadas no branch, com a pasta de cache vazia (o custo do primeiro uso). Deixa o cache quente para a bancada.
+- `run.sh`: a ordem das execuções, com caminhos relativos (`PY` escolhe o Python); `main/` e `branch/` ao lado do script saem de `git archive` dos dois commits.
+- `bench.jsonl`, `cold.jsonl` e `load.log`: a bancada que vale, uma execução por pedido e por lado, com 19 a 45 % de carga antes das execuções, nenhum outro Python e 909 a 1185 MB livres.
+
+### Oráculo de encaixe do M1.2 — pasta `m1-2/oracle/`
+
+Scripts, logs e tabelas das medições da tarefa 4 (calibração de `PASSAGES = 2`, monotonia, verificador e força bruta no solteiro). Reprodutíveis com os comandos do [README da pasta](m1-2/oracle/README.md); os `.json` brutos (~1 h para regenerar) não foram versionados.
