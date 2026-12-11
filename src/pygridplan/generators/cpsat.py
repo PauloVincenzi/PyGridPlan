@@ -110,15 +110,15 @@ def solve_layout(request: Request, catalog: Catalog, *, seed: int = 0, batches: 
 
 class Furnishing(NamedTuple):
     """O mobiliário do pedido para o modelo (design 7.3): o conjunto de cada cômodo que tem um e as escadas que viram
-    piso (só em `enforce`)."""
+    piso (as dos conjuntos que cabem no lote; em `enforce`, todos)."""
     specs: Mapping[str, RoomSpec] = {}
     stairs: Mapping[str, Staircase] = {}
 
 
 def room_floor(kind: RoomType, furnished: bool, stair: Staircase | None) -> tuple[int, int]:
     """(lado útil mínimo em mm, área útil mínima em mm²) que o modelo exige do cômodo, antes do lado mínimo universal
-    (design 7.5, DEC-0139): com conjunto, o lado mínimo e a área do `min_rect` da escada, ou nada sem ela (`warn`); sem
-    conjunto, o mínimo do catálogo."""
+    (design 7.5, DEC-0139): com conjunto, o lado mínimo e a área do `min_rect` da escada, ou nada sem ela (em `warn`, o
+    conjunto que não cabe no maior lote, opção B′); sem conjunto, o mínimo do catálogo."""
     if not furnished:
         return kind.min_width_mm or 0, round((kind.min_area_m2 or 0) * 1e6)
     if stair is None or stair.min_side is None or stair.min_rect is None:
@@ -132,12 +132,11 @@ def _comma(value: float, digits: int = 2) -> str:
 
 
 def _furnishing(request: Request, furniture: FurnitureData | None) -> Furnishing:
-    """Os conjuntos do pedido e, em `enforce`, as escadas, calculadas uma vez antes de resolver. Um conjunto que não
-    cabe em nenhum cômodo do maior lote que o gerador tenta (com os lados pedidos ou, sem eles, encostado em todos)
-    para tudo com `GenerationError`, com o cômodo e os itens (design 7.3)."""
+    """Os conjuntos do pedido e as escadas, calculadas uma vez antes de resolver (design 7.3). Só ganha escada, e com
+    ela o piso, o conjunto que cabe em algum cômodo do maior lote que o gerador tenta (com os lados pedidos ou, sem
+    eles, encostado em todos). O que não cabe para tudo com `GenerationError`, com o cômodo e os itens, em `enforce`;
+    em `warn` (opção B′), fica sem escada e sem piso de mobiliário, e a checagem exata o avisa."""
     specs = room_specs(request, furniture or load_furniture())
-    if request.furniture_rule == "warn":
-        return Furnishing(specs)
     site = request.site
     ext = Plan(site=site).wall_ext_mm
     widest = site.model_copy(update={"attached_sides": site.attached_sides or frozenset(ATTACH_SEQUENCE[-1])})
@@ -145,9 +144,11 @@ def _furnishing(request: Request, furniture: FurnitureData | None) -> Furnishing
     W, H = x2 - x1, y2 - y1
     stairs = {}
     for rid, spec in specs.items():
-        stair = stairs[rid] = staircase(spec, GRID, ext, MAX_ASPECT)
+        stair = staircase(spec, GRID, ext, MAX_ASPECT)
         cells = [((w + ext) // GRID, (d + ext) // GRID) for w, d in stair.min_depth.items()]
-        if not any((a <= W and b <= H) or (a <= H and b <= W) for a, b in cells):
+        if any((a <= W and b <= H) or (a <= H and b <= W) for a, b in cells):
+            stairs[rid] = stair
+        elif request.furniture_rule == "enforce":
             counts = Counter(i.name for i in spec.items)
             names = ", ".join(name if n == 1 else f"{n} × {name}" for name, n in counts.items())
             where = ("deste lote" if cells else

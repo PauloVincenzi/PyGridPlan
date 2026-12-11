@@ -333,12 +333,23 @@ def test_mcmv_bathroom_holds_the_turning_square():
 
 
 def test_warn_rule_keeps_plans_and_warns():
-    request = load_request(REQUESTS / "one-bedroom.json")
-    big_set = ("cama_king", "guarda_roupa_casal", "guarda_roupa_casal")
-    rooms = tuple(r.model_copy(update={"target_area_m2": 6.0, "furniture": big_set}) if r.id == "quarto" else r
-                  for r in request.rooms)
-    request = request.model_copy(update={"rooms": rooms, "furniture_rule": "warn"})
+    # B′ (conferência visual do M1.2): só o conjunto que não cabe no lote perde o piso; os outros o mantêm
+    from pygridplan.generators.cpsat import GRID, MAX_ASPECT
+    from pygridplan.model.request import FurnitureOverrides, ItemSize
+    from pygridplan.model.walls import useful_dims_mm
+    from pygridplan.validation.furniture import STAIR_MAX_SIDE_MM, staircase
+
+    # guarda-roupa do quarto maior que o lado máximo da escada: não cabe em cômodo nenhum do lote
+    overrides = FurnitureOverrides(items={"guarda_roupa_casal": ItemSize(w=STAIR_MAX_SIDE_MM + 1000, d=600)})
+    request = load_request(REQUESTS / "one-bedroom.json").model_copy(
+        update={"furniture_rule": "warn", "furniture_overrides": overrides})
     (alt,) = generate_alternatives(request, load_catalog(), k=1, batches=BATCHES)
-    # sem piso de mobiliário em `warn` (design 7.5), outros cômodos também podem ser avisados
-    assert ("quarto",) in [w.room_ids for w in alt.warnings if w.code == "furniture_no_fit"]
+    no_fit = [w.room_ids for w in alt.warnings if w.code == "furniture_no_fit"]
+    assert no_fit == [("quarto",)]
     assert "quarto" not in {p.room_id for p in alt.plan.furniture}
+    specs = _furnished(request)
+    assert set(specs) == {"sala", "cozinha", "banheiro", "quarto"}
+    for room in alt.plan.rooms:
+        if room.id != "quarto":  # o piso de `enforce`: lado útil >= o lado mínimo da escada
+            stair = staircase(specs[room.id], GRID, alt.plan.wall_ext_mm, MAX_ASPECT)
+            assert stair.min_side is not None and min(useful_dims_mm(room, alt.plan)) >= stair.min_side, room.id

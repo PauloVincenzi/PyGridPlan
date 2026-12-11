@@ -193,23 +193,42 @@ def test_room_floor_rule():
     w, d = stair.min_rect
     assert room_floor(catalog.get("banheiro"), True, stair) == (stair.min_side, w * d)  # a escada, não o catálogo
     assert stair.min_side != 1500  # os 1500 do catálogo
-    assert room_floor(catalog.get("banheiro"), True, None) == (0, 0)  # com conjunto em `warn`: sem piso de mobiliário
+    assert room_floor(catalog.get("banheiro"), True, None) == (0, 0)  # conjunto fora do lote, em `warn`: sem piso
     assert room_floor(catalog.get("quarto"), False, None) == (2400, 7_600_000)  # sem conjunto: o catálogo, como antes
+
+
+def _wardrobe_request(wardrobe: int, *extra):
+    """Lote 6 × 6 com um quarto cujo guarda-roupa mede `wardrobe` de largura, mais os cômodos `extra`."""
+    from pygridplan.model.plan import Site
+    from pygridplan.model.request import ItemSize, Request, RoomRequest
+
+    rooms = (RoomRequest(id="sala", type="sala", furniture=()),  # sem a escada da sala (a mesa custa segundos no frio)
+             RoomRequest(id="q1", type="quarto", furniture=("cama_king", "guarda_roupa_casal")), *extra)
+    overrides = FurnitureOverrides(items={"guarda_roupa_casal": ItemSize(w=wardrobe, d=500)})
+    return Request(site=Site(width_mm=6000, depth_mm=6000), rooms=rooms, furniture_overrides=overrides)
 
 
 @pytest.mark.parametrize(("wardrobe", "where"), [(7000, "deste lote"), (STAIR_MAX_SIDE_MM + 1000, "8,00 m")])
 def test_empty_staircase_raises_named_error(wardrobe, where):  # não cabe no lote; escada vazia
     from pygridplan.generators.cpsat import GenerationError, generate_alternatives
     from pygridplan.model.catalog import load_catalog
-    from pygridplan.model.plan import Site
-    from pygridplan.model.request import ItemSize, Request, RoomRequest
 
-    rooms = (RoomRequest(id="sala", type="sala", furniture=()),  # sem a escada da sala (a mesa custa segundos no frio)
-             RoomRequest(id="q1", type="quarto", furniture=("cama_king", "guarda_roupa_casal")))
-    overrides = FurnitureOverrides(items={"guarda_roupa_casal": ItemSize(w=wardrobe, d=500)})
-    request = Request(site=Site(width_mm=6000, depth_mm=6000), rooms=rooms, furniture_overrides=overrides)
     with pytest.raises(GenerationError, match=rf"q1 .*Cama king.*Guarda-roupa de casal.*{where}"):
-        generate_alternatives(request, load_catalog())
+        generate_alternatives(_wardrobe_request(wardrobe), load_catalog())
+
+
+def test_warn_keeps_the_staircase_only_where_the_set_fits_the_lot():
+    # B′ (conferência visual do M1.2): em `warn`, o piso fica onde o conjunto cabe no lote, como em `enforce`
+    from pygridplan.generators.cpsat import GenerationError, _furnishing
+    from pygridplan.model.request import RoomRequest
+
+    request = _wardrobe_request(7000, RoomRequest(id="lavabo1", type="lavabo"))
+    warn = _furnishing(request.model_copy(update={"furniture_rule": "warn"}), None)
+    assert set(warn.specs) == {"q1", "lavabo1"}
+    assert set(warn.stairs) == {"lavabo1"}  # o lavabo cabe; o quarto, não
+    assert warn.stairs["lavabo1"] == staircase(warn.specs["lavabo1"], GRID, EXT, MAX_ASPECT)
+    with pytest.raises(GenerationError, match=r"q1 .*deste lote"):
+        _furnishing(request, None)  # `enforce` não muda
 
 
 def test_cache_dir_follows_the_environment(tmp_path):
