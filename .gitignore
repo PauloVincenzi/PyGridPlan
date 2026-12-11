@@ -2,6 +2,9 @@
 .superpowers/
 .playwright-mcp/
 .claude/settings.local.json
+# Worktrees das conversas em paralelo e anotações da orquestradora (DEC-0206)
+.worktrees/
+.orchestrator/
 
 # Python
 __pycache__/
