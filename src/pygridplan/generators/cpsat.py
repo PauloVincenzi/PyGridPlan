@@ -140,7 +140,8 @@ def _furnishing(request: Request, furniture: FurnitureData | None) -> Furnishing
     ela o piso, o conjunto que cabe em algum cômodo do maior lote que o gerador tenta (com os lados pedidos ou, sem
     eles, encostado em todos). O que não cabe para tudo com `GenerationError`, com o cômodo e os itens, em `enforce`;
     em `warn` (opção B′), fica sem escada e sem piso de mobiliário, e a checagem exata o avisa."""
-    specs = room_specs(request, furniture or load_furniture())
+    data = furniture or load_furniture()
+    specs = room_specs(request, data)
     site = request.site
     ext = Plan(site=site).wall_ext_mm
     widest = site.model_copy(update={"attached_sides": site.attached_sides or frozenset(ATTACH_SEQUENCE[-1])})
@@ -159,7 +160,7 @@ def _furnishing(request: Request, furniture: FurnitureData | None) -> Furnishing
                      f"com lado até {_comma(STAIR_MAX_SIDE_MM / 1000)} m e proporção até {_comma(MAX_ASPECT, 1)} : 1")
             raise GenerationError(f"O mobiliário de {rid} ({names}) não cabe em nenhum cômodo {where}: reveja o "
                                   "conjunto, a personalização ou o perfil, ou use furniture_rule \"warn\".")
-    return Furnishing(specs, stairs, _side_caps(request, furniture or load_furniture(), ext))
+    return Furnishing(specs, stairs, _side_caps(request, data, ext))
 
 
 def _side_caps(request: Request, data: FurnitureData, ext: int) -> dict[str, int]:

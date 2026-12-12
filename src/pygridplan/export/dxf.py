@@ -13,6 +13,7 @@ from pygridplan.export.svg import CATEGORY_STYLE
 from pygridplan.model.plan import PlacedItem, Plan
 from pygridplan.model.site_defaults import SiteDefaults, load_site_defaults
 from pygridplan.model.walls import Wall, derive_walls, useful_area_mm2, useful_bounds, useful_dims_mm
+from pygridplan.validation.furniture import square_meters
 
 LAYERS = (
     "A-TERRENO", "A-MURO", "A-EIXOS", "A-PAREDES-EXT", "A-PAREDES-INT", "A-PORTAS", "A-JANELAS",
@@ -98,7 +99,7 @@ def export_dxf(plan: Plan, path: Path, catalog: Catalog, defaults: SiteDefaults 
         r = room.rect
         msp.add_lwpolyline(_box(*useful_bounds(room, plan)), close=True,
                            dxfattribs={"layer": "A-AREAS", "color": CATEGORY_STYLE[catalog.get(room.type).category][1]})
-        area = f"{useful_area_mm2(room, plan) / 1e6:.2f}".replace(".", ",")
+        area = square_meters(useful_area_mm2(room, plan))
         text = msp.add_text(f"{catalog.get(room.type).name} {area} m²", height=200,
                             dxfattribs={"layer": "A-TEXTOS"})
         text.set_placement((r.x + r.w / 2, r.y + r.h / 2), align=TextEntityAlignment.MIDDLE_CENTER)

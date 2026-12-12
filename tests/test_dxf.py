@@ -237,3 +237,13 @@ def test_cli_export_dxf_of_a_saved_plan_uses_furniture_names(tmp_path):
     assert main(["export-dxf", str(tmp_path / "alt-1.json"), str(tmp_path / "alt-1.dxf")]) == 0
     doc = ezdxf.readfile(tmp_path / "alt-1.dxf")
     assert [t.dxf.text for t in doc.modelspace().query("TEXT[layer=='A-MOBILIARIO']")] == ["Cama de casal"]
+
+
+def test_dxf_room_area_rounds_half_up(tmp_path):
+    # revisão: o mesmo formatador do relatório (1,505 m² vira "1,51", e não "1,50" do float)
+    from pygridplan.model.plan import Rect, Room
+
+    plan = Plan(site=Site(width_mm=10000, depth_mm=10000),
+                rooms=(Room(id="c", type="circulacao", rect=Rect(x=1000, y=1000, w=1150, h=1655)),))  # útil 1000 × 1505
+    doc = _export(plan, tmp_path)
+    assert [t.dxf.text for t in doc.modelspace().query("TEXT[layer=='A-TEXTOS']")] == ["Circulação 1,51 m²"]

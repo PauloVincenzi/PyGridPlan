@@ -14,6 +14,7 @@ from pygridplan.model.plan import Plan
 from pygridplan.model.site_defaults import SiteDefaults, load_site_defaults
 from pygridplan.model.walls import useful_area_mm2, useful_bounds
 from pygridplan.scoring.score import bounding_box
+from pygridplan.validation.furniture import square_meters
 
 # fonte única das 4 categorias de cor (design 20.1, item 7): (cor SVG, cor ACI do DXF, rótulo)
 CATEGORY_STYLE = {
@@ -45,7 +46,9 @@ class Label(NamedTuple):
 
 
 def house_view(plan: Plan) -> Box:
-    """O recorte da vista: a casa com uma margem."""
+    """O recorte da vista: a casa com uma margem; sem cômodos, o lote inteiro."""
+    if not plan.rooms:
+        return 0, 0, plan.site.width_mm, plan.site.depth_mm
     house = bounding_box(plan)
     m = max(VIEW_MARGIN[0], VIEW_MARGIN[1] * max(house.w, house.h))
     return house.x - m, house.y - m, house.x2 + m, house.y2 + m
@@ -103,7 +106,7 @@ def place_labels(plan: Plan, catalog: Catalog, font: float) -> list[Label]:
     placed: dict[str, Label] = {}
     for room in sorted(plan.rooms, key=lambda r: useful_area_mm2(r, plan)):
         name = catalog.get(room.type).name
-        area = f"{useful_area_mm2(room, plan) / 1e6:.2f} m²".replace(".", ",")
+        area = f"{square_meters(useful_area_mm2(room, plan))} m²"
         x1, y1, x2, y2 = useful_bounds(room, plan)
         bounds = (float(x1), float(y1), float(x2), float(y2))
         others = [lab.box for lab in placed.values()]
@@ -183,9 +186,9 @@ def plan_to_svg(plan: Plan, catalog: Catalog, defaults: SiteDefaults | None = No
     caption = f"lote {W / 1000:g} × {d / 1000:g} m".replace(".", ",")
     column, cap_h = max(iw, len(caption) * CHAR_EM * font * 0.8), 1.6 * font  # largura e altura do quadro com legenda
     right = (vw + gap + column, max(vh, ih + cap_h))
-    below = (vw, vh + gap + ih + cap_h)
+    below = (max(vw, column), vh + gap + ih + cap_h)
     tw, th = max((right, below), key=lambda s: min(CARD_ASPECT / s[0], 1 / s[1]))
-    cx, iy = (vw + gap + column / 2, 0.0) if (tw, th) == right else (vw / 2, vh + gap)  # centro do quadro em x; topo
+    cx, iy = (vw + gap + column / 2, 0.0) if (tw, th) == right else (below[0] / 2, vh + gap)  # centro do quadro em x; topo
     ix = cx - iw / 2
     inset = (f'<g class="lot-inset" transform="translate({ix:g} {iy:g}) scale({scale:g})">'
              + "".join(_lot(plan, fence, d) + rooms)

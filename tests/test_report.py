@@ -332,3 +332,39 @@ def test_cli_generate_writes_the_warn_note_in_the_dxf(tmp_path):
     assert [n.text for n in notes] == ["mobiliário não cabe (perfil Ergonômico)"]
     html = (tmp_path / "o" / "report.html").read_text(encoding="utf-8")
     assert "<td>quarto</td><td>não cabe</td><td class='v'>—</td>" in html  # sem escada: não cabe em cômodo nenhum
+
+
+def test_furniture_table_lists_a_set_that_fits_no_room_even_without_minimums(basic_house, tmp_path):
+    # revisão: sem nenhum mínimo (todas as escadas vazias, em `warn`), a tabela sumia em vez de dizer "não cabe"
+    no_fit = Issue(code="furniture_no_fit", message="quarto1: o mobiliário não cabe", room_ids=("quarto1",))
+    alt = _alternative(basic_house).model_copy(update={"warnings": (no_fit,)})
+    path = tmp_path / "report.html"
+    write_report([alt], load_catalog(), path, furniture_label="Ergonômico · só avisar")
+    assert "<td>quarto1</td><td>não cabe</td><td class='v'>—</td>" in path.read_text(encoding="utf-8")
+
+
+def test_label_area_rounds_half_up():
+    # revisão: a área do rótulo usa o formatador único (1,505 m² vira "1,51", como na tabela e nas mensagens)
+    from pygridplan.export.svg import place_labels
+    from pygridplan.model.plan import Plan, Room, Site
+
+    plan = Plan(site=Site(width_mm=10000, depth_mm=10000),
+                rooms=(Room(id="c", type="circulacao", rect=Rect(x=1000, y=1000, w=1150, h=1655)),))  # útil 1000 × 1505
+    assert place_labels(plan, load_catalog(), 100)[0].lines[-1].endswith("1,51 m²")
+
+
+def test_svg_of_a_plan_without_rooms_shows_the_lot():
+    # revisão: sem cômodos não há casa para recortar; a vista é o lote inteiro
+    from pygridplan.model.plan import Plan, Site
+
+    _, view, _ = _view(plan_to_svg(Plan(site=Site(width_mm=10000, depth_mm=25000)), load_catalog()))
+    vx, vy, vw, vh = _numbers(view.get("viewBox", ""))
+    assert vw >= 10000 and vh >= 25000
+
+
+def test_report_css_does_not_size_the_inner_svg(basic_house, tmp_path):
+    # revisão: o seletor `svg` também pegava o <svg> interno da vista (em SVG 2, o CSS pode valer sobre os atributos)
+    path = tmp_path / "report.html"
+    write_report([_alternative(basic_house)], load_catalog(), path)
+    html = path.read_text(encoding="utf-8")
+    assert ".alt>svg{" in html and "}svg{" not in html

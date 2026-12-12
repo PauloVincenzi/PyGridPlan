@@ -212,7 +212,7 @@ def _wardrobe_request(wardrobe: int, *extra):
     from pygridplan.model.plan import Site
     from pygridplan.model.request import ItemSize, Request, RoomRequest
 
-    rooms = (RoomRequest(id="sala", type="sala", furniture=()),  # sem a escada da sala (a mesa custa segundos no frio)
+    rooms = (RoomRequest(id="c", type="circulacao"),  # atravessável sem conjunto: nenhuma escada (a da sala custa segundos no frio)
              RoomRequest(id="q1", type="quarto", furniture=("cama_king", "guarda_roupa_casal")), *extra)
     overrides = FurnitureOverrides(items={"guarda_roupa_casal": ItemSize(w=wardrobe, d=500)})
     return Request(site=Site(width_mm=6000, depth_mm=6000), rooms=rooms, furniture_overrides=overrides)

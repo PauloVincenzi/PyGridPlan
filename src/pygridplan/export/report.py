@@ -21,7 +21,7 @@ STYLE = """
 body{margin:0;background:#121211;color:#ecebe6;font:14px/1.5 system-ui,sans-serif;padding:24px}
 h1{font-size:20px;margin:0 0 16px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
 .alt{background:#1c1c1a;border:1px solid #2f2f2a;border-radius:8px;padding:12px}
-.alt h2{font-size:16px;margin:0 0 8px}.alt h3{font-size:13px;margin:10px 0 4px}.alt h2 b{color:#d97757}svg{width:100%;height:420px;background:#121211}
+.alt h2{font-size:16px;margin:0 0 8px}.alt h3{font-size:13px;margin:10px 0 4px}.alt h2 b{color:#d97757}.alt>svg{width:100%;height:420px;background:#121211}
 table{width:100%;border-collapse:collapse;margin-top:8px;font-size:13px}td{padding:2px 4px;border-top:1px solid #2f2f2a}
 .legend span{margin-right:16px}.legend i{display:inline-block;width:12px;height:12px;margin-right:6px;border-radius:2px;vertical-align:-1px}
 td.v{text-align:right;font-family:ui-monospace,monospace}.warn{color:#d98a7a;font-size:12px}
@@ -71,7 +71,7 @@ def write_report(alternatives: list[Alternative], catalog: Catalog, path: Path, 
             for c in alt.score.criteria
         )
         warns = "".join(f"<div class='warn'>⚠ {escape(w.message)}</div>" for w in alt.warnings)
-        furniture = _furniture_table(alt, minimums) if minimums else ""
+        furniture = _furniture_table(alt, minimums)
         cards.append(
             f"<section class='alt'><h2>Alternativa {n} — nota <b>{_fmt(alt.score.total)}</b></h2>"
             f"{plan_to_svg(alt.plan, catalog, item_names=item_names)}<table>{rows}</table>{furniture}{warns}</section>"
