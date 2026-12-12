@@ -10,6 +10,7 @@ import math
 from collections import Counter
 from collections.abc import Mapping, Sequence
 from itertools import product
+from types import MappingProxyType
 from typing import NamedTuple
 from ortools.sat.python import cp_model
 from pydantic import BaseModel, ConfigDict
@@ -109,18 +110,24 @@ def solve_layout(request: Request, catalog: Catalog, *, seed: int = 0, batches: 
 
 
 class Furnishing(NamedTuple):
-    """O mobiliário do pedido para o modelo (design 7.3): o conjunto de cada cômodo que tem um e as escadas que viram
-    piso (as dos conjuntos que cabem no lote; em `enforce`, todos)."""
-    specs: Mapping[str, RoomSpec] = {}
-    stairs: Mapping[str, Staircase] = {}
+    """O mobiliário do pedido para o modelo (design 7.3): o conjunto de cada cômodo que tem um, as escadas que viram
+    piso (as dos conjuntos que cabem no lote; em `enforce`, todos) e, nos cômodos com `[]`, o lado mínimo que o
+    conjunto padrão deles exigiria (o teto da largura do catálogo, DEC-0191)."""
+    specs: Mapping[str, RoomSpec] = MappingProxyType({})
+    stairs: Mapping[str, Staircase] = MappingProxyType({})
+    side_caps: Mapping[str, int] = MappingProxyType({})
 
 
-def room_floor(kind: RoomType, furnished: bool, stair: Staircase | None) -> tuple[int, int]:
+def room_floor(kind: RoomType, furnished: bool, stair: Staircase | None,
+               side_cap: int | None = None) -> tuple[int, int]:
     """(lado útil mínimo em mm, área útil mínima em mm²) que o modelo exige do cômodo, antes do lado mínimo universal
     (design 7.5, DEC-0139): com conjunto, o `Staircase.minimum` (o lado mínimo e a área do `min_rect` da escada), ou
-    nada sem ela (em `warn`, o conjunto que não cabe no maior lote, opção B′); sem conjunto, o mínimo do catálogo."""
+    nada sem ela (em `warn`, o conjunto que não cabe no maior lote, opção B′). Sem conjunto (DEC-0191), só a largura do
+    catálogo, limitada a `side_cap`, para nunca ser mais rígida que o mobiliário em `enforce`; a área do catálogo só
+    avisa (`check_recommendations`)."""
     if not furnished:
-        return kind.min_width_mm or 0, round((kind.min_area_m2 or 0) * 1e6)
+        side = kind.min_width_mm or 0
+        return (side if side_cap is None else min(side, side_cap)), 0
     return (stair.minimum if stair else None) or (0, 0)
 
 
@@ -133,7 +140,8 @@ def _furnishing(request: Request, furniture: FurnitureData | None) -> Furnishing
     ela o piso, o conjunto que cabe em algum cômodo do maior lote que o gerador tenta (com os lados pedidos ou, sem
     eles, encostado em todos). O que não cabe para tudo com `GenerationError`, com o cômodo e os itens, em `enforce`;
     em `warn` (opção B′), fica sem escada e sem piso de mobiliário, e a checagem exata o avisa."""
-    specs = room_specs(request, furniture or load_furniture())
+    data = furniture or load_furniture()
+    specs = room_specs(request, data)
     site = request.site
     ext = Plan(site=site).wall_ext_mm
     widest = site.model_copy(update={"attached_sides": site.attached_sides or frozenset(ATTACH_SEQUENCE[-1])})
@@ -152,7 +160,18 @@ def _furnishing(request: Request, furniture: FurnitureData | None) -> Furnishing
                      f"com lado até {_comma(STAIR_MAX_SIDE_MM / 1000)} m e proporção até {_comma(MAX_ASPECT, 1)} : 1")
             raise GenerationError(f"O mobiliário de {rid} ({names}) não cabe em nenhum cômodo {where}: reveja o "
                                   "conjunto, a personalização ou o perfil, ou use furniture_rule \"warn\".")
-    return Furnishing(specs, stairs)
+    return Furnishing(specs, stairs, _side_caps(request, data, ext))
+
+
+def _side_caps(request: Request, data: FurnitureData, ext: int) -> dict[str, int]:
+    """Cômodo com `[]` e conjunto padrão: o lado mínimo da escada desse conjunto, o que `enforce` exigiria dele."""
+    bare = {r.id for r in request.rooms if r.furniture == ()}
+    if not bare:
+        return {}
+    rooms = tuple(r.model_copy(update={"furniture": None}) if r.id in bare else r for r in request.rooms)
+    specs = room_specs(request.model_copy(update={"rooms": rooms}), data)
+    sides = {rid: staircase(specs[rid], GRID, ext, MAX_ASPECT).min_side for rid in bare & specs.keys()}
+    return {rid: side for rid, side in sides.items() if side is not None}
 
 
 def _bounds(site: Site) -> tuple[tuple[int, int], tuple[int, int]]:
@@ -280,7 +299,8 @@ def _phase(request: Request, catalog: Catalog, defaults: SiteDefaults, seed: int
         m.add(c.c2 <= p)
         m.add(c.r2 <= q)
         stair = furnishing.stairs.get(reqs[k].id)
-        floor_side, floor_area = room_floor(t, reqs[k].id in furnishing.specs, stair)
+        floor_side, floor_area = room_floor(t, reqs[k].id in furnishing.specs, stair,
+                                            furnishing.side_caps.get(reqs[k].id))
         min_side = max(math.ceil((floor_side + ext) / GRID), side_min)
         max_w, max_h = max(W, min_side), max(H, min_side)
         if k in targets:

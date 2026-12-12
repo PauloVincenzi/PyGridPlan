@@ -32,7 +32,7 @@ def test_respects_setbacks_and_grid(solved):
 
 def test_respects_minimums(solved):
     # DEC-0139 (resposta 2): num cômodo com conjunto, o piso é a escada, e o mínimo do catálogo só avisa; nos demais,
-    # o catálogo continua sendo piso
+    # a largura do catálogo continua sendo piso, e a área só avisa (DEC-0191)
     from pygridplan.generators.cpsat import GRID, MAX_ASPECT
     from pygridplan.model.furniture import load_furniture, room_specs
     from pygridplan.model.walls import useful_dims_mm
@@ -42,7 +42,7 @@ def test_respects_minimums(solved):
     specs = room_specs(request, load_furniture())
     assert specs  # a premissa: o pedido tem cômodos com conjunto
     assert not [i for i in check_recommendations(plan, catalog)
-                if i.code in ("min_width", "min_area") and i.room_ids[0] not in specs]
+                if i.code == "min_width" and i.room_ids[0] not in specs]
     for r in plan.rooms:
         if r.id in specs:
             min_side = staircase(specs[r.id], GRID, plan.wall_ext_mm, MAX_ASPECT).min_side
@@ -230,3 +230,19 @@ def test_unreachable_target_explains_requested_areas():
     with pytest.raises(GenerationError, match="áreas pedidas"):
         generate_alternatives(Request(site=Site(width_mm=10000, depth_mm=25000), rooms=rooms), load_catalog(),
                               batches=BATCHES)
+
+
+def test_bare_room_width_floor_is_capped_by_its_set():
+    # DEC-0191: num lote de 2,30 m, o solteiro com `[]` só cabe porque a largura do catálogo (2,10 m) desce ao lado que
+    # o conjunto exigiria em `enforce` (1,55 m no mcmv). Sem o teto ligado ao modelo, não há planta
+    from pygridplan.model.plan import Setbacks
+    from pygridplan.model.walls import useful_dims_mm
+
+    site = Site(width_mm=2300, depth_mm=20000, setbacks=Setbacks(front=0, back=0, left=0, right=0))
+    request = Request(site=site, rooms=(RoomRequest(id="c", type="circulacao"),
+                                        RoomRequest(id="q", type="quarto_solteiro", furniture=())),
+                      window_rule="relaxed", furniture_profile="mcmv")
+    plan = solve_layout(request, load_catalog(), batches=3)
+    assert plan is not None
+    room = next(r for r in plan.rooms if r.id == "q")
+    assert 1550 <= min(useful_dims_mm(room, plan)) < 2100

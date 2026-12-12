@@ -200,7 +200,11 @@ def test_room_floor_rule():
     assert room_floor(catalog.get("banheiro"), True, stair) == (stair.min_side, w * d)  # a escada, não o catálogo
     assert stair.min_side != 1500  # os 1500 do catálogo
     assert room_floor(catalog.get("banheiro"), True, None) == (0, 0)  # conjunto fora do lote, em `warn`: sem piso
-    assert room_floor(catalog.get("quarto"), False, None) == (2400, 7_600_000)  # sem conjunto: o catálogo, como antes
+    # sem conjunto (DEC-0191): a área do catálogo só avisa; a largura fica, mas nunca acima da que o conjunto exigiria
+    assert room_floor(catalog.get("quarto"), False, None) == (2400, 0)
+    assert room_floor(catalog.get("quarto"), False, None, 1950) == (1950, 0)  # o catálogo seria mais rígido
+    assert room_floor(catalog.get("quarto"), False, None, 2450) == (2400, 0)
+    assert room_floor(catalog.get("closet"), False, None) == (1300, 0)  # tipo sem conjunto: só a largura
 
 
 def _wardrobe_request(wardrobe: int, *extra):
@@ -208,7 +212,7 @@ def _wardrobe_request(wardrobe: int, *extra):
     from pygridplan.model.plan import Site
     from pygridplan.model.request import ItemSize, Request, RoomRequest
 
-    rooms = (RoomRequest(id="sala", type="sala", furniture=()),  # sem a escada da sala (a mesa custa segundos no frio)
+    rooms = (RoomRequest(id="c", type="circulacao"),  # atravessável sem conjunto: nenhuma escada (a da sala custa segundos no frio)
              RoomRequest(id="q1", type="quarto", furniture=("cama_king", "guarda_roupa_casal")), *extra)
     overrides = FurnitureOverrides(items={"guarda_roupa_casal": ItemSize(w=wardrobe, d=500)})
     return Request(site=Site(width_mm=6000, depth_mm=6000), rooms=rooms, furniture_overrides=overrides)
@@ -235,6 +239,20 @@ def test_warn_keeps_the_staircase_only_where_the_set_fits_the_lot():
     assert warn.stairs["lavabo1"] == staircase(warn.specs["lavabo1"], GRID, EXT, MAX_ASPECT)
     with pytest.raises(GenerationError, match=r"q1 .*deste lote"):
         _furnishing(request, None)  # `enforce` não muda
+
+
+def test_bare_room_side_cap_is_the_side_its_set_would_need():
+    # DEC-0191: um cômodo com `[]` não fica mais rígido que o mesmo cômodo com o conjunto padrão em `enforce`
+    from pygridplan.generators.cpsat import _furnishing
+    from pygridplan.model.plan import Site
+    from pygridplan.model.request import Request, RoomRequest
+
+    rooms = (RoomRequest(id="q1", type="quarto", furniture=()), RoomRequest(id="c1", type="closet", furniture=()))
+    request = Request(site=Site(width_mm=12000, depth_mm=30000), rooms=rooms, furniture_profile="nbr")
+    furnishing = _furnishing(request, None)
+    assert not furnishing.specs and not furnishing.stairs  # nada é checado nos dois
+    # o quarto seria o casal (1º quarto); o closet não tem conjunto e fica sem teto
+    assert furnishing.side_caps == {"q1": staircase(CASAL_NBR, GRID, EXT, MAX_ASPECT).min_side}
 
 
 def test_cache_dir_follows_the_environment(tmp_path):

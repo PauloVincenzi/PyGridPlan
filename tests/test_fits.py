@@ -319,6 +319,26 @@ def test_door_walls_follow_access_rules():
     assert door_walls(plan, "q2", CATALOG, DEFAULTS) == []  # o único vizinho é outro quarto (privativo)
 
 
+def test_door_walls_on_the_right_and_top_sides():
+    # menor do M1.2: os lados direito e superior; útil de q: x de 6075 a 8650 e y de 1075 a 4200
+    q = Room(id="q", type="quarto", rect=Rect(x=6000, y=1000, w=2700, h=3250))
+    right = Room(id="c", type="circulacao", rect=Rect(x=8700, y=1000, w=1000, h=4250))
+    top = Room(id="c2", type="circulacao", rect=Rect(x=6000, y=4250, w=2700, h=1000))
+    plan = Plan(site=SITE, rooms=(q, right, top))
+    assert sorted(door_walls(plan, "q", CATALOG, DEFAULTS)) == [("right", 0, 3125), ("top", 0, 2575)]
+
+
+def test_door_walls_of_a_suite_follow_suite_access():
+    # menor do M1.2: do quarto (privativo) entra-se no banheiro da suíte (suite_access), mas não do banheiro no quarto
+    plan = bedroom_row(2700).model_copy(update={"rooms": (
+        Room(id="c", type="circulacao", rect=Rect(x=5000, y=1000, w=1000, h=4000)),
+        Room(id="q1", type="quarto", rect=Rect(x=6000, y=1000, w=2700, h=3250)),
+        Room(id="b", type="banheiro", rect=Rect(x=8700, y=1000, w=1800, h=3250)),
+    )})
+    assert door_walls(plan, "b", CATALOG, DEFAULTS) == [("left", 0, 3100)]  # a parede com o quarto
+    assert door_walls(plan, "q1", CATALOG, DEFAULTS) == [("left", 0, 3100)]  # só a circulação, não o banheiro
+
+
 def test_door_walls_include_side_entrance():
     # sala na frente, encostada no recuo lateral esquerdo livre (DEC-0169); à direita, um quarto
     sala = Room(id="sala", type="sala", rect=Rect(x=2000, y=1000, w=4000, h=4000))

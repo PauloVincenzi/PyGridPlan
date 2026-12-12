@@ -175,9 +175,23 @@ def test_dxf_furniture_blocks_on_mobiliario_layer(tmp_path):
         r = placed.rect
         assert insert.dxf.rotation == placed.rotation
         assert _inserted_box(doc, insert) == (r.x, r.y, r.x2, r.y2)
-    texts = [e.dxf.text for e in doc.blocks.get("MOB-cama-1900x1400") if e.dxftype() == "TEXT"]
-    assert texts == ["Cama de casal"]
-    assert [e.dxf.text for e in doc.blocks.get("MOB-armario-1000x500") if e.dxftype() == "TEXT"] == ["armario"]
+    assert sorted(t.dxf.text for t in doc.modelspace().query("TEXT[layer=='A-MOBILIARIO']")) == [
+        "Cama de casal", "Cama de casal", "armario", "criado"]
+
+
+def test_dxf_furniture_labels_stay_readable(tmp_path):
+    # menor do M1.2: o nome dentro do bloco girava com ele e ficava de cabeça para baixo a 180°. Fora do bloco, fica no
+    # centro do móvel, deitado (0°) ou, no móvel mais alto que largo, de pé (90°, lido de baixo para cima)
+    plan = _furnished_plan()
+    doc = _export(plan, tmp_path)
+    assert not [e for b in doc.blocks if b.name.startswith("MOB-") for e in b if e.dxftype() == "TEXT"]
+    labels = list(doc.modelspace().query("TEXT[layer=='A-MOBILIARIO']"))
+    assert len(labels) == len(plan.furniture)
+    for label, placed in zip(labels, plan.furniture):
+        r = placed.rect
+        assert label.dxf.text == placed.item
+        assert label.dxf.rotation == (0 if r.w >= r.h else 90)
+        assert (label.dxf.align_point.x, label.dxf.align_point.y) == (r.x + r.w / 2, r.y + r.h / 2)
 
 
 def test_dxf_clearances_on_non_plot_layer(tmp_path):
@@ -202,11 +216,15 @@ def test_dxf_furniture_warning_note_on_avisos_layer(tmp_path):
     plan = _furnished_plan()
     note = "mobiliário não cabe (perfil Ergonômico)"
     doc = _export(plan, tmp_path, notes={"q1": note})
-    notes = doc.modelspace().query("TEXT[layer=='A-AVISOS']")
-    assert [t.dxf.text for t in notes] == [note]
+    notes = doc.modelspace().query("MTEXT[layer=='A-AVISOS']")
+    assert [t.text for t in notes] == [note]
     label = doc.modelspace().query("TEXT[layer=='A-TEXTOS']")[0]
-    assert notes[0].dxf.insert.y < label.dxf.insert.y or notes[0].dxf.align_point.y < label.dxf.align_point.y
-    assert notes[0].dxf.height == label.dxf.height
+    assert notes[0].dxf.insert.y < label.dxf.align_point.y  # abaixo do rótulo do cômodo
+    assert notes[0].dxf.char_height == label.dxf.height
+    # menor do M1.2: a nota numa linha só passava da largura do cômodo; agora quebra na largura útil dele
+    from pygridplan.model.walls import useful_dims_mm
+
+    assert notes[0].dxf.width == useful_dims_mm(plan.rooms[0], plan)[0]
 
 
 def test_cli_export_dxf_of_a_saved_plan_uses_furniture_names(tmp_path):
@@ -218,5 +236,14 @@ def test_cli_export_dxf_of_a_saved_plan_uses_furniture_names(tmp_path):
     save_plan(plan, tmp_path / "alt-1.json")
     assert main(["export-dxf", str(tmp_path / "alt-1.json"), str(tmp_path / "alt-1.dxf")]) == 0
     doc = ezdxf.readfile(tmp_path / "alt-1.dxf")
-    block = next(b for b in doc.blocks if b.name.startswith("MOB-"))
-    assert [e.dxf.text for e in block if e.dxftype() == "TEXT"] == ["Cama de casal"]
+    assert [t.dxf.text for t in doc.modelspace().query("TEXT[layer=='A-MOBILIARIO']")] == ["Cama de casal"]
+
+
+def test_dxf_room_area_rounds_half_up(tmp_path):
+    # revisão: o mesmo formatador do relatório (1,505 m² vira "1,51", e não "1,50" do float)
+    from pygridplan.model.plan import Rect, Room
+
+    plan = Plan(site=Site(width_mm=10000, depth_mm=10000),
+                rooms=(Room(id="c", type="circulacao", rect=Rect(x=1000, y=1000, w=1150, h=1655)),))  # útil 1000 × 1505
+    doc = _export(plan, tmp_path)
+    assert [t.dxf.text for t in doc.modelspace().query("TEXT[layer=='A-TEXTOS']")] == ["Circulação 1,51 m²"]

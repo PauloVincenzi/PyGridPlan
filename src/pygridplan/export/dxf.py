@@ -2,16 +2,18 @@
 
 from collections.abc import Mapping
 from pathlib import Path
+from types import MappingProxyType
 
 from ezdxf import units
-from ezdxf.enums import TextEntityAlignment
+from ezdxf.enums import MTextEntityAlignment, TextEntityAlignment
 from ezdxf.filemanagement import new as new_drawing
 
 from pygridplan.model.catalog import Catalog
 from pygridplan.export.svg import CATEGORY_STYLE
 from pygridplan.model.plan import PlacedItem, Plan
 from pygridplan.model.site_defaults import SiteDefaults, load_site_defaults
-from pygridplan.model.walls import Wall, derive_walls, useful_area_mm2, useful_bounds
+from pygridplan.model.walls import Wall, derive_walls, useful_area_mm2, useful_bounds, useful_dims_mm
+from pygridplan.validation.furniture import square_meters
 
 LAYERS = (
     "A-TERRENO", "A-MURO", "A-EIXOS", "A-PAREDES-EXT", "A-PAREDES-INT", "A-PORTAS", "A-JANELAS",
@@ -69,7 +71,7 @@ def _insert_point(placed: PlacedItem) -> tuple[int, int]:
 
 
 def export_dxf(plan: Plan, path: Path, catalog: Catalog, defaults: SiteDefaults | None = None,
-               item_names: Mapping[str, str] = {}, notes: Mapping[str, str] = {}) -> None:
+               item_names: Mapping[str, str] = MappingProxyType({}), notes: Mapping[str, str] = MappingProxyType({})) -> None:
     doc = new_drawing("R2010", setup=["linetypes"])
     doc.units = units.MM
     doc.header["$LTSCALE"] = LTSCALE
@@ -97,13 +99,15 @@ def export_dxf(plan: Plan, path: Path, catalog: Catalog, defaults: SiteDefaults 
         r = room.rect
         msp.add_lwpolyline(_box(*useful_bounds(room, plan)), close=True,
                            dxfattribs={"layer": "A-AREAS", "color": CATEGORY_STYLE[catalog.get(room.type).category][1]})
-        area = f"{useful_area_mm2(room, plan) / 1e6:.2f}".replace(".", ",")
+        area = square_meters(useful_area_mm2(room, plan))
         text = msp.add_text(f"{catalog.get(room.type).name} {area} m²", height=200,
                             dxfattribs={"layer": "A-TEXTOS"})
         text.set_placement((r.x + r.w / 2, r.y + r.h / 2), align=TextEntityAlignment.MIDDLE_CENTER)
-        if room.id in notes:
-            note = msp.add_text(notes[room.id], height=200, dxfattribs={"layer": "A-AVISOS"})
-            note.set_placement((r.x + r.w / 2, r.y + r.h / 2 - NOTE_OFFSET_MM), align=TextEntityAlignment.MIDDLE_CENTER)
+        if room.id in notes:  # em várias linhas, na largura útil do cômodo
+            note = msp.add_mtext(notes[room.id], dxfattribs={"layer": "A-AVISOS", "char_height": 200,
+                                                              "width": useful_dims_mm(room, plan)[0]})
+            note.set_location((r.x + r.w / 2, r.y + r.h / 2 - NOTE_OFFSET_MM),
+                              attachment_point=MTextEntityAlignment.TOP_CENTER)
 
     for placed in plan.furniture:
         for z in placed.zones:
@@ -111,13 +115,15 @@ def export_dxf(plan: Plan, path: Path, catalog: Catalog, defaults: SiteDefaults 
         w, d = _block_size(placed)
         name = f"MOB-{placed.item}-{w}x{d}"
         if name not in doc.blocks:
-            block = doc.blocks.new(name)
-            block.add_lwpolyline(_box(0, 0, w, d), close=True, dxfattribs={"layer": "A-MOBILIARIO"})
-            label = block.add_text(item_names.get(placed.item, placed.item), height=ITEM_TEXT_HEIGHT_MM,
-                                   dxfattribs={"layer": "A-MOBILIARIO"})
-            label.set_placement((w / 2, d / 2), align=TextEntityAlignment.MIDDLE_CENTER)
+            doc.blocks.new(name).add_lwpolyline(_box(0, 0, w, d), close=True, dxfattribs={"layer": "A-MOBILIARIO"})
         msp.add_blockref(name, _insert_point(placed),
                          dxfattribs={"layer": "A-MOBILIARIO", "rotation": placed.rotation})
+        # o nome fica fora do bloco, para não girar com ele (de cabeça para baixo a 180°): deitado, ou de pé no móvel
+        # mais alto que largo
+        r = placed.rect
+        label = msp.add_text(item_names.get(placed.item, placed.item), height=ITEM_TEXT_HEIGHT_MM,
+                             dxfattribs={"layer": "A-MOBILIARIO", "rotation": 0 if r.w >= r.h else 90})
+        label.set_placement((r.x + r.w / 2, r.y + r.h / 2), align=TextEntityAlignment.MIDDLE_CENTER)
 
     cotas = {"layer": "A-COTAS"}
     msp.add_linear_dim(base=(0, -DIM_OFFSET_MM), p1=(0, 0), p2=(width, 0), angle=0,

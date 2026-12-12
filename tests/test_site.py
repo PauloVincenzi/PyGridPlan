@@ -108,6 +108,19 @@ def test_front_side_never_flagged_no_window():
     assert not [i for i in check_site(plan, load_site_defaults()) if "frontal" in i.message]
 
 
+def test_no_window_distance_rounds_half_up():
+    # menor do M1.2: o float arredondava 1,125 m para "1,12" (meio para o par); o formatador único dá "1,13", como no
+    # resto das mensagens
+    from pygridplan.model.plan import Plan, Rect, Room
+    from pygridplan.model.site_defaults import load_site_defaults
+    from pygridplan.validation.site import check_site
+
+    plan = Plan(site=Site(width_mm=10000, depth_mm=10000), rooms=(Room(id="s", type="sala", rect=Rect(x=1200, y=3000, w=4000, h=4000)),))
+    [issue] = [i for i in check_site(plan, load_site_defaults()) if i.code == "no_window"]
+    assert issue.actual == 1125
+    assert "lado esquerdo a 1,13 m da divisa" in issue.message
+
+
 @pytest.mark.slow
 def test_both_sides_attached_is_centered():
     from pygridplan.generators.cpsat import solve_layout
