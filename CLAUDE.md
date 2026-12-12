@@ -55,7 +55,9 @@ Status: Proposta | Aprovada | Aprovada (detalhe a definir) | Substituída por DE
 - **Plano de commits antes de commitar.** Antes de qualquer commit, o agente mostra a lista dos commits sugeridos: a mensagem de cada um e os arquivos que entram em cada um. Só depois da confirmação do responsável o agente executa `git add` e `git commit`. O **`git push` é sempre feito pelo responsável**; o agente nunca faz push.
 - **Ao fechar um branch**, o agente entrega o **título e o texto do pull request** (em inglês, como os commits). O responsável abre o PR e faz o merge.
 - **Conversas em paralelo** (DEC-0127, DEC-0136):
-  - uma tarefa = uma conversa, um branch, um worktree em `../PyGridPlan-worktrees/<branch>` e um PR;
+  - uma tarefa = uma conversa, um branch, um worktree em `.worktrees/<branch-com-hífen>/` dentro do repositório e um PR (DEC-0206);
+    - ex.: `chore/folder-layout` → `.worktrees/chore-folder-layout/`, criado com `git worktree add .worktrees/<branch-com-hífen> -b <branch> origin/main`;
+  - toda saída para a conferência do responsável vai para `out/plans/<etapa>[/<perfil>]/<pedido>/` do **checkout principal**, com caminho absoluto, mesmo quando gerada num worktree; nunca só para o `out/` do worktree (DEC-0205, DEC-0206);
   - só correm juntas tarefas que mexem em arquivos diferentes;
   - o DECISOES.md e o README só são editados na hora do commit. Antes, a conversa empilha o branch sobre a ponta da fila e continua a numeração, a seção da sessão e a versão dos documentos a partir dela. Depois, avisa a conversa orquestradora.
 - **Conversa orquestradora** (DEC-0143): concentra toda a orientação ao responsável.
@@ -84,10 +86,14 @@ Status: Proposta | Aprovada | Aprovada (detalhe a definir) | Substituída por DE
 | `docs/plans/` | planos de implementação, um por marco |
 | `docs/research/` | pesquisas: relatório `<título>.md` + `notes/<título>/` (skill `deep-research`) |
 | `docs/theory/` | fundamentação teórica |
-| `out/` | saídas geradas (DXF, projetos salvos), fora do git |
+| `out/plans/<etapa>[/<perfil>]/<pedido>/` | saídas geradas (JSON, DXF, `report.html`), uma pasta por etapa (ex.: `m1-1-calibration-2`, `m1-2`), fora do git |
+| `out/cache/` | caches recriáveis (escadas do mobiliário); pode ser apagado, fora do git |
+| `.worktrees/<branch-com-hífen>/` | worktrees das conversas em paralelo, fora do git |
+| `.orchestrator/` | anotações da conversa orquestradora, fora do git |
 | `.superpowers/`, `.playwright-mcp/` | rascunhos das ferramentas do agente, fora do git; não guardar nada importante ali |
 
 - Nomes de pastas e arquivos em inglês, em minúsculas com hífen; o conteúdo dos documentos é em português.
+  - **Exceção explícita:** os relatórios de `docs/research/` (`<título>.md`) e as suas pastas `notes/<título>/` mantêm o título em português, com espaços e acentos, porque é o padrão da skill `deep-research` e porque o DECISOES.md (append-only) tem links para esses caminhos. As subpastas e os arquivos criados dentro de `notes/<título>/` (ex.: `raw-data/`) seguem a regra geral; os arquivos antigos fora dela (ex.: `programa_de_comodos.md`) não são renomeados.
 - **Sem data no nome dos arquivos.** Data de criação, de atualização e versão ficam no cabeçalho do documento; o histórico fica no git.
 - Os locais acima **substituem os padrões das skills** (ex.: `docs/superpowers/specs/` → `docs/design/`, `docs/superpowers/plans/` → `docs/plans/`).
 - Um mockup aprovado é copiado de `.superpowers/` para `docs/design/mockups/`.

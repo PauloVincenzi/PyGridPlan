@@ -3437,3 +3437,50 @@ Status: Aprovada
   - A conferência visual foi aprovada; as mudanças pedidas nela foram implementadas e revisadas.
   - O README e o DECISOES.md estão atualizados.
   - As pendências acima são menores e não bloqueiam o M2 nem a E1 do M1.3.
+
+## Sessão S14 — 2026-12-11
+
+### Log da sessão (prompts e ações, em resumo)
+1. **Responsável:** mergeou o PR #21 (M1.2), aceitou a célula compacta da tabela de mobiliário e pediu a reorganização das pastas (tudo dentro do PyGridPlan, com disposição mais óbvia). **Agente (orquestradora):** reorganizou localmente, fora do git, `out/` em `out/plans/<etapa>/` (m0-basic-house, m1-basic-program, m1-1, m1-1-small-lot, m1-1-calibration-1, m1-1-calibration-1-old, m1-1-calibration-2), moveu `out/orchestrator` para `.orchestrator/`, removeu o `pygridplan.egg-info` velho da raiz e, depois do merge, o worktree do M1.2 e a pasta `../PyGridPlan-worktrees`; escreveu os prompts F, G e E1.
+2. **Responsável (via orquestradora):** registrar no repositório a nova estrutura de pastas, com autorização para mudar o CLAUDE.md no que for preciso e para os commits. **Agente:** criou o branch `chore/folder-layout` em `.worktrees/chore-folder-layout` (o primeiro worktree dentro do repositório); atualizou o `.gitignore`, o CLAUDE.md e o README; conferiu que pytest e pyright, rodados na raiz, não entram em `.worktrees/`; registrou a DEC-0206.
+
+### Decisões
+
+**DEC-0206 — Estrutura de pastas: worktrees no repositório, `out/plans/` e `out/cache/`**
+Data: 2026-12-11 · Sessão: S14 · Autor: Responsável (proposta do Agente) · Categoria: Processo
+Substitui em parte: DEC-0127 (só o local dos worktrees). Complementa: DEC-0205.
+Contexto: a DEC-0205 deixou a reorganização de pastas como tarefa própria. A orquestradora já moveu, fora do git, as saídas de `out/` para `out/plans/<etapa>/` e as suas anotações para `.orchestrator/`.
+Decisão:
+- **Worktrees** em `.worktrees/<branch-com-hífen>/`, dentro do repositório (ex.: `chore/folder-layout` → `.worktrees/chore-folder-layout/`), no lugar de `../PyGridPlan-worktrees/<branch>` (DEC-0127, DEC-0136).
+- **Saídas para a conferência** em `out/plans/<etapa>[/<perfil>]/<pedido>/` do checkout principal, com caminho absoluto, mesmo quando geradas num worktree; nunca só no `out/` do worktree (completa a DEC-0205).
+- **`out/cache/`** guarda caches recriáveis (escadas do M1.2); pode ser apagado.
+- **`.orchestrator/`** guarda as anotações da orquestradora.
+- `.worktrees/` e `.orchestrator/` entram no `.gitignore`; `out/` já estava.
+- **Nomes:** os relatórios de `docs/research/` e as suas `notes/<título>/` mantêm o título em português, como exceção explícita à regra "inglês, minúsculas e hífen" (padrão da skill `deep-research` e links históricos deste arquivo, que é append-only). O que nasce dentro de `notes/<título>/` segue a regra geral; os arquivos antigos fora dela não são renomeados.
+- **Caminhos antigos → novos.** As entradas antigas deste arquivo e os planos já fechados continuam citando os caminhos antigos e não serão editados:
+
+| Antigo | Novo |
+|---|---|
+| `../PyGridPlan-worktrees/<branch>/` | `.worktrees/<branch-com-hífen>/` |
+| `out/basic-house.dxf` (M0) | `out/plans/m0-basic-house/` |
+| `out/m1/` | `out/plans/m1-basic-program/` |
+| `out/m1-1/` | `out/plans/m1-1/` |
+| `out/m1-1-small/` | `out/plans/m1-1-small-lot/` |
+| `out/calibration/` | `out/plans/m1-1-calibration-1/` |
+| `out/calibration-old/` | `out/plans/m1-1-calibration-1-old/` |
+| `out/calibration-2/` | `out/plans/m1-1-calibration-2/` |
+| `out/m1-2/` | `out/plans/m1-2/` |
+| `out/cache/` | `out/cache/` (sem mudança; recriado quando preciso) |
+| `out/orchestrator/` | `.orchestrator/` |
+
+Justificativa: um só lugar para tudo o que é gerado e conferido, separado do que é cache; worktrees perto do repositório, sem pasta irmã.
+Consequências:
+- O CLAUDE.md (seções "Arquivos e git" e "Estrutura de pastas"), o README (estrutura macro, tabela de dados e exemplos de comando) e o `.gitignore` foram atualizados.
+- Verificado: com um worktree em `.worktrees/`, o pytest na raiz coleta 423 testes, nenhum de `.worktrees/` (`testpaths = tests`), e o pyright analisa 25 arquivos, os 25 de `src/` (`include = ["src"]`).
+- Sem mudança de código. O cache das escadas segue a pasta `out/cache` do checkout em que o código roda; num worktree, fica no worktree (DEC-0205).
+Status: Aprovada
+
+### Pendências abertas (S14)
+
+- **Responsável:** fazer o push de `chore/folder-layout` e abrir o PR (a orquestradora entrega o título e o texto).
+- **Agente:** o `docs/design/mvp.md` ainda descreve `out/` só como "saídas geradas"; atualizar quando o design for revisado.

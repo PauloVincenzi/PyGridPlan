@@ -28,7 +28,7 @@ Relatório e dados: [docs/research/notes/Spikes do M1.3/](<docs/research/notes/S
 
 Nos 5 pedidos, nenhum cômodo que pede janela fica sem uma. Plano, resultado e conferência: [docs/plans/m1-1-calibration-2.md](docs/plans/m1-1-calibration-2.md) (DEC-0164 a DEC-0173). Medição do potencial de ventilação cruzada nessas plantas: [docs/research/notes/Ventilação cruzada/](<docs/research/notes/Ventilação cruzada/medicao-do-potencial.md>).
 
-Próximo: a repetição dos spikes S1 e S2, já com o M1.2, e as etapas E1 e E2 do M1.3 (recomendações da E0 aprovadas na DEC-0187), e as tarefas curtas que o M1.2 deixou (zoom do desenho, rótulos sobrepostos, reorganização de `out/`, DEC-0191); em paralelo, só documentos, o design do M2; a promoção do padrão baixo da D5 para `data/room_areas.yaml` fica para quando uma fase ler esses números (DEC-0191). Design: [docs/design/mvp.md](docs/design/mvp.md) · Planos: [docs/plans/](docs/plans/) · Pesquisa: [docs/research/](docs/research/) · Teoria: [docs/theory/](docs/theory/) · Dados: [data/README.md](data/README.md).
+Próximo: a repetição dos spikes S1 e S2, já com o M1.2, e as etapas E1 e E2 do M1.3 (recomendações da E0 aprovadas na DEC-0187), e as tarefas curtas que o M1.2 deixou (zoom do desenho, rótulos sobrepostos, DEC-0191; a reorganização de pastas foi feita na S14, DEC-0206); em paralelo, só documentos, o design do M2; a promoção do padrão baixo da D5 para `data/room_areas.yaml` fica para quando uma fase ler esses números (DEC-0191). Design: [docs/design/mvp.md](docs/design/mvp.md) · Planos: [docs/plans/](docs/plans/) · Pesquisa: [docs/research/](docs/research/) · Teoria: [docs/theory/](docs/theory/) · Dados: [data/README.md](data/README.md).
 Histórico completo de decisões: [DECISOES.md](DECISOES.md).
 
 ## Stack prevista
@@ -63,7 +63,11 @@ PyGridPlan/
 │   └── costs/               consumo SINAPI, preços datados, classes de acabamento
 ├── tests/                   testes (rápidos e `slow`, que rodam o solver) ✅
 │   └── fixtures/            DADOS — casos de teste, os 5 pedidos da bancada (`requests/`) e as 16 plantas conferidas na S08 (`plans/s08-calibration/`)
-├── out/                     DADOS — gerados (fora do git); `out/cache/` guarda as escadas do M1.2 e pode ser apagado
+├── out/                     DADOS — gerados (fora do git)
+│   ├── plans/<etapa>[/<perfil>]/<pedido>/   plantas geradas (JSON, DXF, report.html), uma pasta por etapa (ex.: `m1-1-calibration-2`, `m1-2`)
+│   └── cache/               caches recriáveis (escadas do M1.2); pode ser apagado
+├── .worktrees/<branch>/     worktrees das conversas em paralelo (fora do git)
+├── .orchestrator/           anotações da conversa orquestradora (fora do git)
 │
 └── docs/
     ├── design/              design do MVP + mockups         ✅
@@ -78,7 +82,7 @@ PyGridPlan/
 |---|---|---|---|
 | Referência | `data/` | literatura, normas, manuais, convenção de mercado; cada valor com fonte, versão e data | sim |
 | Casos de teste | `tests/fixtures/` | escritos por nós; também servem de entrada para benchmarks | sim |
-| Gerados | `out/` | produzidos pelo app (DXF, projetos); recriáveis a partir de entrada + semente | não |
+| Gerados | `out/plans/<etapa>/…` (plantas) e `out/cache/` (caches) | produzidos pelo app (JSON, DXF, relatório); recriáveis a partir de entrada + semente | não |
 | Resultados de análise | 🔜 decidir quando houver benchmark | resumo de comparações entre geradores | só o resumo |
 | Do usuário | 🔜 decidir no M2 | projetos salvos e histórico de escolhas (aprendizado de pesos) | não |
 
@@ -109,8 +113,8 @@ Checagem de tipos (opcional): `pyright`, instalado à parte com `npm install -g 
 
 ```bash
 # gerar 4 plantas alternativas a partir de um pedido (terreno + cômodos + relações)
-python -m pygridplan generate tests/fixtures/requests/basic-program.json out/m1
-#   → out/m1/alt-N.json, alt-N.dxf e report.html (comparação lado a lado)
+python -m pygridplan generate tests/fixtures/requests/basic-program.json out/plans/m1-basic-program
+#   → out/plans/m1-basic-program/alt-N.json, alt-N.dxf e report.html (comparação lado a lado)
 #   opções: --k 4  --seed 0  --batches 9   (~1,5 a 4 min para 4 plantas de 8 a 12 cômodos; mesmo pedido e semente = mesmas plantas)
 
 # o mesmo pedido com outro perfil de mobiliário: "furniture_profile": "nbr" no JSON (saídas da conferência do M1.2 em out/plans/m1-2/<perfil>/<pedido>/)
@@ -120,7 +124,7 @@ python -m pygridplan generate tests/fixtures/requests/basic-program.json out/m1
 python -m pygridplan furniture-minimums --profile nbr
 
 # validar e exportar uma planta descrita em JSON para DXF
-python -m pygridplan export-dxf tests/fixtures/plans/basic-house.json out/basic-house.dxf
+python -m pygridplan export-dxf tests/fixtures/plans/basic-house.json out/plans/m0-basic-house/basic-house.dxf
 ```
 
 O formato do pedido está em `tests/fixtures/requests/basic-program.json`; os tipos de cômodo, em `data/room_types.yaml`; o mobiliário e os perfis, em `data/furniture.yaml`.
