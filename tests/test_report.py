@@ -21,18 +21,92 @@ def _alternative(plan):
     return Alternative(plan=plan, score=score_plan(plan, req, load_catalog()), warnings=())
 
 
+NS = "{http://www.w3.org/2000/svg}"
+
+
+def _view(svg: str):
+    """A vista da planta (o `<svg>` interno, recortado na casa) e a miniatura do lote, do SVG de `plan_to_svg`."""
+    import xml.etree.ElementTree as ET
+
+    root = ET.fromstring(svg)
+    [view] = [e for e in root if e.tag == f"{NS}svg"]
+    [inset] = [e for e in root if e.get("class") == "lot-inset"]
+    return root, view, inset
+
+
+def _numbers(text: str) -> list[float]:
+    return [float(v) for v in text.split()]
+
+
 def test_svg_has_two_rects_per_room_plus_lot(basic_house):
     svg = plan_to_svg(basic_house, load_catalog())
     assert svg.startswith("<svg")
-    assert svg.count("<rect") == 2 * len(basic_house.rooms) + 2  # preenchimento e parede; muro + área verde
+    _, view, _ = _view(svg)
+    assert len(view.findall(f"{NS}rect")) == 2 * len(basic_house.rooms) + 2  # preenchimento e parede; muro + verde
     assert "Sala de estar" in svg
+
+
+def test_svg_zooms_on_the_house_and_keeps_the_lot_in_an_inset(basic_house):
+    # pendência da DEC-0203: a casa ocupa a maior parte do desenho; o lote continua visível, reduzido num quadro
+    from pygridplan.scoring.score import bounding_box
+
+    root, view, inset = _view(plan_to_svg(basic_house, load_catalog()))
+    _, _, total_w, total_h = _numbers(root.get("viewBox", ""))
+    vx, vy, vw, vh = _numbers(view.get("viewBox", ""))
+    house, site = bounding_box(basic_house), basic_house.site
+    assert vw < site.width_mm or vh < site.depth_mm  # a vista é um recorte, não o lote inteiro
+    assert vx <= house.x and vx + vw >= house.x2  # e mostra a casa inteira
+    assert vy <= site.depth_mm - house.y2 and vy + vh >= site.depth_mm - house.y  # (y invertido: frente embaixo)
+    assert house.w * house.h / (total_w * total_h) > 0.35  # antes: 6,8 × 10 m num desenho de 11 × 26 m (24 %)
+    lot = inset.find(f"{NS}rect")
+    assert lot is not None and (lot.get("width"), lot.get("height")) == (str(site.width_mm), str(site.depth_mm))
+    assert len(inset.findall(f"{NS}rect")) >= 2 + len(basic_house.rooms)  # muro, verde e a casa, cômodo a cômodo
+
+
+def _overlap(a, b) -> bool:
+    return a[0] < b[2] and b[0] < a[2] and a[1] < b[3] and b[1] < a[3]
+
+
+def assert_labels_are_clear(plan, catalog, font):
+    """Nenhum rótulo cobre outro rótulo nem um móvel, e cada um fica dentro do seu cômodo (pendência da DEC-0203)."""
+    from pygridplan.export.svg import place_labels
+    from pygridplan.model.walls import useful_bounds
+
+    labels = place_labels(plan, catalog, font)
+    assert [lab.room_id for lab in labels] == [r.id for r in plan.rooms]
+    bodies = [(p.rect.x, p.rect.y, p.rect.x2, p.rect.y2) for p in plan.furniture]
+    rooms = {r.id: useful_bounds(r, plan) for r in plan.rooms}
+    for i, lab in enumerate(labels):
+        x1, y1, x2, y2 = rooms[lab.room_id]
+        assert x1 <= lab.box[0] and lab.box[2] <= x2 and y1 <= lab.box[1] and lab.box[3] <= y2, lab
+        assert not [b for b in bodies if _overlap(lab.box, b)], lab
+        assert not [o for o in labels[i + 1:] if _overlap(lab.box, o.box)], lab
+
+
+def test_labels_move_off_the_furniture(basic_house):
+    bed = PlacedItem(room_id="quarto1", item="cama_casal", rect=Rect(x=2100, y=10600, w=1600, h=2000), rotation=0,
+                     zones=())  # bem no centro do quarto, onde o rótulo ficava
+    plan = basic_house.model_copy(update={"furniture": (bed,)})
+    assert_labels_are_clear(plan, load_catalog(), 300)
+
+
+def test_label_of_a_narrow_room_shrinks_or_turns_to_fit(basic_house):
+    from pygridplan.export.svg import place_labels
+    from pygridplan.model.plan import Room
+
+    rooms = [r if r.id != "closet" else Room(id="closet", type="circulacao", rect=Rect(x=4200, y=11600, w=1000, h=2500))
+             for r in basic_house.rooms]
+    plan = basic_house.model_copy(update={"rooms": tuple(rooms)})
+    assert_labels_are_clear(plan, load_catalog(), 300)
+    label = next(lab for lab in place_labels(plan, load_catalog(), 300) if lab.room_id == "closet")
+    assert label.rotated or label.font < 300  # "Circulação" a 300 mm não cabe deitado em 1 m
 
 
 def test_report_has_one_svg_per_alternative(basic_house, tmp_path):
     path = tmp_path / "report.html"
     write_report([_alternative(basic_house), _alternative(basic_house)], load_catalog(), path)
     html = path.read_text(encoding="utf-8")
-    assert html.count("<svg") == 2
+    assert html.count("<svg xmlns") == 2  # um desenho por alternativa (cada um com a vista num <svg> interno)
     assert "Compacidade" in html
 
 
@@ -132,8 +206,11 @@ def test_report_shows_profile_and_furniture_table(basic_house, tmp_path):
     write_report([alt], load_catalog(), path, furniture_label="Médio, impor", minimums=minimums)
     html = path.read_text(encoding="utf-8")
     assert "Perfil de mobiliário: Médio, impor" in html
-    assert "<td>quarto1</td><td>cabe</td><td class='v'>lado mín. 2,48 m · área mín. 7,55 m²</td>" in html
-    assert "<td>quarto2</td><td>não cabe</td><td class='v'>lado mín. 3,00 m · área mín. 9,60 m²</td>" in html
+    # célula compacta (aprovada na S14): o cabeçalho diz o que é cada número; no cartão estreito, a célula só quebra no
+    # "·" (espaço inseparável entre o número e a unidade)
+    assert "<th align='right'>Mínimo (lado · área)</th>" in html
+    assert "<td>quarto1</td><td>cabe</td><td class='v'>2,48\u00a0m · 7,55\u00a0m²</td>" in html
+    assert "<td>quarto2</td><td>não cabe</td><td class='v'>3,00\u00a0m · 9,60\u00a0m²</td>" in html
     w, d = useful_dims_mm(next(r for r in plan.rooms if r.id == "quarto1"), plan)
     assert f"{meters(w)} × {meters(d)} m" in html
     assert "<h3>Mobiliário</h3>" in html
@@ -151,7 +228,8 @@ def test_square_meters_round_half_up():
 def test_svg_draws_furniture_with_titles(basic_house):
     plan = _furnished(basic_house)
     svg = plan_to_svg(plan, load_catalog(), item_names={"cama_casal": "Cama de casal"})
-    assert svg.count("<rect") == 2 * len(plan.rooms) + 2 + 1 + 1  # preenchimento e parede; + corpo + zona
+    _, view, _ = _view(svg)
+    assert len(view.findall(f"{NS}rect")) == 2 * len(plan.rooms) + 2 + 1 + 1  # preenchimento e parede; corpo e zona
     assert "<title>Cama de casal</title>" in svg
     assert svg.count("stroke-dasharray") == 1
     assert "<title>cama_casal</title>" in plan_to_svg(plan, load_catalog())
@@ -159,10 +237,9 @@ def test_svg_draws_furniture_with_titles(basic_house):
 
 def test_svg_draws_clearances_faintly_under_furniture_walls_and_labels(basic_house):
     # diretriz do responsável (conferência visual do M1.2): a folga só ajuda a leitura, nunca atrapalha
-    import xml.etree.ElementTree as ET
-
-    ns = "{http://www.w3.org/2000/svg}"
-    kids = list(ET.fromstring(plan_to_svg(_furnished(basic_house), load_catalog())))
+    ns = NS
+    _, view, _ = _view(plan_to_svg(_furnished(basic_house), load_catalog()))
+    kids = list(view)
 
     def where(test):
         return [i for i, e in enumerate(kids) if test(e)]
@@ -211,3 +288,47 @@ def test_cli_generate_reports_invalid_furniture_without_traceback(tmp_path, caps
     err = _cli_error(tmp_path, capsys, room, **extra)
     assert err.startswith("ERRO: ") and missing in err
     assert "Traceback" not in err
+
+
+@pytest.mark.slow
+@pytest.mark.parametrize("name", ["basic-program", "one-bedroom", "small-lot", "three-bedroom", "large-house"])
+def test_benchmark_labels_are_clear(name):
+    from conftest import bench_alternatives
+    from pygridplan.export.svg import FONT_DIVISOR, house_view
+
+    _, alts = bench_alternatives(name)
+    for alt in alts:
+        x1, y1, x2, y2 = house_view(alt.plan)
+        assert_labels_are_clear(alt.plan, load_catalog(), max(x2 - x1, y2 - y1) / FONT_DIVISOR)
+
+
+def test_mapping_defaults_are_read_only():
+    # menor do M1.2: nenhum padrão `{}` compartilhado entre chamadas
+    import inspect
+
+    from pygridplan.export.dxf import export_dxf
+    from pygridplan.generators.cpsat import Furnishing
+
+    for fn in (write_report, plan_to_svg, export_dxf):
+        for p in inspect.signature(fn).parameters.values():
+            assert not isinstance(p.default, dict), (fn.__name__, p.name)
+    assert not [v for v in Furnishing() if isinstance(v, dict)]
+
+
+@pytest.mark.slow
+def test_cli_generate_writes_the_warn_note_in_the_dxf(tmp_path):
+    # menor do M1.2: a nota do `warn` de ponta a ponta, do pedido ao DXF e ao relatório
+    import ezdxf
+
+    from pygridplan.validation.furniture import STAIR_MAX_SIDE_MM
+
+    request = json.loads((BASIC_PROGRAM.parent / "one-bedroom.json").read_text(encoding="utf-8"))
+    request |= {"furniture_rule": "warn",
+                "furniture_overrides": {"items": {"guarda_roupa_casal": {"w": STAIR_MAX_SIDE_MM + 1000, "d": 600}}}}
+    path = tmp_path / "warn.json"
+    path.write_text(json.dumps(request), encoding="utf-8")
+    assert main(["generate", str(path), str(tmp_path / "o"), "--k", "1"]) == 0
+    notes = ezdxf.readfile(tmp_path / "o" / "alt-1.dxf").modelspace().query("MTEXT[layer=='A-AVISOS']")
+    assert [n.text for n in notes] == ["mobiliário não cabe (perfil Ergonômico)"]
+    html = (tmp_path / "o" / "report.html").read_text(encoding="utf-8")
+    assert "<td>quarto</td><td>não cabe</td><td class='v'>—</td>" in html  # sem escada: não cabe em cômodo nenhum
