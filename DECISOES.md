@@ -3484,3 +3484,84 @@ Status: Aprovada
 
 - **Responsável:** fazer o push de `chore/folder-layout` e abrir o PR (a orquestradora entrega o título e o texto).
 - **Agente:** o `docs/design/mvp.md` ainda descreve `out/` só como "saídas geradas"; atualizar quando o design for revisado.
+
+### Log da sessão — continuação (2026-12-12)
+
+3. **Responsável:** pediu prompts que rodassem sem a gerência dele durante a noite e abriu duas conversas em paralelo: a G (pendências curtas do M1.2) e a P1 (plano da E1). **Agente (orquestradora):** escreveu os prompts, limpou o worktree e o branch da F depois do merge do PR #22 e tirou a marcação local de ignorados, já coberta pelo .gitignore.
+4. **Responsável (via orquestradora, prompt P1):** escrever o plano de implementação da E1 do M1.3 (formas: largo, comprido e L), só documentos, sem rodar o gerador, o solver nem a bancada; tarefa 0 com a linha de base e a repetição do S1 e do S2; cobrir as decisões aprovadas na DEC-0187; ajustar o design só onde o plano mostrar inconsistência; revisão independente por subagente; commits autorizados, sem push nem PR. **Agente:**
+   - criou o branch `docs/m1-3-e1-plan` em `.worktrees/docs-m1-3-e1-plan`, a partir da `main` fb07ce2;
+   - conferiu, só com geometria e sem solver, os esquemas do mockup e as plantas congeladas da S08: fachadas, parede externa, ventilação cruzada e o gabarito com o critério novo (DEC-0209);
+   - escreveu o plano [docs/plans/m1-3-e1-forms.md](docs/plans/m1-3-e1-forms.md), versão 0.1, com 14 tarefas (DEC-0207);
+   - passou o design do M1.3 para a versão 1.2 (DEC-0208);
+   - pediu a revisão independente do plano contra o design e as DEC. Ela achou 2 pontos críticos, 10 importantes e 13 menores. O agente corrigiu todos;
+   - atualizou o README.
+
+### Decisões — continuação (2026-12-12)
+
+**DEC-0207 — Plano da E1 do M1.3 (formas: largo, comprido e L)**
+Data: 2026-12-12 · Sessão: S14 · Autor: Agente · Categoria: Processo / Algoritmo
+Contexto: a DEC-0187 aprovou as recomendações da E0 e deixou a E1 para depois do M1.2, começando pela linha de base e pela repetição do S1 e do S2.
+Decisão (proposta): o plano [docs/plans/m1-3-e1-forms.md](docs/plans/m1-3-e1-forms.md), versão 0.1, em 14 tarefas.
+- **Tarefa 0:** linha de base pelo método da DEC-0149, na `main` com o M1.2 e a tarefa G, e repetição do S1 (comprido 4 × 8 contra 6 × 6) e do S2 (L num dos dois cantos do fundo, escolhido pelo solver, contra o canto fixo), com os scripts da E0. As regras R1 a R9 dizem como os resultados mudam as tarefas seguintes. Se o canto escolhido pelo solver não se confirmar, ou se uma família sozinha passar de 1,25 × o tempo de uma resolução de hoje, a execução para antes da tarefa 5 e pergunta.
+- **Tarefas 1 a 3:** informação de ventilação cruzada e aviso de mínimo; varanda que não tapa a fachada, com `porch_depth`; entrada pela varanda, que herda o `access_hub`.
+- **Tarefas 4 a 8:** janela pela face do recorte e através do cômodo externo aberto, no solver; famílias no modelo; contas rápidas; `form` com custo só do recorte inútil, e parede externa; `cross_ventilation` na nota e no solver, com portão de tempo intermediário.
+- **Tarefas 9 a 13:** rodada de famílias; seleção com o teto de resoluções; relatório e CLI; calibração e bancada; fechamento.
+- **Definições do agente** que o design deixava ao construtor, listadas no plano e marcadas [A: plano E1] no design:
+  - resolução = um `_solve` que dá planta ou esgota o orçamento; a prova de inviabilidade não conta, a planta rejeitada conta;
+  - teto `max(K, famílias)`, que só para a rodada depois da 1.ª planta;
+  - a reserva é o gerador de hoje e não roda num nível de janela em que uma família esgotou o orçamento;
+  - famílias em ordem fixa (comprido, L, largo), com os padrões proibidos das anteriores; vagas em rodízio pela nota;
+  - janela pela face de todo recorte com os dois lados ≥ 1,50 m, com o que o solver aceita contido no que a nota aceita;
+  - cômodo externo aberto = com um lado onde a lei permite janela; o cercado não dá janela na E1;
+  - parede externa medida nos eixos; nenhum campo novo no pedido nem na planta.
+- **Revisão independente:** os 2 pontos críticos eram testes que tratavam "encostada" como lado fechado para janela (o modelo só prende a casa à divisa com um lado lateral encostado sozinho) e a rodada sem as regras do teto e do orçamento esgotado. Os 10 importantes incluíam o limiar do gabarito (≈ 0,48, não ≈ 0,55), os literais nos dois sentidos do recorte útil, a herança da entrada em forma linear, os testes atuais afetados, as regras da tarefa 0, a tolerância de tempo e o choque entre o teto e o "4 de 4". Todos foram corrigidos.
+- **Estimativa:** cerca de 18 a 24 h de trabalho do agente, mais cerca de 2 h de máquina (tarefas 0 e 12).
+- **Branch de execução:** `feat/m1-3-e1-forms`, depois do merge da G.
+Substitui em parte: DEC-0166, só na frase "no modelo, a face voltada para um recorte não conta como janela": a face de um recorte com os dois lados ≥ 1,50 m passa a contar, como aprovado na DEC-0185 e na DEC-0187. O recorte estreito continua poço.
+Consequências: nove perguntas ao responsável (Q1 a Q9 no plano):
+- Q1: peso da ventilação cruzada contra o gabarito (DEC-0209);
+- Q2: leitura do aviso de mínimo de ventilação;
+- Q3: herança da entrada para todo cômodo externo atravessável;
+- Q4: recorte útil estendido (opcional);
+- Q5: `porch_depth` na E1;
+- Q6: avisos da rodada uma vez, no topo do relatório;
+- Q7: tolerância do portão de tempo (medianas de 3 rodadas, até +10 % por pedido);
+- Q8: aprovação do plano e modo de execução (recomendado: subagent-driven);
+- Q9: o choque entre o teto e o "4 de 4" quando uma família é descartada, o teto com K menor que 3, o rodízio das vagas e o teto que só para depois da 1.ª planta.
+Status: Proposta
+
+**DEC-0208 — Design do M1.3, versão 1.2**
+Data: 2026-12-12 · Sessão: S14 · Autor: Agente · Categoria: Processo
+Decisão: o design do M1.3 passa à versão 1.2.
+- **Aplica a DEC-0187:**
+  - 6.7: sonda não adotada;
+  - 6.8: teto de 4 resoluções;
+  - 7.1: malhas, L no canto do fundo e U com fundo ≤ largura;
+  - 11: informação de ventilação no começo da E1 e aviso de mínimo;
+  - 12: entregas e critério de pronto da E1;
+  - 13: E0 feita;
+  - 17: teto respondido.
+- **Acrescenta as definições do plano da E1**, marcadas [A: plano E1]: 6.8 (resolução e teto), 7.2 (ordem, rodízio e reserva), 7.3 (valores e peso provisório da ventilação cruzada), 7.4 (formulação do recorte útil e janela pela face do recorte), 8.1 (sem campo novo na E1), 9 (cômodo externo aberto e cercado, herança da entrada, limites do `porch_depth`), 15 e 16.
+- **Reinterpretações, que vão ao responsável como perguntas:** o "4 de 4 com janela" contra o teto (Q9); as vagas em rodízio (Q9); o portão de tempo em medianas, com até +10 % por pedido (Q7); e a 7.1, que deixa de ter o canto fixo com espelho como saída automática.
+- **Pontos [X] e [construtor] resolvidos pelo plano:** formulação da família, do recorte útil e das contas rápidas; teto e resolução; herança da entrada; lado aberto do cômodo externo; nomes da E1.
+- **Continuam [X]:** proporção de 1,15; recorte do L com 10 % da caixa; limiar de 0,10; valores e peso da ventilação cruzada; peso de `form`; limites do `porch_depth`.
+- **Ficam para a E2 a E5:** número de esquemas e de voltas, implantação, envelope, quadrado de 2,0 m, layers, campos novos do `save_plan`, abrigo de carro, nomes de avisos, pesos de `outdoor` e das preferências fracas, ordem de retirada.
+Status: Aprovada nas partes que aplicam a DEC-0187; Proposta nas definições [A: plano E1], que seguem a DEC-0207
+
+**DEC-0209 — Ventilação cruzada contra o gabarito do lote pequeno (achado)**
+Data: 2026-12-12 · Sessão: S14 · Autor: Agente · Categoria: Algoritmo
+Contexto: o peso de `cross_ventilation` é calibrado na E1 (DEC-0180), e os rankings da S08 continuam como gabarito (design 7.3).
+Decisão (achado medido só com geometria, sem solver, nas plantas congeladas da S08, e conferido pela revisão independente):
+- no lote pequeno, a alt-1 fica 0,004 abaixo da alt-2 na nota (0,762 contra 0,766; 0,0805 na soma ponderada, com soma de pesos efetiva de 19,5). A alt-1 tem 2 cômodos com duas fachadas adjacentes (critério 1/3); a alt-2, 1 (1/6);
+- com adjacentes em 0,5, um peso acima de cerca de 0,48 põe a alt-1 na frente e quebra `test_small_lot_best_two`. Com o peso de 0,4, a margem é de 0,0138 na soma, cerca de 0,0007 na nota;
+- com adjacentes em 0,25, a virada vem em peso ≈ 0,97;
+- nos 3 quartos, as 4 plantas têm o mesmo critério (0,375), e a ordem [1, 3, 4, 2] não muda com peso nenhum;
+- a alt-1 é a pior do gabarito do responsável naquele lote (`test_small_lot_last_place`, `xfail`): o critério que ele pediu vai contra o ranking dele ali.
+Proposta: peso provisório 0,4, que mantém o gabarito, até a resposta à Q1. As opções são (a) o maior peso que mantém o gabarito ou (b) peso 1,0, com `test_small_lot_best_two` virando `xfail` explicado. A recomendação é (a) na E1, com nova leitura na conferência visual.
+Status: Proposta (pergunta ao responsável)
+
+### Pendências abertas (S14) — atualização (P1)
+
+- **Responsável:** responder às perguntas Q1 a Q9 do plano da E1 e aprovar (ou ajustar) o plano; fazer o push de `docs/m1-3-e1-plan` e abrir o PR (a orquestradora entrega o título e o texto).
+- **Agente:** depois da aprovação e do merge da G, executar o plano no branch `feat/m1-3-e1-forms`, começando pela tarefa 0.
+- **Estado:** o **plano da E1 está escrito e revisado**, à espera da aprovação do responsável; a etapa E1 não começou.

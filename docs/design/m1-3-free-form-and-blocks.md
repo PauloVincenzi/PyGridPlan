@@ -1,9 +1,9 @@
 # M1.3 — Forma livre, blocos destacados e edícula
 
-Versão: 1.1 · Criado em: 2026-11-24 · Atualizado em: 2026-12-06 · Status: **design aprovado pelo responsável (S09, DEC-0152 a DEC-0160)**; a versão 1.1 aplica as respostas do responsável à trilha D4, a ventilação cruzada e a entrada pela varanda (S12). Implementação por etapas, a partir da E0; a calibração 2 fechou o M1.1 na S12
+Versão: 1.2 · Criado em: 2026-11-24 · Atualizado em: 2026-12-12 · Status: **design aprovado pelo responsável (S09, DEC-0152 a DEC-0160)**; a versão 1.1 aplica as respostas do responsável à trilha D4, a ventilação cruzada e a entrada pela varanda (S12); a versão 1.2 aplica as aprovações da E0 (DEC-0187) e as definições do plano da E1, marcadas **[A: plano E1]** e ainda à espera da aprovação dele. Implementação por etapas: E0 e M1.2 concluídos; a E1 é a próxima
 Base: DEC-0145 (pedido), DEC-0144, DEC-0146 a DEC-0148 (conferência da S08), DEC-0108 (norma é referência, não teto), DEC-0059 (implantação), DEC-0019 a DEC-0021 (retrocesso) no [DECISOES.md](../../DECISOES.md); [mvp.md](mvp.md), seções 6, 8, 9 e 20 a 23; [m1-2-furniture-sizing.md](m1-2-furniture-sizing.md); [teoria do gerador](../theory/cpsat-generator.md).
 Desenhos: [mockups/m1-3-form-families.html](mockups/m1-3-form-families.html).
-Sem plano de implementação: ele vem depois da E0, um por etapa (DEC-0160).
+Planos de implementação, um por etapa (DEC-0160): E1 em [m1-3-e1-forms.md](../plans/m1-3-e1-forms.md) (Proposta).
 Trilha D4: [Implantação e áreas externas.md](../research/Implanta%C3%A7%C3%A3o%20e%20%C3%A1reas%20externas.md) (S10), com as respostas do responsável na S12. Marcas novas nesta versão: **[R: pN]** = resposta do responsável à pergunta N da D4; **[R: D4]** = mudança proposta no relatório da D4 e aceita pelo responsável com as recomendações (S12).
 
 Marcas usadas: **[R]** decisão do responsável; **[A]** proposta do agente aprovada na conversa; **[X]** número ou regra do agente sem fonte, configurável; **[construtor]** fica para quem implementar. O que não tem marca é fato do código ou dos documentos. Rótulos de fonte, os do `data/README.md`: **[P]** prática ou mercado; **[L-fed]** lei federal; **[L-mun]** lei municipal, que vale só na cidade.
@@ -66,7 +66,7 @@ A conclusão é que o perímetro não é o objetivo: **7 % a mais bastam no esqu
 
 - O M1.2 e a calibração 2 mexem no `cpsat.py`. Nenhuma etapa do M1.3 corre junto com elas.
 - Reprodutibilidade: o contrato da seção 22.5 do mvp.md continua (mesmo pedido, semente e orçamento dão as mesmas plantas).
-- Hoje cada alternativa da casa grande leva ≈ 38 s (151 s para 4, DEC-0149).
+- Hoje cada alternativa da casa grande leva ≈ 38 s (151 s para 4, DEC-0149). **[v1.2: 257,2 s para 4 na E0 e 242,2 s depois do M1.2 (DEC-0182, DEC-0200); a linha de base da E1 é medida na tarefa 0 do plano dela, depois da tarefa G.]**
 - **Calibração 2 (em andamento quando este documento foi escrito).** O plano dela, ainda sem o ok do responsável, já inclui a fachada só a 1,50 m da divisa (a rua conta), as janelas como restrição antes de relaxar, o banheiro social, a entrada e o corredor sem sobra. O M1.3 **usa** o que ela entregar e não repete. Antes da E1, conferir o que foi de fato entregue e ajustar as seções 7, 9 e 10. **[S12: a calibração 2 foi aprovada na conferência visual e fechou o M1.1; o que ela entregou está no mvp.md, seção 24.]**
 - `src/` e `tests/` não mudam com este documento, e o que muda no mvp.md está na seção 14. **[S12: as correções da D4 a `data/` e ao mvp.md (20.1 e 22.2) já foram aplicadas, fora das etapas.]**
 
@@ -248,14 +248,17 @@ Com as topologias e os tamanhos reais, a implantação roda uma última vez: aju
 
 A casa pode sair menor que o envelope, o que afasta os anexos. A passagem coberta automática (até 3,0 m) é conferida aqui: o bloco destacado pelo gerador se aproxima da casa; se ainda passar de 3,0 m, a alternativa é descartada. Os anexos pedidos continuam encostados, e a passagem coberta pedida pelo usuário tem o comprimento que der.
 
-### 6.7 Sonda curta (condicional)
+### 6.7 Sonda curta (não adotada)
 
-Uma busca curta da planta em 2 ou 3 esquemas antes do orçamento completo. Só entra se o spike mostrar ganho por um custo menor que uma alternativa.
+Uma busca curta da planta em 2 ou 3 esquemas antes do orçamento completo. **Não entra [R: DEC-0184, DEC-0187]:** no S6, a sonda de 2 lotes custou ~20 % de uma alternativa, mas, pelo limiar de 0,10, descartaria famílias que o orçamento completo mantém.
 
 ### 6.8 Custo e reprodutibilidade
 
 - As etapas rodam em ordem fixa, com orçamento em lotes, sementes derivadas da semente do pedido e número fixo de esquemas e voltas. Nenhum relógio.
-- **Teto de resoluções da casa por rodada: 8** [X, calibrar na E0], contando famílias descartadas, voltas e vagas completadas. Ao atingir o teto, a rodada entrega o que tem e diz o motivo (DEC-0138).
+- **Teto de resoluções da casa por rodada: 4, igual a K** [R: DEC-0186, DEC-0187], contando famílias descartadas, voltas e vagas completadas. Ao atingir o teto, a rodada entrega o que tem e diz o motivo (DEC-0138).
+  - **Resolução** [A: plano E1] é uma chamada do solver da casa (fase 1 e polimento) que devolve planta ou esgota o orçamento. A prova de inviabilidade não conta; a planta rejeitada pela validação conta.
+  - Com K diferente de 4, o teto é `max(K, número de famílias)` [A: plano E1]: com K = 1, as 3 famílias da E1 rodam e sai a melhor.
+  - O teto só para a rodada depois da 1.ª planta [A: plano E1]. Antes dela, valem as regras de hoje (o orçamento esgotado tira a família do nível de janela), e nenhum pedido que hoje dá planta passa a dar erro por causa do teto.
 - O custo da casa é o de hoje, vezes o número de resoluções dela. O dos anexos se soma, com a hipótese de segundos por bloco.
 - Os esquemas de casa iguais entre si (mesma família, mesmo envelope) não se resolvem duas vezes.
 
@@ -265,17 +268,19 @@ Uma busca curta da planta em 2 ou 3 esquemas antes do orçamento completo. Só e
 
 ### 7.1 Famílias
 
-| Família | Como o solver a impõe | Malha (confirmar na E0) |
-|---|---|---|
-| Largo | sem vazio; largura ≥ 1,15 × profundidade [X] | 6 × 6 (hoje) |
-| Comprido | sem vazio; profundidade ≥ 1,15 × largura [X] | 6 × 6 ou 4 × 8 |
-| L | um vazio num canto, com cada lado ≥ 1,50 m e área ≥ 10 % da caixa [X] | até 8 × 6 |
-| U | um vazio no meio de um lado, de preferência o do fundo, com os mesmos limites | até 8 × 8 |
-| Casa + bloco | um destacável sai; a casa segue a família de maior nota entre as mantidas | a da casa |
+| Família | Como o solver a impõe | Malha [R: DEC-0183, DEC-0187] | Etapa |
+|---|---|---|---|
+| Largo | sem vazio; largura ≥ 1,15 × profundidade [X], nas medidas externas | 6 × 6 (hoje) | E1 |
+| Comprido | sem vazio; profundidade ≥ 1,15 × largura [X], nas medidas externas | 4 × 8 | E1 |
+| L | um vazio num dos dois cantos do fundo, escolhido pelo solver, com cada lado ≥ 1,50 m (o `window_min_distance_mm`) e área ≥ 10 % da caixa [X] | 6 × 6 | E1 |
+| U | um vazio no meio do fundo, com os mesmos limites e fundo ≤ largura | 8 × 8, sem alas | E4 |
+| Casa + bloco | um destacável sai; a casa segue a família de maior nota entre as mantidas | a da casa | E4 |
+
+A malha 4 × 8 do comprido e o canto do fundo escolhido pelo solver se confirmam na repetição do S1 e do S2 (tarefa 0 do plano da E1). O plano diz o que muda se não se confirmarem: o comprido passa a 6 × 6; se o canto escolhido pelo solver não se confirmar, a execução para antes das famílias e pergunta ao responsável, porque o canto fixo com o espelho perde a melhor planta no lote assimétrico (S2) e a 6.3 proíbe o espelho com contexto.
 
 - **Lotes estreitos.** Nos pedidos de até 12 m de frente, a casa só caberia larga com menos área do que hoje (a largura máxima nos eixos é de 8,8 m nos 3 quartos e 6,8 m no básico). Ali as famílias se reduzem, na prática, a comprido e L. É limite do lote, não defeito.
 - **Quase quadrada.** Uma planta com proporção abaixo de 1,15 não é de nenhuma família; só aparece como reserva (7.2).
-- **Malha.** Uma casa comprida tende a pedir mais faixas na profundidade. O esquema comprido do mockup não prova isso: três pares de linhas dele distam 0,40 m (menos que os 0,90 m da malha) e, juntando-os, ele fica em 4 × 6 e cabe na malha de hoje. O 4 × 8 é uma pergunta do spike S1. O U desenhado usa 9 faixas na profundidade e tem pares perto demais; é o candidato a não caber.
+- **Malha.** Uma casa comprida tende a pedir mais faixas na profundidade. O esquema comprido do mockup não prova isso: três pares de linhas dele distam 0,40 m (menos que os 0,90 m da malha) e, juntando-os, ele fica em 4 × 6 e cabe na malha de hoje. **[v1.2: no S1, o 4 × 8 foi mais rápido na média, sem perda de nota que conte; no S3, o U coube em 8 × 8 nos dois pedidos (DEC-0182).]**
 - **Casa + bloco** é a última da fila e só concorre se o pedido tiver um destacável (4.1) que não esteja num bloco pedido. Sem o escritório, o ganho costuma ser pequeno.
 
 **Recorte útil ou inútil [A].** No lote pequeno, o responsável chamou o recorte de "área perdida"; na casa grande, pediu recortes. A regra que concilia as duas observações:
@@ -291,22 +296,24 @@ A ordem proposta na calibração 2 é mantida: **encosto por fora, janela no mei
 ```
 para cada encosto (solta; esquerda; as duas; e o fundo)
   para cada nível de janela (todas; só as obrigatórias)
-    para cada família (comprido, L, largo, U, casa + bloco): teto 1,5 ×; se nenhuma der planta, 2,0 ×
+    para cada família (E1: comprido, L, largo; E4: U, casa + bloco): teto 1,5 ×; se nenhuma der planta, 2,0 ×
     se alguma família deu planta: para aqui
     senão, a reserva: a sequência de formas de hoje, com até 2 recortes livres
 ```
 
 1. As contas rápidas descartam famílias.
 2. **Janela antes de variedade [R: A1].** Se alguma família dá janela a todos os cômodos que a pedem, só entram as que também dão. O nível seguinte só é tentado se **nenhuma** conseguir, nem a reserva, e aí vale para todas. Com `window_rule = "relaxed"`, há só o nível relaxado.
-3. Cada família mantida gera **uma** planta. Família que esgota o orçamento é pulada com o motivo, sem contar como prova.
+3. Cada família mantida gera **uma** planta. Família que esgota o orçamento é pulada com o motivo, sem contar como prova; ela sai do nível de janela atual e só volta se o nível acabar sem nenhuma planta [A: plano E1]. As famílias rodam em ordem, cada uma com os padrões proibidos das plantas já achadas na rodada, e a planta rejeitada pela validação também tira a família, com o motivo [A: plano E1].
 4. Sai a família com nota mais de 0,10 [X, calibrar] abaixo da melhor. Uma família que sai não volta para completar vaga.
-5. Vagas sobrando são completadas com outros arranjos internos das famílias mantidas, começando pela de maior nota.
+5. Vagas sobrando são completadas com outros arranjos internos das famílias mantidas, **em rodízio**, começando pela de maior nota [A: plano E1]. O rodízio serve ao anti-objetivo "quatro vezes a mesma forma".
 6. Com mais famílias mantidas do que K, ficam as de maior nota. No empate, vale a ordem do laço: comprido e L são as preferidas do responsável.
 7. As plantas aparecem pela nota, com o nome da família.
 
 **Diversidade.** A regra atual vale entre **todas** as alternativas, inclusive de famílias diferentes: 15 % dos pares, espelho proibido, cômodos iguais intercambiáveis (DEC-0147). Assim, uma mesma topologia esticada não conta duas vezes. A distância usa só os cômodos da casa. Mudar só a posição da casa ou de um anexo no lote **não** é outra alternativa.
 
 **Perdas são medidas, não prometidas.** A reserva mantém as formas de hoje, mas a janela em todas as alternativas e a diversidade entre famílias podem dar menos de K plantas num lote apertado. A E1 compara com a linha de base e explica cada perda. Os motivos de "menos de K" (DEC-0138) passam a valer também por família.
+
+**Reserva [A: plano E1].** É o gerador de hoje. Sem nenhuma família, o comportamento é o de hoje, salvo o teto de resoluções, que substitui as 20 tentativas. A reserva não roda num nível de janela em que alguma família esgotou o orçamento: o orçamento esgotado não prova que a família não cabe, como hoje uma forma só passa à seguinte depois de provada inviável.
 
 ### 7.3 Nota
 
@@ -334,9 +341,14 @@ Nos dois casos, o L que dá janela a todos perde mais que a casa com dois banhei
 
 O peso de `ventilation` é assunto da calibração 2; o M1.3 não mexe.
 
+**`cross_ventilation` na E1 [A: plano E1].**
+- Fachadas opostas valem 1,0 e adjacentes 0,5 [X]; uma fachada só vale 0.
+- O peso provisório é 0,4. Conta feita sobre as plantas congeladas da S08, sem solver: no lote pequeno, a alt-1 fica 0,004 abaixo da alt-2 e tem mais cômodos com duas fachadas. Com adjacentes em 0,5 e peso acima de ≈ 0,48, ela passa à frente e quebra o gabarito (`test_small_lot_best_two`); com adjacentes em 0,25, a virada vem em ≈ 0,97. O peso final é pergunta ao responsável (Q1 do plano).
+- A informação no cartão entra no começo da E1 [R: DEC-0187]; o critério, depois das formas, pelo motivo do parágrafo seguinte.
+
 **Por que `cross_ventilation` só na E1 [R].** Um bloco retangular tem 4 cantos, e só os cantos têm duas fachadas adjacentes; os outros cômodos só as têm atravessando a casa de lado a lado, o que pede casa estreita. Na calibração 2, o potencial caiu de 61 % para 52 % (13.1); a hipótese, ainda não testada, é que, com a janela antes de tudo, banheiros e lavabos passaram a ocupar cantos que antes eram de quartos e sala. Antes das formas L e comprida, o critério só redistribuiria os 4 cantos, contra a regra da janela. O quintal mínimo pedido é restrição da implantação (6.2) e não entra na nota.
 
-**Parede externa** aparece como informação ("45 m, +7 % sobre a mais compacta da rodada"), com peso zero por padrão. O usuário pode dar peso a ela.
+**Parede externa** aparece como informação ("45 m, +7 % sobre a mais compacta da rodada"), com peso zero por padrão. O usuário pode dar peso a ela, quando o pedido tiver pesos (M2) [A: plano E1]. Na E1, é o contorno dos cômodos fechados, medido nos eixos [A: plano E1].
 
 **Comparabilidade [R].** A nota só ordena plantas com o **mesmo programa** (os mesmos cômodos e áreas, sem contar em que bloco ficaram). Formam grupos à parte, sem ordem contra as demais: plantas com acréscimos do modo surpresa e plantas sem um elemento pedido que não coube.
 
@@ -344,13 +356,19 @@ O peso de `ventilation` é assunto da calibração 2; o M1.3 não mexe.
 
 ### 7.4 Objetivo do solver
 
-O solver segue aproximando a nota (mvp.md 5.6). Na fase 1, o custo do recorte (`VOID_FIXED`, `VOID_CELL`) some se ele tocar um cômodo que pede janela e não está em nenhum lado externo com janela possível (a mesma regra da nota), ou se contiver uma área reservada. Na fase 2, a "área vazia" descontada é a inútil [construtor: formulação].
+O solver segue aproximando a nota (mvp.md 5.6). Na fase 1, o custo do recorte (`VOID_FIXED`, `VOID_CELL`) some se ele tocar um cômodo que pede janela e não está em nenhum lado externo com janela possível (a mesma regra da nota), ou se contiver uma área reservada. Na fase 2, a "área vazia" descontada é a inútil.
+
+**Formulação [A: plano E1]:**
+- **Fase 1:** o recorte é útil quando tem os dois lados ≥ 1,50 m e encosta num cômodo que pede janela e não tem outro lado com janela possível. O custo de hoje só vale para o recorte presente e inútil.
+- **Fase 2:** desconta-se a caixa menos os cômodos menos a área dos recortes úteis (largura × fundo do recorte).
+
+**Janela pela face do recorte [R: DEC-0185].** O solver aceita como janela a face voltada a um recorte presente com os dois lados ≥ 1,50 m, inclusive os da reserva [A: plano E1]. O que o solver aceita é subconjunto do que a nota aceita (`walls.window_sides`): nada que ele dê como janela é negado depois.
 
 ## 8. Modelo de dados
 
 ### 8.1 Pedido
 
-Campos novos, todos opcionais. Um pedido atual continua válido, com o mesmo significado.
+Campos novos, todos opcionais. Um pedido atual continua válido, com o mesmo significado. **[v1.2] A E1 não acrescenta campo ao pedido nem à planta** [A: plano E1]: `forms` vem com a escolha de família no M2, e `site_rules`, com a E2 e a E3. A família fica na `Alternative` (8.2).
 
 ```json
 {
@@ -431,6 +449,13 @@ O bloco é a unidade de telhado, de altura e de extrusão. O `floor` do cômodo 
 | Fachada | trecho sem vizinho | um cômodo **externo** (varanda, gourmet, abrigo aberto) não tapa a fachada do vizinho, se ele próprio tiver um lado para fora; a profundidade dá aviso, não tira a fachada. A garagem fechada tapa. **Defeito de hoje:** a varanda conta como vizinho e tira a janela de quem está atrás. O pátio fechado dos quatro lados **pedido** não dá janela a sala nem a quarto por padrão; com a opção do usuário (`site_rules`), dá, se tiver pelo menos 2,00 m de lado e 6 m² [X; números de códigos municipais lidos em textos de vigência não conferida]. Opção desligada por padrão; o futuro perfil MCMV a proíbe [R: p4] |
 | Permeabilidade | lote − muro − cômodos | desconta também áreas não permeáveis e caminhos: piscina, quadra, caminho e acesso de carro não são permeáveis (Curitiba, Decreto 2.397/2023, art. 35), salvo canteiro entre rodas; deck também não [X], com a opção "deck sobre base permeável"; quintal e horta são. O aviso usa 25 %, rotulado como referência de Curitiba (Decreto 1733/2020), ou o valor que o usuário informar [R: p8] |
 
+**Cômodo externo na E1 [A: plano E1].**
+- **Lado para fora** é um lado onde a lei permite janela, pela regra do próprio `window_sides`. O cômodo externo aberto é ignorado como vizinho e como parede em frente.
+- No solver, ele só dá janela ao vizinho quando está aberto no mesmo sentido da face; assim, o solver nunca dá janela que a nota negaria.
+- O cômodo externo cercado (varanda ou pátio sem lado para fora) não dá janela a ninguém na E1. A opção do usuário para o pátio fechado, acima, fica para quando `site_rules` existir.
+- A herança da entrada vale para todo cômodo externo atravessável (varanda, pátio, área gourmet), com a mesma formulação (Q3 do plano).
+- Até `site_rules` existir, os limites do `porch_depth` (2,50 e 3,00 m) ficam em `data/site_defaults.yaml`, com fonte `agente` (Q5 do plano).
+
 Regras novas de aviso: `annex_setback` (encosto do anexo), `independent_dwelling` (edícula completa), `missing_requested` (elemento pedido que não coube, com o motivo), `deep_recess` (recorte entre três paredes mais fundo que largo), `occupancy` (só com limite informado; mostra o total coberto e as parcelas de varanda, garagem e passagem, porque cada cidade conta diferente [R: D4]), `porch_depth` (varanda, área gourmet ou abrigo aberto na frente de uma janela obrigatória ou preferida: aviso leve acima de 2,50 m e forte acima de 3,00 m ou quando mais funda que larga [X], R: p6), aviso do abrigo no recuo frontal (4.3) [X] e aviso de churrasqueira ou forno na parede divisória (4.3). Nomes dos dois últimos [construtor].
 
 ## 10. Regras do lote e trilha D4
@@ -461,7 +486,9 @@ Vale a DEC-0108. Só são duras a geometria, a lei federal e o que o usuário in
 
 ## 11. Relatório, DXF e interface
 
-- **Relatório:** nome da família, parede externa, ocupação e área externa aproveitável em cada cartão; áreas e caminhos no SVG; grupo separado para plantas com acréscimos, com os cômodos "sugeridos" marcados; texto da sugestão de bloco. **Ventilação cruzada [R]:** em cada cartão, como informação, quantos de sala e quartos têm janela possível em duas fachadas (opostas ou adjacentes). O responsável decidiu "informação no relatório e medição na E0", mas a E0 só tem código descartável e o relatório é código de produto. **Pergunta ao responsável:** a informação entra na E0, como exceção, ou no começo da E1?
+- **Relatório:** nome da família, parede externa, ocupação e área externa aproveitável em cada cartão; áreas e caminhos no SVG; grupo separado para plantas com acréscimos, com os cômodos "sugeridos" marcados; texto da sugestão de bloco. **Ventilação cruzada [R]:** em cada cartão, como informação, quantos de sala e quartos têm janela possível em duas fachadas (opostas ou adjacentes). O responsável decidiu "informação no relatório e medição na E0", mas a E0 só tem código descartável e o relatório é código de produto. **Respondido [R: DEC-0187]:** a informação entra no começo da E1.
+  - **Mínimo de ventilação [R: DEC-0185, DEC-0187]:** a sala e ao menos um quarto com duas fachadas. Nos lotes com casa encostada, é só informação no cartão. Nos lotes soltos, a proposta do plano é um aviso comum (Q2 do plano).
+  - **Avisos da rodada** (`fewer_alternatives` e `family_out`): uma vez, num quadro no topo do relatório (Q6 do plano).
 - **DXF:** layers novos para áreas e caminhos (nomes no padrão atual, `A-…`) [construtor]. As 4 cores continuam: piscina, quadra, deck, caminho, acesso de carro, vaga descoberta e abrigo aberto são externa construída; horta, quintal e jardim, externa verde.
 - **M2:** a família como rótulo e filtro; "quero mais como esta"; `space_priority` e `surprise` como controles. Este documento só garante os dados.
 
@@ -469,8 +496,8 @@ Vale a DEC-0108. Só são duras a geometria, a lei federal e o que o usuário in
 
 | Etapa | Entrega, útil sozinha | Pronta quando |
 |---|---|---|
-| **E0. Spikes** | as medições da seção 13, inclusive a de ventilação cruzada (S5); código descartável. A informação de ventilação no relatório (seção 11) depende de uma resposta do responsável | números para malha, famílias, tempo e ventilação cruzada, com dados brutos em `docs/research/notes/` (DEC-0141), e as decisões que eles destravam registradas |
-| **E1. Formas** | largo, comprido e L; seleção por família; `form`; varanda não tapa a fachada e herda o `access_hub` do cômodo vizinho na entrada (seção 9); parede externa informada; critério `cross_ventilation` (7.3) | casa grande: 4 de 4 com janela em todos os cômodos que a pedem, e ≥ 2 famílias entre elas (meta 3, a rever com a E0); nos outros pedidos, toda perda de alternativa em relação à linha de base vem explicada; tempo de cada pedido ≤ o da linha de base |
+| **E0. Spikes** (concluída, DEC-0182) | as medições da seção 13, inclusive a de ventilação cruzada (S5); código descartável | números para malha, famílias, tempo e ventilação cruzada, com dados brutos em `docs/research/notes/` (DEC-0141), e as decisões que eles destravam registradas |
+| **E1. Formas** | largo, comprido e L; seleção por família; `form`; varanda não tapa a fachada e herda o `access_hub` do cômodo vizinho na entrada (seção 9); parede externa informada; critério `cross_ventilation` (7.3). **[v1.2]** Também: informação de ventilação no cartão e aviso de mínimo (11); janela pela face do recorte no solver (7.4); contas rápidas 1 e 2 (6.1); `porch_depth` (9) | **[v1.2, DEC-0185 e DEC-0187]** meta de 3 famílias na casa grande e nos 3 quartos (com 2, só com o motivo medido e o ok do responsável); 4 de 4 com janela nos 5 pedidos de referência, como regressão (o teste lento que exige 4 plantas, todas com janela; o choque com o teto quando uma família é descartada é a Q9 do plano); toda perda de alternativa em relação à linha de base vem explicada; tempo de cada pedido ≤ o da linha de base |
 | **E2. Terreno** | implantação, áreas com medida, quintal mínimo, `outdoor`, casa que olha para fora, permeabilidade | um pedido com piscina e quintal sai sem sobreposição, e "sala perto da piscina" muda a planta |
 | **E3. Blocos pedidos** | edícula, oficina e rancho; validação e planta por bloco; caminhos e acesso de carro; garagem destacável; abrigo de carro aberto no recuo frontal (8.3); modelos; avisos | pedido de referência novo (casa + edícula + oficina + piscina) com acesso válido em todos os blocos |
 | **E4. U e casa + bloco** | pátio aberto; destacáveis com passagem coberta | U na casa grande, ou a medição de que pede alas (abordagem 3) |
@@ -489,7 +516,7 @@ calibração 2 ─► E0 ─► M1.2 ─► E1 ─► E2 ─► E3 ─► E4 ─
 - **M1.2 antes da E1:** os dois mexem no `cpsat.py`; a escada de medidas alimenta as contas rápidas; calibrar as formas antes obrigaria a recalibrar.
 - **M2 depois da E2:** o modelo já tem famílias e áreas. E3 a E5 mexem no gerador; o M2, em servidor e tela. O design do M2 lê a seção 8 desde o começo.
 - **Linha de base:** a bancada é medida logo antes da E1, já com o M1.2, e os spikes S1 e S2 se repetem ali, porque o M1.2 muda o modelo e os mínimos depois da E0.
-- **Plano de implementação:** depois da calibração 2 e da E0, um plano por etapa (E1 primeiro).
+- **Plano de implementação:** depois da calibração 2 e da E0, um plano por etapa (E1 primeiro). **[v1.2: a calibração 2, a E0 e o M1.2 estão concluídos; o plano da E1 é [m1-3-e1-forms.md](../plans/m1-3-e1-forms.md), que começa pela linha de base e pela repetição do S1 e do S2.]**
 
 ### Testes
 
@@ -514,7 +541,7 @@ calibração 2 ─► E0 ─► M1.2 ─► E1 ─► E2 ─► E3 ─► E4 ─
 
 ## 13. Spikes da E0
 
-Só depois do merge da calibração 2 e com a máquina livre (método de medição da DEC-0149). Pedidos: casa grande e 3 quartos; nota medida pelos critérios de então.
+Só depois do merge da calibração 2 e com a máquina livre (método de medição da DEC-0149). Pedidos: casa grande e 3 quartos; nota medida pelos critérios de então. **[v1.2: feitos na S12; resultados na DEC-0182 e em [Spikes do M1.3](../research/notes/Spikes%20do%20M1.3/README.md); recomendações aprovadas na DEC-0187.]**
 
 | Spike | Pergunta | Decide |
 |---|---|---|
@@ -578,6 +605,8 @@ Nada disto foi aplicado. Entra quando a etapa correspondente for implementada.
 | `export/*.py` | seção 11 |
 | `data/` | seção 8.3 |
 
+**Na E1 [v1.2]:** dois arquivos novos de pontuação, `scoring/ventilation.py` (ventilação cruzada) e `scoring/shape.py` (regiões vazias, `form` e parede externa). Mais um módulo novo, `generators/families.py`. O detalhe por tarefa está no plano da E1.
+
 ## 16. O que fica a cargo do construtor
 
 - Formulação CP-SAT da implantação, dos caminhos e da família; número de esquemas e de voltas.
@@ -585,6 +614,8 @@ Nada disto foi aplicado. Entra quando a etapa correspondente for implementada.
 - Algoritmo da área aproveitável e das contas rápidas, mantidas as propriedades descritas.
 - Calibração dos pesos (`form`, `outdoor`, preferências fracas de 6.3) na bancada, respeitado o gabarito.
 - Nomes de módulos, funções, layers e mensagens, no padrão atual.
+
+**[v1.2]** O plano da E1 fixa, para a E1: a formulação da família, a do recorte útil nas duas fases, o algoritmo das contas rápidas 1 e 2 e os nomes do que ela cria. O resto desta lista continua para as etapas seguintes.
 
 ## 17. Números e regras do agente a conferir
 
@@ -604,11 +635,11 @@ São [X], configuráveis ou calibráveis. Os da D4 foram respondidos na S12; os 
 2. Proporção de 1,15 para largo e comprido; vazio do L e do U com pelo menos 10 % da caixa.
 3. Envelope da casa entre 1,0 e 1,3 × a soma dos alvos.
 4. Quadrado de 2,0 m para área aproveitável (sem fonte brasileira; a referência estrangeira lida usa 4 m); 10 m de alcance para "perto" entre blocos.
-5. Limiar de 0,10 para descartar uma família; teto de 8 resoluções da casa por rodada.
+5. Limiar de 0,10 para descartar uma família. **[v1.2]** O teto de resoluções foi respondido: 4 (= K), pela DEC-0187.
 6. `space_priority` em +1 e os pesos da tabela 4.6.
 7. Ordem de retirada quando vários elementos pedidos não cabem (4.1).
 8. Preferências fracas sem relação pedida (6.3).
-9. Peso de `cross_ventilation` e quanto as fachadas opostas valem a mais que as adjacentes (7.3), na E1.
+9. Peso de `cross_ventilation` e quanto as fachadas opostas valem a mais que as adjacentes (7.3), na E1. **[v1.2]** Proposta do plano: 1,0 e 0,5, com peso provisório de 0,4 e o conflito com o gabarito do lote pequeno (7.3).
 10. Aviso do abrigo de carro no recuo frontal (4.3), proposta do agente.
 
 ## 18. Revisão independente
@@ -631,3 +662,18 @@ Feita sobre a versão 0.1, lendo o código e as 16 plantas congeladas, sem rodar
 - a 8.1 contradizia os valores sugeridos da 4.5.
 
 Uma pergunta foi ao responsável: onde entra a informação de ventilação no relatório (seção 11).
+
+**Versão 1.2 (S14).** Aplica as aprovações da DEC-0187 (6.7, 6.8, 7.1, 11, 12, 13 e 17) e as definições do plano da E1, marcadas [A: plano E1], que seguem o status do plano. As definições cobrem:
+- o que é uma resolução, o teto com K diferente de 4 e o teto que só para a rodada depois da 1.ª planta (6.8);
+- a reserva, que não roda num nível de janela em que uma família esgotou o orçamento (7.2);
+- a ordem e o rodízio das famílias;
+- a formulação do recorte útil e da janela pela face do recorte (7.4);
+- o lado aberto do cômodo externo (9).
+
+Nenhuma decisão aprovada foi revogada, mas o plano reinterpreta quatro pontos, que vão ao responsável como perguntas:
+- o "4 de 4 com janela" se choca com o teto quando uma família é descartada: a rodada entrega 3 de 4 (Q9 do plano);
+- as vagas vão em rodízio entre as famílias mantidas, onde o texto aprovado só dizia "começando pela de maior nota" (Q9);
+- o portão de tempo compara medianas de 3 rodadas, com até +10 % por pedido, porque o ruído chega a 10 % (Q7);
+- a 7.1 deixa de ter o canto fixo com espelho como saída automática: se o canto escolhido pelo solver não se confirmar na tarefa 0, a execução para e pergunta.
+
+A revisão independente do plano, contra este documento e as DEC, achou 2 pontos críticos e 10 importantes, todos corrigidos no plano e, onde cabia, aqui. Os críticos eram testes que tratavam "encostada" como lado fechado para janela e a rodada sem as regras do teto e do orçamento esgotado. O registro está no DECISOES.md.
