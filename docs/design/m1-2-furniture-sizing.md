@@ -1,6 +1,6 @@
 # M1.2 — Dimensionamento pelo mobiliário
 
-Versão: 0.3 · Criado em: 2026-11-22 · Atualizado em: 2026-12-11 · Status: **Aprovado e implementado** (DEC-0139, com as DEC-0113 a DEC-0121; implementação: DEC-0195 a DEC-0205, que substituem a regra `warn` da seção 7.5 pela opção B′ da DEC-0203)
+Versão: 0.4 · Criado em: 2026-11-22 · Atualizado em: 2026-12-12 · Status: **Aprovado e implementado** (DEC-0139, com as DEC-0113 a DEC-0121; implementação: DEC-0195 a DEC-0205, que substituem a regra `warn` da seção 7.5 pela opção B′ da DEC-0203; pendências da conferência: DEC-0210 e DEC-0211)
 Base: [mvp.md, seção 20.2](mvp.md#202-m12--dimensionamento-pelo-mobiliário) (DEC-0080 a DEC-0083), [pesquisa D2](<../research/Mobiliário mínimo e folgas por cômodo.md>) e notas, DEC-0105, DEC-0108 (norma é referência, não teto). Decisões: DEC-0113 a DEC-0121, aprovadas pela DEC-0139 com as respostas da seção 15, no [DECISOES.md](../../DECISOES.md).
 Plano: [docs/plans/m1-2-furniture-sizing.md](../plans/m1-2-furniture-sizing.md). Dados: [data/furniture.yaml](../../data/furniture.yaml).
 
@@ -23,6 +23,11 @@ O responsável não acompanhou a rodada da versão 0.1. Por isso, o que não vem
 - **escada independente do lote** (7.3): `staircase(spec, grade, parede_ext, proporção_máx)`, com o lado máximo fixo em `STAIR_MAX_SIDE_MM = 8000`; `furniture_minimums(specs, parede_ext, proporção_máx, grade=100)`;
 - **conjunto que não cabe** (7.3): o erro tem dois casos, a escada vazia (nenhum lado até 8,00 m e proporção até 2,5 : 1) e nenhuma entrada que caiba no maior lote; o caso "só além da proporção 2,5" não existe, porque a escada já respeita a proporção;
 - **medidas em metros**: um só formatador, com meio centímetro para cima, serve à mensagem de "não coube" e ao relatório (antes diferiam em 2,625 m).
+
+**O que mudou na versão 0.4.** As pendências curtas do M1.2 (tarefa `fix/m1-2-follow-ups`), corrigidas no lugar:
+- **cômodo sem conjunto** (7.5, DEC-0210, a partir da DEC-0191): a área do catálogo vira só aviso; a largura do catálogo continua piso, mas num cômodo com `[]` nunca passa do lado mínimo que o conjunto padrão dele exigiria em `enforce`;
+- **relatório** (8.2, DEC-0211): a coluna "Mínimo (lado · área)" na forma compacta; o desenho recortado na casa, com o lote reduzido num quadro; os rótulos dos cômodos sem cobrir outro rótulo nem móvel;
+- **DXF** (8.3, DEC-0211): o nome do móvel sai do bloco (não gira mais com ele) e a nota do `warn` quebra na largura útil do cômodo.
 
 ---
 
@@ -203,10 +208,10 @@ A rejeição deve ser rara, porque a escada já garante o caso com a porta em qu
 - **Largura e área mínimas por tipo e perfil:** saem da escada do conjunto padrão. Novo subcomando `python -m pygridplan furniture-minimums [--profile P]` imprime a tabela, que é a "derivação" prometida na 20.2 e a forma de o responsável conferir os números.
 - **Catálogo** (DEC-0139, resposta 2). Nos tipos com conjunto, o mínimo que o gerador exige vem do mobiliário do perfil. O `min_width_mm` e o `min_area_m2` de `room_types.yaml` **ficam no arquivo**, mas deixam de ser piso e viram só o aviso que `check_recommendations` já dá (`min_width`, `min_area`). O catálogo não muda e continua na versão 0.3. A regra vale para todo cômodo que tem conjunto resolvido:
   - em `enforce`, o piso é a escada;
-  - em `warn`, não há piso de mobiliário, só o lado mínimo universal (uma porta entre as paredes). Assim, `warn` nunca fica mais rígido que `enforce` [X];
-  - um cômodo sem conjunto (tipo sem conjunto ou `"furniture": []`) não tem de onde tirar o mínimo e continua com o piso do catálogo, como hoje [X].
+  - em `warn`, não há piso de mobiliário, só o lado mínimo universal (uma porta entre as paredes). Assim, `warn` nunca fica mais rígido que `enforce` [X] (**substituído** pela opção B′ da DEC-0203: o piso fica onde o conjunto cabe no lote);
+  - um cômodo sem conjunto (tipo sem conjunto ou `"furniture": []`) fica só com a largura do catálogo como piso; a área do catálogo só avisa (DEC-0191, DEC-0210). Com `[]`, a largura nunca passa do lado mínimo da escada do conjunto padrão do cômodo, o que `enforce` exigiria dele ("o aviso nunca é mais rígido que a regra"). O alvo de área (faixa de conforto ou mínimo × 1,25) continua valendo, com o piso de 0,7 × alvo.
 - **Alvo menor que o mínimo:** aviso `target_below_furniture` ("alvo de 6 m² menor que o mínimo para o mobiliário, 7,8 m²"), **só quando o alvo foi pedido** (`target_area_m2`). O alvo derivado da faixa de conforto fica abaixo do mínimo em casos comuns (cozinha de 3,6 m² com pia, fogão e geladeira em linha): ali o aviso seria ruído [X]. Nos dois casos, o gerador usa o maior dos dois.
-- **Mensagem de "não coube":** `_no_fit_message` soma a área mínima da escada nos cômodos com conjunto e a do catálogo nos demais.
+- **Mensagem de "não coube":** `_no_fit_message` soma a área mínima da escada nos cômodos com conjunto; nos demais, só o piso de 0,7 × alvo (DEC-0210).
 
 ### 7.6 Metas de custo (a medir na tarefa 1 do plano)
 
@@ -248,14 +253,16 @@ Perfil de mobiliário: ergonômico (Pedro/Boueri; NBR onde faltam) · regra: imp
 ```
 
 - No SVG, corpos em contorno claro com preenchimento neutro e zonas tracejadas em baixa opacidade. O nome do móvel fica num `<title>` (dica ao passar o mouse), sem rótulos que poluam a planta.
-- Cada cartão ganha a tabela "Mobiliário": cômodo, "cabe" ou "não cabe", o mínimo da escada e as medidas úteis.
+- O desenho é recortado na casa, com margem; o lote inteiro aparece reduzido num quadro ao lado ou embaixo (o lado que deixa o desenho maior no cartão), com a legenda "lote L × P m" (DEC-0211).
+- O rótulo de cada cômodo (nome e área) procura um lugar dentro do cômodo que não cubra outro rótulo nem um móvel: deitado antes de girado; em duas linhas, numa só ou com o nome quebrado; do tamanho cheio até a metade. Sem lugar, mostra só a área; só depois disso pode cobrir um móvel (DEC-0211).
+- Cada cartão ganha a tabela "Mobiliário": cômodo, "cabe" ou "não cabe", o mínimo da escada na forma compacta "Mínimo (lado · área)" com "2,45 m · 8,35 m²" (S14) e as medidas úteis. O cômodo cujo conjunto não cabe em cômodo nenhum aparece com "não cabe" e mínimo "—".
 - O topo do relatório diz o perfil, a regra e os valores personalizados.
 
 ### 8.3 DXF
 
-- `A-MOBILIARIO` (já existe e está vazio): cada móvel é um `INSERT` de um bloco `MOB-<item>-<w>x<d>` (contorno e nome), com rotação. No CAD, o usuário move ou troca o móvel como uma peça só.
+- `A-MOBILIARIO` (já existe e está vazio): cada móvel é um `INSERT` de um bloco `MOB-<item>-<w>x<d>` (o contorno), com rotação. No CAD, o usuário move ou troca o móvel como uma peça só. O nome fica fora do bloco, no centro do móvel, deitado ou, no móvel mais alto que largo, de pé, para nunca ficar de cabeça para baixo (DEC-0211). Custo: ao mover o bloco no CAD, o nome fica para trás; um ATTRIB no INSERT acompanharia o bloco com giro próprio (pergunta ao responsável).
 - **Layer novo** `A-MOBILIARIO-FOLGAS`: as zonas de uso, em polilinha tracejada, cor 8, marcada como não imprimível.
-- `A-AVISOS` (já existe): no modo `warn`, o texto "mobiliário não cabe (perfil ergonômico)" no cômodo.
+- `A-AVISOS` (já existe): no modo `warn`, o texto "mobiliário não cabe (perfil ergonômico)" no cômodo, em MTEXT com a largura útil do cômodo (quebra em linhas; DEC-0211).
 
 ## 9. Personalização
 
