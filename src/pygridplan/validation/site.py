@@ -4,12 +4,9 @@ from pygridplan.model.plan import Plan
 from pygridplan.model.site_defaults import SiteDefaults
 from pygridplan.model.walls import exterior_sides, side_clearance_mm
 from pygridplan.validation.checks import Issue
+from pygridplan.validation.furniture import meters
 
 SIDE_NAME = {"left": "esquerdo", "right": "direito", "front": "frontal", "back": "dos fundos"}
-
-
-def _m(v: float) -> str:
-    return f"{v / 1000:.2f}".replace(".", ",") + " m"
 
 
 def fence_area_mm2(plan: Plan, defaults: SiteDefaults) -> int:
@@ -38,7 +35,7 @@ def check_site(plan: Plan, defaults: SiteDefaults) -> list[Issue]:
             if distance[side] < defaults.window_min_distance_mm:
                 issues.append(Issue(
                     code="no_window", room_ids=(room.id,),
-                    message=f"{room.id}: lado {SIDE_NAME[side]} a {_m(distance[side])} da divisa — "
+                    message=f"{room.id}: lado {SIDE_NAME[side]} a {meters(distance[side])} m da divisa — "
                             "sem janela (Código Civil, art. 1.301)",
                     recommended=defaults.window_min_distance_mm, actual=distance[side],
                 ))
