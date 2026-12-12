@@ -3565,3 +3565,128 @@ Status: Proposta (pergunta ao responsável)
 - **Responsável:** responder às perguntas Q1 a Q9 do plano da E1 e aprovar (ou ajustar) o plano; fazer o push de `docs/m1-3-e1-plan` e abrir o PR (a orquestradora entrega o título e o texto).
 - **Agente:** depois da aprovação e do merge da G, executar o plano no branch `feat/m1-3-e1-forms`, começando pela tarefa 0.
 - **Estado:** o **plano da E1 está escrito e revisado**, à espera da aprovação do responsável; a etapa E1 não começou.
+
+### Log da sessão — continuação (tarefa G)
+
+5. **Responsável (via orquestradora):** pediu, numa conversa própria e sem esperar por ele, a tarefa G: as pendências curtas do gerador e do relatório que o M1.2 deixou. Itens: o resto da DEC-0191 (área do catálogo como aviso nos cômodos sem conjunto e largura que nunca seja mais rígida que o `enforce`; o alvo "mínimo × 1,25" só como proposta); a célula compacta da tabela "Mobiliário"; o zoom na casa no SVG; os rótulos sobrepostos; os menores baratos; e a conferência visual. Autorizou os commits, com o plano mostrado no relatório, sem push nem PR.
+
+   **Agente:**
+   - **Branch:** `fix/m1-2-follow-ups`, no worktree `.worktrees/fix-m1-2-follow-ups`, a partir da `main` (`fb07ce2`). Foi empilhado sobre a P1 (`docs/m1-3-e1-plan`), que ficou na frente da fila; a orquestradora reservou da DEC-0210 em diante.
+   - **Gerador (DEC-0210):**
+     - num cômodo sem conjunto, a área do catálogo só avisa;
+     - a largura do catálogo continua piso;
+     - com `[]`, a largura tem como teto o lado mínimo que o conjunto padrão do cômodo exigiria.
+   - **Relatório e DXF (DEC-0211):** a célula compacta, o desenho recortado na casa com o lote num quadro, os rótulos que não cobrem outro rótulo nem móvel, o nome do móvel fora do bloco no DXF, a nota do `warn` em várias linhas, os padrões `{}` imutáveis, o formatador meio para cima em `site.py` e nas áreas dos rótulos, e os testes que faltavam.
+   - **Proposta (DEC-0212):** o alvo "mínimo × 1,25" fica como está, como reserva, até a D5 ter número do padrão baixo para varanda e garagem. Fica como pergunta ao responsável.
+   - **Revisão independente** do branch, por um agente que não escreveu o código: nenhum crítico, nenhum importante e 11 menores.
+     - **Corrigidos (8):**
+       - a tabela sumia quando nenhum conjunto tinha mínimo;
+       - faltava um teste do teto ligado ao modelo;
+       - o `furniture.yaml` era lido duas vezes;
+       - um teste rápido passou a calcular a escada da sala no frio;
+       - a área dos rótulos (SVG e DXF) ainda usava `:.2f`;
+       - o CSS do relatório dimensionava também o `<svg>` interno;
+       - o quadro embaixo da vista podia sair do desenho num lote muito alongado;
+       - uma planta sem cômodos derrubava o SVG.
+     - **Pendentes:**
+       - o nome do móvel fora do bloco não acompanha o móvel quando ele é movido no CAD (pergunta ao responsável);
+       - a legibilidade dos rótulos menores fica para a conferência visual;
+       - a decisão sobre o "mínimo × 1,25" fica registrada na DEC-0212.
+   - **Achado de um teste novo:** o cômodo cujo conjunto não cabe em cômodo nenhum (escada vazia, em `warn`) sumia da tabela "Mobiliário". Agora aparece como "não cabe", com mínimo "—".
+   - **Conferência visual (pendente do responsável):**
+     - os 5 pedidos de referência estão em `out/plans/m1-2-follow-ups/<pedido>/`;
+     - o antes e depois está em `out/plans/m1-2-follow-ups/compare/`:
+       - `antes-` e `depois-` de cada pedido, com as **mesmas plantas** (o relatório novo aplicado às alternativas geradas pelo código da `main`);
+       - os PNGs `*-alt1-cartao.png` (o cartão inteiro) e `*-alt1-desenho.png` (o desenho ampliado) do three-bedroom e do basic-program.
+   - **Verificação:**
+     - **suíte rápida:** 349 testes passando e 3 `xfail`;
+     - **suíte lenta:** 91 passando, numa rodada de 38 min, antes das correções da revisão. Depois delas, os 39 testes lentos dos arquivos afetados passaram de novo, inclusive o teste novo do teto (92 lentos ao todo);
+     - **pyright:** 0 erros nos 25 arquivos de `src/`;
+     - **plantas:** a DEC-0210 mudou as alternativas onde há closet (a alt-4 do basic-program e as 4 da casa grande; nas outras, nada mudou). Todos os closets ficaram com pelo menos 3,08 m².
+
+### Decisões — continuação (tarefa G)
+
+**DEC-0210 — Cômodo sem conjunto: a área do catálogo vira aviso e a largura tem teto no mobiliário**
+Data: 2026-12-12 · Sessão: S14 · Autor: Responsável (DEC-0191 e regra "warn nunca mais rígido que enforce"); detalhes do Agente · Categoria: Algoritmo
+Contexto: a DEC-0191 aprovou tirar do gerador o mínimo de área do catálogo. O M1.2 já tinha feito isso nos cômodos com conjunto; sobravam os tipos sem conjunto e os cômodos pedidos com `"furniture": []`, que continuavam com o piso do catálogo inteiro (design 7.5, hipótese [X] da versão 0.2).
+Decisão:
+- **Área.** Num cômodo sem conjunto, o `min_area_m2` do catálogo deixa de ser piso. Fica só o aviso `min_area`, que o `check_recommendations` já dava. O piso de área que sobra é o de sempre, 0,7 × o alvo (faixa de conforto ou mínimo × 1,25; ver a DEC-0212).
+- **Largura.** O `min_width_mm` do catálogo continua piso. Num cômodo com `[]` cujo tipo tem conjunto padrão, porém, o teto é o lado mínimo da escada desse conjunto, aquele que `enforce` exigiria do cômodo [X]. Exemplo: um solteiro com `[]` no perfil `mcmv` sai de 2,10 m para 1,55 m. Os tipos sem conjunto (closet, garagem, varanda, hall, circulação) não têm `enforce` com que comparar e ficam com a largura do catálogo.
+- **Cálculo [X].** O conjunto padrão é o que `room_specs` daria ao cômodo sem o `[]`: a ordem dos quartos da NBR e os assentos pelos leitos. Se a escada dele for vazia, fica a largura do catálogo.
+- **Mensagem de "não coube".** Nos cômodos sem conjunto, soma só 0,7 × o alvo.
+Consequências:
+- O design do M1.2 passa à versão 0.4 (seção 7.5).
+- Um teste com o solver fixa o efeito: num lote de 2,30 m, o solteiro `mcmv` com `[]` só cabe com o teto.
+- Um cômodo com `[]` agora calcula a escada do conjunto padrão. Ela vai para o cache em disco; no frio, a da sala custa cerca de 30 s.
+Status: Aprovada quanto à execução.
+
+**DEC-0211 — Pendências do relatório e do DXF do M1.2**
+Data: 2026-12-12 · Sessão: S14 · Autor: Agente (pendências da DEC-0203 e célula aprovada na S14) · Categoria: Interface
+Decisão:
+- **Tabela "Mobiliário".**
+  - O cabeçalho passa a "Mínimo (lado · área)", e a célula a "2,45 m · 8,35 m²".
+  - Entre o número e a unidade vai um espaço inseparável. No cartão estreito, a célula quebra só no "·", em 2 linhas em vez de 3 (a tabela inteira numa linha só não cabe em 300 px).
+  - O cômodo cujo conjunto não cabe em cômodo nenhum aparece com "não cabe" e mínimo "—".
+- **Zoom.** A vista do SVG é recortada na casa, com margem do maior entre 0,80 m e 8 % do maior lado. O lote inteiro aparece reduzido num quadro, com a casa cômodo a cômodo e a legenda "lote L × P m". O quadro vai ao lado ou embaixo, no lado que deixa o desenho maior no cartão. A fonte dos rótulos é o maior lado da vista dividido por 30.
+- **Rótulos.**
+  - Cada rótulo procura um lugar dentro do cômodo que não cubra outro rótulo nem um móvel. A zona de uso pode ser coberta.
+  - A ordem das tentativas é: deitado antes de girado; nome e área em duas linhas, depois numa só, depois com o nome quebrado; do tamanho cheio a 0,8, 0,65 e 0,5.
+  - Sem lugar, o rótulo mostra só a área; só depois disso pode cobrir um móvel.
+  - Os cômodos menores escolhem lugar primeiro.
+  - A largura do texto é estimada em 0,55 em por caractere. O máximo medido na Segoe UI foi 0,52; com outra fonte de sistema, a garantia é aproximada.
+  - Nos 5 pedidos × 4 alternativas, nenhum rótulo cobre móvel nem outro rótulo, e nenhum sai do cômodo. 15 rótulos ficam só com a área (lavanderias e banheiros cheios).
+- **DXF.**
+  - O nome do móvel sai do bloco e vai para o modelspace, no centro do móvel: deitado ou, no móvel mais alto que largo, de pé. Não fica mais de cabeça para baixo a 180°.
+  - A nota do `warn` vira um MTEXT com a largura útil do cômodo.
+  - A área do rótulo do cômodo usa o formatador meio para cima.
+- **Menores.**
+  - Os padrões `{}` passam a `MappingProxyType` em `Furnishing`, `write_report`, `plan_to_svg` e `export_dxf`.
+  - `validation/site.py` usa o formatador único: 1,125 m vira "1,13 m".
+  - Testes novos: os lados direito e superior das paredes de porta, o `suite_access` e a nota do `warn` de ponta a ponta na CLI.
+Consequências: o design do M1.2 passa à versão 0.4 (seções 8.2 e 8.3). Ficam pendentes:
+- a suíte rápida mais lenta (as escadas no frio);
+- o `lru_cache` que devolve um dict compartilhado;
+- `test_report_without_furniture_is_unchanged`, que não confere bytes;
+- o `run.sh` antigo, com caminhos absolutos;
+- a afirmação histórica no README do oráculo.
+Status: Aprovada quanto à execução; a conferência visual fica pendente do responsável.
+
+**DEC-0212 — Proposta: o alvo "mínimo × 1,25" fica como reserva até a D5 ter número**
+Data: 2026-12-12 · Sessão: S14 · Autor: Agente (pedido da DEC-0191) · Categoria: Dados / Algoritmo
+Contexto: `scoring/score.py` (função `room_target_m2`) dá o alvo "mínimo × 1,25" aos tipos com `min_area_m2` e sem faixa de conforto.
+- Hoje só dois tipos estão nesse caso: a varanda (1,5 → 1,88 m²) e a garagem (12,5 → 15,63 m²).
+- O alvo também é piso duro (0,7 × alvo: 1,31 e 10,94 m²). Depois da DEC-0210, é o único piso de área desses dois tipos.
+Dados da D5, relatório 1.1, sem promoção para `data/`:
+- **padrão baixo desde 2009:** a varanda tem n = 1 (4,90 m², uma casa rural); a garagem não tem amostra;
+- **casa normal** (catálogo, fonte única [P]): mediana da garagem 23,75 m² (n = 13, garagens de 2 vagas [X]); varanda 8,56 m² (n = 2);
+- **apartamento urbano:** mediana da sacada 3,00 m² (n = 13, 12 de Natal).
+Nenhum desses recortes passa no critério de força (≥ 10 plantas, ≥ 2 fontes, IC, teto de 60 %) no padrão baixo.
+Proposta:
+- **Ordem do alvo:** explícito > início da faixa de conforto > mediana do padrão baixo da D5 (quando promovida e só nos tipos que passarem no critério de força) > mínimo × 1,25 > sem alvo.
+- **Hoje nada muda.** A varanda e a garagem ficam no × 1,25, que passa a ser reserva declarada e sai sozinho quando a D5 tiver número.
+- **Alternativas descartadas:**
+  - (B) tirar o × 1,25: a varanda e a garagem ficariam sem alvo e sem piso de área (uma garagem de 2,50 × 1,00 m passaria);
+  - (C) usar já a mediana da casa normal na garagem: 23,75 m² são 2 vagas e inflariam a garagem de 1 vaga.
+Pergunta ao responsável: aprova a ordem proposta, sem mudança agora?
+Status: Proposta
+
+### Pendências abertas (S14) — atualização (tarefa G)
+
+- **Responsável:**
+  - fazer a conferência visual: os 5 pedidos em `out/plans/m1-2-follow-ups/<pedido>/` e o antes e depois em `out/plans/m1-2-follow-ups/compare/`. Olhar principalmente a legibilidade dos rótulos menores (tamanho 0,5), os rótulos só com a área e a célula em 2 linhas no cartão;
+  - responder à DEC-0212 (alvo "mínimo × 1,25");
+  - dizer se o nome do móvel no DXF deve virar ATTRIB do bloco (acompanha o móvel quando ele é movido no CAD) ou ficar como texto solto (como está);
+  - fazer o push de `fix/m1-2-follow-ups` e abrir o PR (a orquestradora entrega o título e o texto).
+- **Agente:**
+  - menores que ficam:
+    - a suíte rápida mais lenta (escadas no frio);
+    - o `lru_cache` que devolve um dict compartilhado;
+    - `test_report_without_furniture_is_unchanged` sem conferir bytes;
+    - o `raw-data/run.sh` antigo;
+    - a afirmação histórica do README do oráculo;
+    - um `square_meters` de área negativa daria texto errado (só num cômodo degenerado, que o validador já rejeita);
+  - o `docs/design/mvp.md` ainda descreve `out/` só como "saídas geradas" (pendência anterior).
+- **Estado:** a **tarefa G está pausada**.
+  - Está funcional e completa no código: os itens 1 a 5 estão feitos, com testes; a suíte rápida, a lenta e o pyright passam sem falhas; a revisão independente não teve críticos nem importantes, e 8 dos 11 menores foram corrigidos.
+  - Faltam a conferência visual do responsável e a resposta à DEC-0212.
+  - Nada aqui bloqueia a E1 do M1.3 nem o M2.
